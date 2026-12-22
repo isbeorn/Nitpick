@@ -135,6 +135,9 @@
   <data name="EditsNotSavedDetail" xml:space="preserve">
     <value>The recordings stay available, but trimming and cropping are lost.</value>
   </data>
+  <data name="Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
   <data name="EnterKey" xml:space="preserve">
     <value>Enter</value>
   </data>
@@ -163,7 +166,7 @@
     <value>Fill</value>
   </data>
   <data name="FillHint" xml:space="preserve">
-    <value>Fill the rectangle. Swatches change the fill</value>
+    <value>Fill the shape. Swatches change the fill</value>
   </data>
   <data name="FitToWindow" xml:space="preserve">
     <value>Fit to window</value>
@@ -310,8 +313,11 @@ Drag from here onto the image, or click here and then the color</value>
   <data name="RecordingNotSavedDetail" xml:space="preserve">
     <value>Closing its tab deletes the original.</value>
   </data>
+  <data name="Rectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
   <data name="RectangleHint" xml:space="preserve">
-    <value>Rectangle (R). Shift draws a square</value>
+    <value>Rectangle or ellipse (R). Shift draws a square or a circle</value>
   </data>
   <data name="RedoHint" xml:space="preserve">
     <value>Redo (Ctrl+Y)</value>

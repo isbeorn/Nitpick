@@ -89,6 +89,8 @@ internal sealed partial class EditorWindow : Window
             button.Checked += (_, _) => OnUser(() => SetTool(Enum.Parse<EditorTool>((string)button.Tag)));
         foreach (RadioButton button in CensorOptions.Children.OfType<RadioButton>())
             button.Checked += (_, _) => OnUser(() => _controller.SetCensorMode(Enum.Parse<CensorMode>((string)button.Tag)));
+        foreach (RadioButton button in ShapeKinds.Children.OfType<RadioButton>())
+            button.Checked += (_, _) => OnUser(() => _controller.SetShape(Enum.Parse<ShapeKind>((string)button.Tag)));
         OutlineButton.Checked += (_, _) => OnUser(() => _controller.EditsFill = false);
         FillButton.Checked += (_, _) => OnUser(() => _controller.EditsFill = true);
         ClearFillButton.Click += (_, _) => _controller.SetFill(null);
@@ -262,10 +264,16 @@ internal sealed partial class EditorWindow : Window
         foreach (RadioButton button in CensorOptions.Children.OfType<RadioButton>())
             button.IsChecked = (string)button.Tag == censorMode.ToString();
 
+        foreach (RadioButton button in ShapeKinds.Children.OfType<RadioButton>())
+            button.IsChecked = (string)button.Tag == _controller.Shape.ToString();
+        Show(RectangleIcon, _preferences.Shape == ShapeKind.Rectangle);
+        Show(EllipseIcon, _preferences.Shape == ShapeKind.Ellipse);
+
         EditorTool options = _controller.OptionsTool;
         OptionsBar.IsOpen = IsVisible && options != EditorTool.Select;
         Show(CensorOptions, options == EditorTool.Censor);
-        Show(RectangleOptions, options == EditorTool.Rectangle);
+        Show(ShapeKinds, options == EditorTool.Rectangle);
+        Show(ShapeColors, options == EditorTool.Rectangle);
         Show(TextOptions, options == EditorTool.Text);
         Show(CropOptions, options == EditorTool.Crop);
         Show(SizeOptions, options != EditorTool.Crop && (options != EditorTool.Censor || censorMode != CensorMode.Solid));

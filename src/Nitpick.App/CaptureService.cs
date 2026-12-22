@@ -250,8 +250,8 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         if (clipboardProblem is not null)
             notifier.ShowProblem(Strings.SavedNotCopied, clipboardProblem.Message);
 
-        // The editor would take the focus from a fullscreen game, which can minimize it.
-        if (settings.OpenEditor && !shot.InFullscreenGame)
+        // The editor takes the focus from a fullscreen game, which can minimize it.
+        if (settings.OpenEditor && (settings.OpenEditorInGames || !shot.InFullscreenGame))
             editable.Open(notifier);
         else if (settings.ShowNotification && clipboardProblem is null)
             notifier.ShowCapture(saved, () => editable.Open(notifier));

@@ -234,9 +234,12 @@
               </ComboBox>
             </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Behavior}" />
-            <app:SettingRow Title="{x:Static text:Strings.OpenEditorAfterCapture}"
-                            Description="{x:Static text:Strings.NotInFullscreenGames}">
+            <app:SettingRow Title="{x:Static text:Strings.OpenEditorAfterCapture}">
               <CheckBox x:Name="OpenEditorBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
+            <app:SettingRow x:Name="OpenEditorInGamesRow" Title="{x:Static text:Strings.OpenEditorInGames}"
+                            Description="{x:Static text:Strings.OpenEditorInGamesHint}">
+              <CheckBox x:Name="OpenEditorInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <app:SettingRow Title="{x:Static text:Strings.IncludeTheCursor}">
               <CheckBox x:Name="CursorBox" Style="{StaticResource Switch}" />

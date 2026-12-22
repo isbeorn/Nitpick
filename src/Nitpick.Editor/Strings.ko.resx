@@ -135,6 +135,9 @@
   <data name="EditsNotSavedDetail" xml:space="preserve">
     <value>녹화는 남아 있지만 구간과 자르기 편집은 사라집니다.</value>
   </data>
+  <data name="Ellipse" xml:space="preserve">
+    <value>타원</value>
+  </data>
   <data name="EnterKey" xml:space="preserve">
     <value>Enter</value>
   </data>
@@ -163,7 +166,7 @@
     <value>채우기</value>
   </data>
   <data name="FillHint" xml:space="preserve">
-    <value>사각형을 채웁니다. 색상을 누르면 채우기 색이 바뀝니다</value>
+    <value>도형을 채웁니다. 색상을 누르면 채우기 색이 바뀝니다</value>
   </data>
   <data name="FitToWindow" xml:space="preserve">
     <value>창에 맞추기</value>
@@ -310,8 +313,11 @@
   <data name="RecordingNotSavedDetail" xml:space="preserve">
     <value>탭을 닫으면 원본이 삭제됩니다.</value>
   </data>
+  <data name="Rectangle" xml:space="preserve">
+    <value>사각형</value>
+  </data>
   <data name="RectangleHint" xml:space="preserve">
-    <value>사각형(R). Shift를 누르면 정사각형이 그려집니다</value>
+    <value>사각형 또는 타원(R). Shift를 누르면 정사각형이나 원이 그려집니다</value>
   </data>
   <data name="RedoHint" xml:space="preserve">
     <value>다시 실행(Ctrl+Y)</value>

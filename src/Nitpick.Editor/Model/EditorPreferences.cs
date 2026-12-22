@@ -18,7 +18,10 @@ internal sealed class EditorPreferences
 
     public CensorMode CensorMode { get; set; } = CensorMode.Solid;
 
-    /// <summary>Color of the inside of new rectangles, or null to leave them open.</summary>
+    /// <summary>What the rectangle tool draws.</summary>
+    public ShapeKind Shape { get; set; } = ShapeKind.Rectangle;
+
+    /// <summary>Color of the inside of new rectangles and ellipses, or null to leave them open.</summary>
     public RgbColor? RectangleFill { get; set; }
 
     public Dictionary<EditorTool, ToolStyle> Styles { get; init; } = [];

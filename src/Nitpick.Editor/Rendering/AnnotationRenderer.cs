@@ -73,10 +73,8 @@ internal sealed class AnnotationRenderer(EditorGraphics graphics) : IDisposable
             case ArrowAnnotation arrow:
                 DrawArrow(arrow.From, arrow.To, arrow.Size, arrow.Color);
                 break;
-            case RectangleAnnotation rectangle:
-                if (rectangle.Fill is { } fill)
-                    graphics.Context.FillRectangle(ToRect(rectangle.Area), Brush(fill));
-                graphics.Context.DrawRectangle(ToRect(rectangle.Area), Brush(rectangle.Color), rectangle.Size);
+            case ShapeAnnotation shape:
+                DrawShape(shape);
                 break;
             case TextAnnotation text:
                 DrawText(text.Text, text.Font, text.Size, text.Position, text.Color);
@@ -90,6 +88,23 @@ internal sealed class AnnotationRenderer(EditorGraphics graphics) : IDisposable
             default:
                 throw new NotSupportedException($"No drawing for {item.GetType().Name}.");
         }
+    }
+
+    private void DrawShape(ShapeAnnotation shape)
+    {
+        ID2D1DeviceContext context = graphics.Context;
+        if (shape.Kind == ShapeKind.Ellipse)
+        {
+            var ellipse = new Ellipse(shape.Area.Center, shape.Area.Width / 2, shape.Area.Height / 2);
+            if (shape.Fill is { } inside)
+                context.FillEllipse(ellipse, Brush(inside));
+            context.DrawEllipse(ellipse, Brush(shape.Color), shape.Size);
+            return;
+        }
+
+        if (shape.Fill is { } fill)
+            context.FillRectangle(ToRect(shape.Area), Brush(fill));
+        context.DrawRectangle(ToRect(shape.Area), Brush(shape.Color), shape.Size);
     }
 
     private void DrawStroke(StrokeAnnotation stroke)

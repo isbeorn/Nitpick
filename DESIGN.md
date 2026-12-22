@@ -30,7 +30,7 @@ Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay
 - While an administrator window has the focus, Windows does not pass PrtScn on to Nitpick. Ctrl+Alt+F9 still worked in a test. An optional helper fixes PrtScn, see below.
 - Region mode captures all monitors first, then shows the frozen image for selection. Esc or a right-click cancels. Losing focus does not cancel.
 - A delay timer and cursor capture are optional. The cursor is off by default.
-- A setting opens every screenshot in the editor instead of showing a notification. In fullscreen games the notification stays, because the editor would take the focus from the game.
+- A setting opens every screenshot in the editor instead of showing a notification. In fullscreen games the notification stays, because the editor takes the focus from the game. A second setting opens it there, too.
 
 ### Hotkeys over administrator windows
 
@@ -115,7 +115,8 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 - **Tools**: select, pencil, marker, arrow, rectangle, text, numbered items, censor, and crop.
 - The editor opens with the last used drawing tool. The first time, that is the pencil.
 - The toolbar holds the tools and colors. Options of the current tool, such as size, font, and fill, are in a small bar that floats below it. The bar is hidden when there is nothing to set, as with the select tool.
-- A rectangle has an outline color and an optional fill color. The options bar shows both, and swatches change the one that is active there.
+- The rectangle tool draws rectangles or ellipses. The options bar switches between them, for the selected shape or the next one.
+- Both have an outline color and an optional fill color. The options bar shows the two colors, and swatches change the one that is active there.
 - Buttons show the capture in its folder and open the settings window.
 - **Censor**: solid fill by default. Pixelate and blur are available, but they can sometimes be reversed.
 
@@ -124,7 +125,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 The captured image never changes while the editor is open. Each annotation is a separate vector object drawn on top of it:
 
 - Every object can be selected, moved, restyled, reordered, duplicated, and deleted at any time.
-- Arrows have draggable endpoints. Rectangles, markers, and censor areas have resize handles. Text can be retyped.
+- Arrows have draggable endpoints. Rectangles, ellipses, markers, and censor areas have resize handles. Text can be retyped.
 - Numbered items renumber automatically when one is removed. Click to place a number, drag to add a pointer, and type to add a caption.
 - A pencil stroke is stored as points and drawn as a smoothed path. It is moved, scaled, and restyled as a whole; individual points are not editable.
 - A crop can be adjusted until it is applied with the button or Enter. Esc cancels it. Choosing another tool, copying, or saving applies it too. Hidden areas can be restored later.
@@ -171,7 +172,7 @@ The layout and look will be refined through daily use.
 
 | Key | Action |
 | --- | --- |
-| V, P, M, A, R, T, N, X, C | Select, pencil, marker, arrow, rectangle, text, number, censor, crop |
+| V, P, M, A, R, T, N, X, C | Select, pencil, marker, arrow, rectangle or ellipse, text, number, censor, crop |
 | 1 to 8 | Pick a swatch |
 | I | Pick a color from the image |
 | Mouse wheel, `[` and `]` | Change the size |

@@ -21,7 +21,7 @@ If a screenshot contains HDR content, Nitpick can also save a second PNG that ke
 - Select a region, or capture a whole screen or the active window.
 - In a fullscreen game, the same key captures the whole screen without interrupting the game.
 - Each capture is saved and copied to the clipboard. Game captures get a folder of their own.
-- The editor has a pencil, marker, arrows, rectangles, text, numbers, censoring, and crop. Everything you draw can be moved and changed until you close the editor.
+- The editor has a pencil, marker, arrows, rectangles, ellipses, text, numbers, censoring, and crop. Everything you draw can be moved and changed until you close the editor.
 
 ## Clips
 

@@ -77,7 +77,7 @@ internal sealed class EditorController
     internal EditorTool OptionsTool => StyleTarget switch
     {
         null => Tool,
-        RectangleAnnotation => EditorTool.Rectangle,
+        ShapeAnnotation => EditorTool.Rectangle,
         ArrowAnnotation => EditorTool.Arrow,
         TextAnnotation => EditorTool.Text,
         NumberAnnotation => EditorTool.Number,
@@ -86,13 +86,16 @@ internal sealed class EditorController
         _ => throw new NotSupportedException($"No options for {StyleTarget.GetType().Name}."),
     };
 
-    /// <summary>The color that is being edited: a rectangle's fill, or the main color.</summary>
+    /// <summary>The color that is being edited: a shape's fill, or the main color.</summary>
     internal RgbColor ActiveColor => EditsFill && Fill is { } fill ? fill : Style.Color;
 
-    /// <summary>The fill of the selected rectangle or of the next one. Null means open.</summary>
-    internal RgbColor? Fill => StyleTarget is RectangleAnnotation rectangle ? rectangle.Fill : Preferences.RectangleFill;
+    /// <summary>The fill of the selected shape or of the next one. Null means open.</summary>
+    internal RgbColor? Fill => StyleTarget is ShapeAnnotation shape ? shape.Fill : Preferences.RectangleFill;
 
-    /// <summary>Whether color changes go to a rectangle's fill instead of its outline.</summary>
+    /// <summary>The form of the selected shape or of the next one.</summary>
+    internal ShapeKind Shape => StyleTarget is ShapeAnnotation shape ? shape.Kind : Preferences.Shape;
+
+    /// <summary>Whether color changes go to a shape's fill instead of its outline.</summary>
     internal bool EditsFill
     {
         get => _editsFill && OptionsTool == EditorTool.Rectangle;
@@ -305,7 +308,8 @@ internal sealed class EditorController
                 Draw((to, constrain) => new ArrowAnnotation(id, style.Color, style.Size, start, constrain ? SnapAngle(start, to) : to));
                 break;
             case EditorTool.Rectangle:
-                Draw((to, constrain) => new RectangleAnnotation(id, style.Color, style.Size, Drawn(to, constrain), Preferences.RectangleFill));
+                Draw((to, constrain) => new ShapeAnnotation(
+                    id, style.Color, style.Size, Drawn(to, constrain), Preferences.RectangleFill, Preferences.Shape));
                 break;
             case EditorTool.Censor:
                 Draw((to, constrain) => new CensorAnnotation(id, style.Color, style.Size, Drawn(to, constrain), Preferences.CensorMode));
@@ -501,14 +505,24 @@ internal sealed class EditorController
         Changed?.Invoke();
     }
 
-    /// <summary>Changes the fill of the selected rectangle, or of the next one.</summary>
-    /// <param name="fill">Null leaves the rectangle open.</param>
+    /// <summary>Changes the form of the selected shape, or of the next one.</summary>
+    internal void SetShape(ShapeKind kind)
+    {
+        if (StyleTarget is ShapeAnnotation shape)
+            Restyle(shape with { Kind = kind });
+        else
+            Preferences.Shape = kind;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Changes the fill of the selected shape, or of the next one.</summary>
+    /// <param name="fill">Null leaves the shape open.</param>
     internal void SetFill(RgbColor? fill)
     {
         if (fill is null)
             _editsFill = false;
-        if (StyleTarget is RectangleAnnotation rectangle)
-            Restyle(rectangle with { Fill = fill });
+        if (StyleTarget is ShapeAnnotation shape)
+            Restyle(shape with { Fill = fill });
         else
             Preferences.RectangleFill = fill;
         Changed?.Invoke();

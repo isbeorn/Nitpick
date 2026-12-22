@@ -524,9 +524,6 @@
   <data name="NotEnoughSpace" xml:space="preserve">
     <value>There is not enough free space in {folder}</value>
   </data>
-  <data name="NotInFullscreenGames" xml:space="preserve">
-    <value>Not in fullscreen games</value>
-  </data>
   <data name="NotNow" xml:space="preserve">
     <value>Not now</value>
   </data>
@@ -565,6 +562,12 @@
   </data>
   <data name="OpenEditorAfterCapture" xml:space="preserve">
     <value>Open the editor after each screenshot</value>
+  </data>
+  <data name="OpenEditorInGames" xml:space="preserve">
+    <value>Also in fullscreen games</value>
+  </data>
+  <data name="OpenEditorInGamesHint" xml:space="preserve">
+    <value>The editor takes the focus from the game</value>
   </data>
   <data name="OpenScreenshotsFolder" xml:space="preserve">
     <value>Open screenshots folder</value>

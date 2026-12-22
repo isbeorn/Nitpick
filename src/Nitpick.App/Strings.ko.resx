@@ -501,9 +501,6 @@
   <data name="NotEnoughSpace" xml:space="preserve">
     <value>{folder}에 여유 공간이 부족합니다</value>
   </data>
-  <data name="NotInFullscreenGames" xml:space="preserve">
-    <value>전체 화면 게임 제외</value>
-  </data>
   <data name="NotNow" xml:space="preserve">
     <value>나중에</value>
   </data>
@@ -542,6 +539,12 @@
   </data>
   <data name="OpenEditorAfterCapture" xml:space="preserve">
     <value>캡처할 때마다 편집기 열기</value>
+  </data>
+  <data name="OpenEditorInGames" xml:space="preserve">
+    <value>전체 화면 게임에서도</value>
+  </data>
+  <data name="OpenEditorInGamesHint" xml:space="preserve">
+    <value>게임 대신 편집기 창이 활성화됩니다</value>
   </data>
   <data name="OpenScreenshotsFolder" xml:space="preserve">
     <value>스크린샷 폴더 열기</value>

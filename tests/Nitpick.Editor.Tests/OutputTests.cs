@@ -58,7 +58,7 @@ public sealed class OutputTests
     [Test]
     public void Render_Annotation_HasExactColorInSdrAndPq()
     {
-        var box = new RectangleAnnotation(1, Red, 2, new Box(20, 20, 60, 40), Fill: Red);
+        var box = new ShapeAnnotation(1, Red, 2, new Box(20, 20, 60, 40), Fill: Red, ShapeKind.Rectangle);
 
         byte[] sdr = Render(Ramp(), items: box);
         ushort[] pq = PqRenderer.Render(RenderLinear(Ramp(), items: box));
@@ -74,12 +74,25 @@ public sealed class OutputTests
     [Test]
     public void Render_RectangleWithFill_ShowsBothColors()
     {
-        var box = new RectangleAnnotation(1, Red, 4, new Box(20, 20, 60, 40), Fill: Yellow);
+        var box = new ShapeAnnotation(1, Red, 4, new Box(20, 20, 60, 40), Fill: Yellow, ShapeKind.Rectangle);
 
         byte[] sdr = Render(Ramp(), items: box);
 
         Assert.That(Pixel(sdr, Width, 40, 30), Is.EqualTo(new byte[] { 0xFF, 0xE6, 0x00, 255 }));
         Assert.That(Pixel(sdr, Width, 40, 20), Is.EqualTo(new byte[] { 0xFF, 0x3B, 0x30, 255 }));
+    }
+
+    [Test]
+    public void Render_EllipseWithFill_LeavesTheCornersOpen()
+    {
+        byte[] source = Ramp();
+        var ellipse = new ShapeAnnotation(1, Red, 4, new Box(20, 10, 80, 50), Fill: Yellow, ShapeKind.Ellipse);
+
+        byte[] sdr = Render(source, items: ellipse);
+
+        Assert.That(Pixel(sdr, Width, 50, 30), Is.EqualTo(new byte[] { 0xFF, 0xE6, 0x00, 255 }), "center");
+        Assert.That(Pixel(sdr, Width, 50, 10), Is.EqualTo(new byte[] { 0xFF, 0x3B, 0x30, 255 }), "top");
+        Assert.That(Pixel(sdr, Width, 22, 12), Is.EqualTo(Pixel(source, Width, 22, 12)), "corner");
     }
 
     [Test]

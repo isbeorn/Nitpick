@@ -135,6 +135,9 @@
   <data name="EditsNotSavedDetail" xml:space="preserve">
     <value>Die Aufnahmen bleiben verfügbar, aber Kürzungen und Zuschnitte gehen verloren.</value>
   </data>
+  <data name="Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
   <data name="EnterKey" xml:space="preserve">
     <value>Eingabe</value>
   </data>
@@ -163,7 +166,7 @@
     <value>Füllung</value>
   </data>
   <data name="FillHint" xml:space="preserve">
-    <value>Rechteck füllen. Farbfelder ändern die Füllung</value>
+    <value>Form füllen. Farbfelder ändern die Füllung</value>
   </data>
   <data name="FitToWindow" xml:space="preserve">
     <value>An Fenster anpassen</value>
@@ -310,8 +313,11 @@ Von hier auf das Bild ziehen, oder hier und dann auf die Farbe klicken</value>
   <data name="RecordingNotSavedDetail" xml:space="preserve">
     <value>Wenn du den Tab schließt, wird das Original gelöscht.</value>
   </data>
+  <data name="Rectangle" xml:space="preserve">
+    <value>Rechteck</value>
+  </data>
   <data name="RectangleHint" xml:space="preserve">
-    <value>Rechteck (R). Mit Umschalt entsteht ein Quadrat</value>
+    <value>Rechteck oder Ellipse (R). Mit Umschalt entsteht ein Quadrat oder ein Kreis</value>
   </data>
   <data name="RedoHint" xml:space="preserve">
     <value>Wiederholen (Strg+Y)</value>

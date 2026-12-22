@@ -46,7 +46,10 @@
             <Path Style="{StaticResource IconPath}" Data="M2,14 L14,2 M6.5,2 L14,2 L14,9.5" />
           </RadioButton>
           <RadioButton Tag="Rectangle" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.RectangleHint}">
-            <Path Style="{StaticResource IconPath}" Data="M1.5,3 L14.5,3 L14.5,13 L1.5,13 Z" />
+            <Grid>
+              <Path x:Name="RectangleIcon" Style="{StaticResource IconPath}" Data="M1.5,3 L14.5,3 L14.5,13 L1.5,13 Z" />
+              <Path x:Name="EllipseIcon" Style="{StaticResource IconPath}" Data="M15,8 A7,5.5 0 1 1 1,8 A7,5.5 0 1 1 15,8 Z" />
+            </Grid>
           </RadioButton>
           <RadioButton Tag="Text" Style="{StaticResource FlatButton}" Content="&#xE8D2;" ToolTip="{x:Static text:Strings.TextHint}" />
           <RadioButton Tag="Number" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.NumberHint}">
@@ -74,8 +77,17 @@
             <RadioButton Tag="Pixelate" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Pixelate}" ToolTip="{x:Static text:Strings.WeakCensorHint}" />
             <RadioButton Tag="Blur" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Blur}" ToolTip="{x:Static text:Strings.WeakCensorHint}" />
           </StackPanel>
+          <StackPanel x:Name="ShapeKinds" Orientation="Horizontal">
+            <RadioButton Tag="Rectangle" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.Rectangle}">
+              <Path Style="{StaticResource IconPath}" Data="M1.5,3 L14.5,3 L14.5,13 L1.5,13 Z" />
+            </RadioButton>
+            <RadioButton Tag="Ellipse" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.Ellipse}">
+              <Path Style="{StaticResource IconPath}" Data="M15,8 A7,5.5 0 1 1 1,8 A7,5.5 0 1 1 15,8 Z" />
+            </RadioButton>
+            <Border Style="{StaticResource Separator}" />
+          </StackPanel>
           <ui:SizePicker x:Name="SizeOptions" />
-          <StackPanel x:Name="RectangleOptions" Orientation="Horizontal">
+          <StackPanel x:Name="ShapeColors" Orientation="Horizontal">
             <Border Style="{StaticResource Separator}" />
             <RadioButton x:Name="OutlineButton" Style="{StaticResource TextButton}" ToolTip="{x:Static text:Strings.OutlineHint}">
               <StackPanel Orientation="Horizontal">

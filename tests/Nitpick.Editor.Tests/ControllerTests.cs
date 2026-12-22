@@ -71,7 +71,7 @@ public sealed class ControllerTests
 
         Drag(new(200, 200), new(300, 300));
 
-        Assert.That(_document.Current.Items.Cast<RectangleAnnotation>().Select(r => r.Area),
+        Assert.That(_document.Current.Items.Cast<ShapeAnnotation>().Select(r => r.Area),
             Is.EqualTo(new[] { new Box(100, 100, 500, 500), new Box(200, 200, 300, 300) }));
     }
 
@@ -94,7 +94,7 @@ public sealed class ControllerTests
 
         Assert.That(_document.Current.Items.Select(i => i.GetType()), Is.EqualTo(new[]
         {
-            typeof(RectangleAnnotation), typeof(ArrowAnnotation), typeof(NumberAnnotation), typeof(TextAnnotation),
+            typeof(ShapeAnnotation), typeof(ArrowAnnotation), typeof(NumberAnnotation), typeof(TextAnnotation),
         }));
     }
 
@@ -109,7 +109,7 @@ public sealed class ControllerTests
         Assert.That(_editor.WouldGrab(new(180, 100), 1, select: false), Is.True);
         Drag(new(180, 100), new(190, 130));
 
-        Assert.That(Only<RectangleAnnotation>().Area, Is.EqualTo(new Box(110, 130, 510, 530)));
+        Assert.That(Only<ShapeAnnotation>().Area, Is.EqualTo(new Box(110, 130, 510, 530)));
     }
 
     [Test]
@@ -229,7 +229,7 @@ public sealed class ControllerTests
         Assert.That(_editor.ActiveColor, Is.EqualTo(Blue));
         Drag(new(100, 100), new(500, 500));
 
-        Assert.That(Only<RectangleAnnotation>(), Has.Property("Color").EqualTo(outline).And.Property("Fill").EqualTo(Blue));
+        Assert.That(Only<ShapeAnnotation>(), Has.Property("Color").EqualTo(outline).And.Property("Fill").EqualTo(Blue));
     }
 
     [Test]
@@ -242,12 +242,43 @@ public sealed class ControllerTests
 
         _editor.EditsFill = true;
         _editor.SetColor(Blue);
-        Assert.That(Only<RectangleAnnotation>().Fill, Is.EqualTo(Blue));
+        Assert.That(Only<ShapeAnnotation>().Fill, Is.EqualTo(Blue));
         _editor.SetFill(null);
 
-        Assert.That(Only<RectangleAnnotation>().Fill, Is.Null);
+        Assert.That(Only<ShapeAnnotation>().Fill, Is.Null);
         Assert.That(_editor.EditsFill, Is.False);
         Assert.That(_editor.Preferences.RectangleFill, Is.Null);
+    }
+
+    [Test]
+    public void SetShape_NextShape_IsAnEllipseThatIsHitOnItsLine()
+    {
+        _editor.SetTool(EditorTool.Rectangle);
+        _editor.SetShape(ShapeKind.Ellipse);
+        Drag(new(100, 100), new(500, 300));
+
+        ShapeAnnotation ellipse = Only<ShapeAnnotation>();
+        Assert.That(ellipse.Kind, Is.EqualTo(ShapeKind.Ellipse));
+        Assert.That(ellipse.Hit(new(300, 100), 4), Is.True, "the top");
+        Assert.That(ellipse.Hit(new(100, 100), 4), Is.False, "the corner of the box around it");
+        Assert.That(ellipse.Hit(new(300, 200), 4), Is.False, "the open inside");
+        Assert.That((ellipse with { Fill = Blue }).Hit(new(300, 200), 4), Is.True, "the filled inside");
+    }
+
+    [Test]
+    public void SetShape_ClickedRectangle_ChangesOnlyThatShape()
+    {
+        _editor.SetTool(EditorTool.Rectangle);
+        Drag(new(100, 100), new(500, 500));
+        _editor.SetTool(EditorTool.Select);
+        Click(new(180, 100));
+
+        _editor.SetShape(ShapeKind.Ellipse);
+        Assert.That(Only<ShapeAnnotation>().Kind, Is.EqualTo(ShapeKind.Ellipse));
+        Assert.That(_editor.Preferences.Shape, Is.EqualTo(ShapeKind.Rectangle));
+        _editor.Undo();
+
+        Assert.That(Only<ShapeAnnotation>().Kind, Is.EqualTo(ShapeKind.Rectangle));
     }
 
     [Test]
