@@ -7,7 +7,7 @@ namespace Nitpick.App;
 
 /// <summary>
 /// Hindsight: keeps the last moments of the fullscreen game that has the focus in memory, and saves them on request.
-/// All members belong to the UI thread.
+/// It pauses while the software of the graphics card does the same. All members belong to the UI thread.
 /// </summary>
 internal sealed class HindsightService : IDisposable
 {
@@ -41,6 +41,9 @@ internal sealed class HindsightService : IDisposable
     private ActiveGame? _failed;
     private Task _saving = Task.CompletedTask;
 
+    /// <summary>The other replay the user knows about already.</summary>
+    private string? _announced;
+
     internal HindsightService(SettingsService settings, RecordingService recordings, ClipLibrary library, Notifier notifier)
     {
         _settings = settings;
@@ -51,11 +54,17 @@ internal sealed class HindsightService : IDisposable
         settings.Changed += ApplySettings;
         recordings.Changed += Check;
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
+
+        // Someone who always uses both must not be told at every start of Windows.
+        _announced = OtherReplay.Find();
         ApplySettings();
     }
 
     /// <summary>A replay was saved. The second argument tells whether a fullscreen game has the focus.</summary>
     internal event Action<RecordedClip, bool>? Finished;
+
+    /// <summary>The replay function of another program that keeps Hindsight from working, or null.</summary>
+    internal string? Blocker { get; private set; }
 
     /// <summary>How much <see cref="SaveAsync"/> would save now.</summary>
     internal TimeSpan Available
@@ -144,6 +153,9 @@ internal sealed class HindsightService : IDisposable
             _hook = null;
             _recorder?.Stop();
             _active = null;
+            _announced = null;
+            Blocker = null;
+            _settings.HoldHindsightKey(false);
             Release();
             return;
         }
@@ -170,6 +182,7 @@ internal sealed class HindsightService : IDisposable
         if (!_timer.Enabled)
             return;
 
+        FindBlocker();
         FindGame();
         if (_active is not null && _active.ProcessId == _kept?.ProcessId)
             _lastSeen = Environment.TickCount64;
@@ -177,15 +190,36 @@ internal sealed class HindsightService : IDisposable
             Release();
 
         // The recorder calls this method again when it has ended.
+        bool mayRecord = Blocker is null && !_recordings.IsRecording;
         if (_recorder is not null)
         {
-            if (_active != _kept || _recordings.IsRecording)
+            if (_active != _kept || !mayRecord)
                 _recorder.Stop();
         }
-        else if (_active is not null && _active != _failed && !_recordings.IsRecording)
+        else if (_active is not null && _active != _failed && mayRecord)
         {
             Record(_active, _settings.Current);
         }
+    }
+
+    /// <summary>Two replays would encode everything twice, and both usually use the same key.</summary>
+    private void FindBlocker()
+    {
+        string? blocker = OtherReplay.Find();
+        if (blocker == Blocker)
+            return;
+
+        Blocker = blocker;
+        _settings.HoldHindsightKey(blocker is not null);
+        Log.Write(blocker is null ? "Hindsight continues" : $"Hindsight is paused by {blocker}");
+        if (blocker is null)
+            return;
+
+        // Not over the game, because NVIDIA may stop its replay when a window is excluded from capture.
+        Release();
+        if (blocker != _announced)
+            _notifier.ShowProblem("Hindsight is paused", $"{blocker} is on. Hindsight continues when you turn it off there.");
+        _announced = blocker;
     }
 
     private void FindGame()

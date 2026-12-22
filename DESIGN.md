@@ -254,6 +254,7 @@ Hindsight is instant replay: it keeps the last moments of a fullscreen game and 
 - It is off by default, because it needs memory and records without a separate command.
 - It records only while a fullscreen game has the focus. Switching windows pauses it at once, so a replay does not show the desktop. What was kept stays available, and later frames of the same game are joined to it. One minute after the game has closed, it is dropped.
 - A normal recording pauses it, because both would encode the same picture.
+- Instant Replay of the NVIDIA and AMD software pauses it for the same reason, and gets the key. Neither vendor documents how to ask for the state. For NVIDIA, a registry value under `NVSPCAPS` that several other tools rely on tells it; for AMD, `InstantReplayEnabled` under `AMD\DVR`. Both only count while the vendor's process runs. A notification, the tray menu, and the settings tell why Hindsight is paused.
 - There is no permanent sign over the game: it could burn into OLED screens and would stay in view for hours. A short message appears when Hindsight starts and after saving. It is not recorded and can be turned off.
 - A replay becomes a master like any other recording. It starts with a key frame, so it can be up to half a second longer than the chosen length.
 - **Memory instead of files**: writing 600 MB per minute all the time would wear out the drive. The encoder's output stays in memory, and saving copies it into an MP4 file without encoding it again. Sound is kept uncompressed and encoded while saving.

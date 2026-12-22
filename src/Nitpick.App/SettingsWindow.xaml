@@ -309,8 +309,7 @@
               <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Hindsight" />
-            <app:SettingRow Title="Keep the last moments of fullscreen games"
-                            Description="Press a key after something happened to save it as a clip. Uses the settings of the Recording page.">
+            <app:SettingRow x:Name="HindsightRow" Title="Keep the last moments of fullscreen games">
               <CheckBox x:Name="HindsightBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <app:SettingRow x:Name="HindsightLengthRow" Title="Length"

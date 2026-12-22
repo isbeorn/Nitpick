@@ -74,6 +74,11 @@ internal sealed partial class SettingsWindow : Window
         ConnectCheck(HindsightBox, s => s.Hindsight.IsOn, SetHindsight<bool>((h, value) => h with { IsOn = value }));
         ConnectList(HindsightLengthBox, s => s.Hindsight.Seconds, SetHindsight<int>((h, value) => h with { Seconds = value }), ParseNumber);
         ConnectCheck(HindsightMessagesBox, s => s.Hindsight.Messages, SetHindsight<bool>((h, value) => h with { Messages = value }));
+        _refresh.Add(settings => HindsightRow.Description = OtherReplay.Find() is not { } other
+            ? "Press a key after something happened to save it as a clip. Uses the settings of the Recording page."
+            : settings.Hindsight.IsOn
+                ? $"Paused, because {other} is on. Turn it off to use Hindsight."
+                : $"{other} is on. Turn it off to use Hindsight.");
         _refresh.Add(settings => HindsightLengthRow.IsEnabled = HindsightMessagesRow.IsEnabled = settings.Hindsight.IsOn);
         PresetsButton.Click += (_, _) => EditPresets();
         ConnectCheck(MicrophoneBox, s => s.Recording.Microphone, SetRecording<bool>((r, value) => r with { Microphone = value }));

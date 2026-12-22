@@ -91,4 +91,12 @@ public sealed class HotkeyTests
 
         Assert.That(map.ContainsValue(CaptureCommand.SaveHindsight), Is.EqualTo(isOn));
     }
+
+    [Test]
+    public void Build_WithoutHindsight_LeavesItsKeyToOthers()
+    {
+        var settings = new AppSettings { Hindsight = new HindsightSettings { IsOn = true } };
+
+        Assert.That(HotkeyMap.Build(settings, withoutHindsight: true).ContainsValue(CaptureCommand.SaveHindsight), Is.False);
+    }
 }

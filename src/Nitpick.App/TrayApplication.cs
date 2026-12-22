@@ -173,7 +173,9 @@ internal sealed class TrayApplication : ApplicationContext
             TimeSpan available = _hindsight.Available;
             saveHindsight.Visible = _settings.Current.Hindsight.IsOn;
             saveHindsight.Enabled = available > TimeSpan.Zero;
-            saveHindsight.Text = $"Save the last {HindsightSettings.Describe(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length)}";
+            saveHindsight.Text = _hindsight.Blocker is { } blocker
+                ? $"Paused while {blocker} is on"
+                : $"Save the last {HindsightSettings.Describe(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length)}";
             toggleHindsight.Text = _settings.Current.Hindsight.IsOn ? "Turn off Hindsight" : "Turn on Hindsight";
             unsaved.Visible = _clips.Unsaved.Count > 0;
             while (unsaved.DropDownItems.Count > 0)

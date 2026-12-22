@@ -16,6 +16,7 @@ internal sealed class SettingsService : IDisposable
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 300 };
     private string? _appliedText;
     private bool _hotkeysPaused;
+    private bool _hindsightKeyHeld;
 
     internal SettingsService(HotkeyWindow hotkeys, Notifier notifier)
     {
@@ -70,6 +71,17 @@ internal sealed class SettingsService : IDisposable
         _hotkeysPaused = paused;
         return RegisterHotkeys();
     });
+
+    /// <summary>Leaves the key of Hindsight to other programs, or takes it back.</summary>
+    internal void HoldHindsightKey(bool held)
+    {
+        if (held == _hindsightKeyHeld)
+            return;
+
+        _hindsightKeyHeld = held;
+        if (RegisterHotkeys() is { } problem)
+            _notifier.ShowProblem("Some hotkeys are taken", problem);
+    }
 
     /// <inheritdoc cref="PrintScreenKey.OpensSnippingTool"/>
     /// <returns>A problem to show to the user, or null.</returns>
@@ -178,7 +190,7 @@ internal sealed class SettingsService : IDisposable
 
     private string? RegisterHotkeys()
     {
-        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current));
+        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current, withoutHindsight: _hindsightKeyHeld));
         if (taken.Count == 0)
             return null;
 

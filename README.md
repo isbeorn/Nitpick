@@ -45,7 +45,7 @@ Hindsight is off at first. Turn it on in the menu of the tray icon or in **Setti
 - You can keep 15 seconds to 5 minutes. In 4K at 60 frames per second, 60 seconds need about 600 MB of memory. Nothing is written to the drive until you save.
 - Clips have the same quality and sound as other recordings. If you record the microphone, it stays on while Hindsight runs.
 - You can leave out single games in **Settings > Games**.
-- `Alt+F10` is also a hotkey of the NVIDIA overlay. If both are on, change one of them.
+- Hindsight pauses while NVIDIA Instant Replay or AMD Instant Replay is on, and leaves `Alt+F10` to them. Turn off the other one to use Hindsight. The overlays themselves can stay on.
 
 ## Default hotkeys
 
