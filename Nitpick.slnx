@@ -4,6 +4,7 @@
     <Project Path="src/Nitpick.Capture/Nitpick.Capture.csproj" />
     <Project Path="src/Nitpick.Editor/Nitpick.Editor.csproj" />
     <Project Path="src/Nitpick.Imaging/Nitpick.Imaging.csproj" />
+    <Project Path="src/Nitpick.Recording/Nitpick.Recording.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Nitpick.Prototype/Nitpick.Prototype.csproj" />
@@ -12,5 +13,6 @@
     <Project Path="tests/Nitpick.App.Tests/Nitpick.App.Tests.csproj" />
     <Project Path="tests/Nitpick.Editor.Tests/Nitpick.Editor.Tests.csproj" />
     <Project Path="tests/Nitpick.Imaging.Tests/Nitpick.Imaging.Tests.csproj" />
+    <Project Path="tests/Nitpick.Recording.Tests/Nitpick.Recording.Tests.csproj" />
   </Folder>
 </Solution>

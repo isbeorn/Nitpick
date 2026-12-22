@@ -1,0 +1,164 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Nitpick.Capture;
+using Nitpick.Imaging;
+using Vortice.Direct3D11;
+using Vortice.DXGI;
+
+namespace Nitpick.Recording;
+
+/// <summary>Records a monitor or a part of it into a high-quality MP4 file, on a thread of its own.</summary>
+public sealed class ScreenRecorder : IDisposable
+{
+    /// <summary>Bit rate of 4K at 60 fps. Other sizes get the same number of bits per pixel.</summary>
+    private const double BitsPerPixel = 80_000_000.0 / (3840 * 2160 * 60.0);
+
+    private const int LowestBitRate = 8_000_000;
+
+    /// <summary>Sound arrives late, so it is written this long after the pictures of the same moment.</summary>
+    private static readonly TimeSpan SoundDelay = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>Longest time Windows is given to deliver a frame after showing it.</summary>
+    private static readonly TimeSpan FrameDelay = TimeSpan.FromMilliseconds(40);
+
+    private readonly RecordingOptions _options;
+    private readonly PixelRect _area;
+    private readonly VideoSettings _video;
+    private readonly GraphicsCaptureDevice _device = new(forVideo: true);
+    private readonly Thread _thread;
+    private readonly TaskCompletionSource<RecordingStatistics> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private volatile bool _stopping;
+
+    /// <summary>Starts recording.</summary>
+    public ScreenRecorder(RecordingOptions options)
+    {
+        _options = options;
+        _area = options.Area.Intersect(options.Monitor.Bounds);
+        _area = _area with { Width = _area.Width & ~1, Height = _area.Height & ~1 };
+        double bits = BitsPerPixel * _area.Width * _area.Height * options.FramesPerSecond;
+        _video = new VideoSettings(
+            VideoCodec.Hevc,
+            _area.Width,
+            _area.Height,
+            options.FramesPerSecond,
+            options.Monitor.ColorMode == MonitorColorMode.Hdr,
+            (int)Math.Max(bits, LowestBitRate));
+        _thread = new Thread(Run) { Name = "Nitpick recorder", IsBackground = true, Priority = ThreadPriority.AboveNormal };
+        _thread.Start();
+    }
+
+    /// <summary>Completes when the file is finished, or fails if recording stopped with an error.</summary>
+    public Task<RecordingStatistics> Completion => _result.Task;
+
+    /// <summary>Asks the recorder to stop. <see cref="Completion"/> tells when the file is ready.</summary>
+    public void Stop() => _stopping = true;
+
+    public void Dispose()
+    {
+        Stop();
+        _thread.Join();
+        _device.Dispose();
+    }
+
+    private void Run()
+    {
+        try
+        {
+            _result.SetResult(Record());
+        }
+        catch (Exception exception)
+        {
+            _result.SetException(exception);
+        }
+    }
+
+    private RecordingStatistics Record()
+    {
+        ID3D11Device device = _device.Device;
+        bool hasSound = _options.Sound != SoundSource.None || _options.Microphone;
+        using SoundRecorder? sound = hasSound ? new SoundRecorder(_options.Sound, _options.ProcessId, _options.Microphone) : null;
+        using var writer = new ClipWriter(_options.Path, device, _video, hasSound);
+        using var converter = new FrameConverter(device, _video.Width, _video.Height, _video.IsHdr);
+        using ID3D11Texture2D newest = device.CreateTexture2D(new Texture2DDescription(
+            Format.R16G16B16A16_Float, (uint)_video.Width, (uint)_video.Height, mipLevels: 1, bindFlags: BindFlags.ShaderResource));
+        using ID3D11ShaderResourceView view = device.CreateShaderResourceView(newest);
+        using GraphicsCaptureMonitorSession session = _device.Open(_options.Monitor, includeCursor: _options.IncludeCursor, everyFrame: true);
+        using var timer = new PreciseTimer();
+
+        var source = new PixelRect(_area.X - _options.Monitor.Bounds.X, _area.Y - _options.Monitor.Bounds.Y, _area.Width, _area.Height);
+        long repeated = 0;
+        long dropped = 0;
+        WaitHandle[] signals = [session.FrameArrived, timer];
+        CapturedTexture? pending = null;
+        TimeSpan start = TakeFirstFrame();
+        var pacer = new FramePacer(_video.FramesPerSecond, start);
+        while (!_stopping)
+        {
+            TimeSpan? used = TakeNextFrame(pacer);
+            if (used is null)
+                repeated++;
+            if (!writer.WriteFrame(pacer.Next, (texture, slice) => converter.Convert(view, texture, slice)))
+                dropped++;
+            pacer.Advance(used);
+
+            TimeSpan written = _video.TimeOf(pacer.Next);
+            if (sound is not null && written > SoundDelay)
+                writer.WriteSound(sound.Read(start, start + written - SoundDelay));
+        }
+
+        pending?.Dispose();
+        if (sound is not null)
+        {
+            Thread.Sleep(SoundDelay);
+            writer.WriteSound(sound.Read(start, start + _video.TimeOf(pacer.Next)));
+        }
+
+        string encoder = writer.EncoderName;
+        writer.Complete();
+        return new RecordingStatistics(encoder, pacer.Next, repeated, dropped);
+
+        TimeSpan TakeFirstFrame()
+        {
+            if (!session.FrameArrived.WaitOne(TimeSpan.FromSeconds(2)) || session.TryTakeFrame() is not { } frame)
+                throw new TimeoutException($"No frame from {_options.Monitor.DeviceName}.");
+            using (frame)
+            {
+                frame.CopyTo(newest, source);
+                return frame.Time;
+            }
+        }
+
+        // Copies the screen frame that belongs to the next video frame. Returns null if none came in time.
+        TimeSpan? TakeNextFrame(FramePacer pacer)
+        {
+            TimeSpan? spare = null;
+            while (true)
+            {
+                while ((pending ?? session.TryTakeFrame()) is { } frame)
+                {
+                    FrameUse use = pacer.Judge(frame.Time);
+                    pending = use == FrameUse.Later ? frame : null;
+                    if (use == FrameUse.Later)
+                        return spare;
+
+                    using (frame)
+                    {
+                        if (use == FrameUse.Skip)
+                            continue;
+                        frame.CopyTo(newest, source);
+                        if (use == FrameUse.Now)
+                            return frame.Time;
+                        spare = frame.Time;
+                    }
+                }
+
+                timer.Set(pacer.Deadline + FrameDelay - Now());
+                if (WaitHandle.WaitAny(signals) == 1)
+                    return spare;
+            }
+        }
+    }
+
+    /// <summary>The clock that also stamps captured frames and sound.</summary>
+    private static TimeSpan Now() => Stopwatch.GetElapsedTime(0);
+}

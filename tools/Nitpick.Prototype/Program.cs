@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Media;
 using Nitpick.Capture;
 using Nitpick.Imaging;
+using Nitpick.Recording;
 
 namespace Nitpick.Prototype;
 
@@ -21,6 +22,16 @@ internal static class Program
               --delay <seconds>    Wait first, for example to switch to a game.
               --dda                Use Desktop Duplication instead of Windows.Graphics.Capture.
           render <file.npraw>      Render the curves again from a saved capture.
+          motion <seconds> <load> <interval>
+                                   Act like a demanding game on the HDR monitor and print its frame times.
+                                   The interval is in monitor refreshes, 0 means unlimited.
+          record <seconds> [options]
+                                   Record a video of the monitor under the cursor.
+              --monitor, --region, --delay as for capture
+              --fps <30|60>        The default is 60.
+              --sound <none|all|process id>
+                                   The default is none.
+              --microphone         Also record the default microphone.
 
         Results go to a new folder under captures\.
         """;
@@ -47,6 +58,12 @@ internal static class Program
                 return 0;
             case "render" when args.Length == 2:
                 Console.WriteLine(CurveReport.Write(CreateOutput(), RawCapture.Load(args[1])));
+                return 0;
+            case "motion" when args.Length == 4:
+                ShowMotion(TimeSpan.FromSeconds(int.Parse(args[1])), int.Parse(args[2]), int.Parse(args[3]));
+                return 0;
+            case "record" when args.Length >= 2:
+                Record(TimeSpan.FromSeconds(int.Parse(args[1])), args[2..]);
                 return 0;
             default:
                 Console.WriteLine(Usage);
@@ -140,6 +157,92 @@ internal static class Program
         string directory = CreateOutput();
         RawCapture.Save(Path.Combine(directory, "capture.npraw"), image);
         Console.WriteLine(CurveReport.Write(directory, image));
+    }
+
+    private static void ShowMotion(TimeSpan time, int load, int interval)
+    {
+        MonitorInfo monitor = MonitorEnumerator.GetMonitors().First(m => m.ColorMode == MonitorColorMode.Hdr);
+        List<double> times = [];
+        FixtureForm.RunWith(
+            () =>
+            {
+                var form = new MotionFixtureForm(monitor.Bounds, load, interval);
+                times = form.FrameTimes;
+                return form;
+            },
+            () => Thread.Sleep(time));
+
+        // The first second contains the window animation.
+        double elapsed = 0;
+        List<double> steady = [.. times.SkipWhile(t => (elapsed += t) < 1000).Order()];
+        Console.WriteLine($"process {Environment.ProcessId}, {steady.Count} frames, {1000 / steady.Average():0.0} fps, " +
+            $"1% low {1000 / steady[(int)(steady.Count * 0.99)]:0.0} fps, worst frame {steady[^1]:0.0} ms");
+
+        double median = steady[steady.Count / 2];
+        elapsed = 0;
+        Console.WriteLine("hitches: " + string.Join(", ", times
+            .Select(t => (At: elapsed += t, Time: t))
+            .Where(f => f.At > 1000 && f.Time > median + 12)
+            .Select(f => $"{f.Time:0} ms at {f.At / 1000:0.00} s")));
+    }
+
+    private static void Record(TimeSpan time, string[] args)
+    {
+        PixelRect? region = null;
+        int? monitorIndex = null;
+        int delay = 0;
+        int framesPerSecond = 60;
+        string sound = "none";
+        bool microphone = false;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--monitor":
+                    monitorIndex = int.Parse(args[++i]);
+                    break;
+                case "--region":
+                    int[] parts = [.. args[++i].Split(',').Select(int.Parse)];
+                    region = new PixelRect(parts[0], parts[1], parts[2], parts[3]);
+                    break;
+                case "--delay":
+                    delay = int.Parse(args[++i]);
+                    break;
+                case "--fps":
+                    framesPerSecond = int.Parse(args[++i]);
+                    break;
+                case "--sound":
+                    sound = args[++i];
+                    break;
+                case "--microphone":
+                    microphone = true;
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown option {args[i]}.");
+            }
+        }
+
+        Thread.Sleep(TimeSpan.FromSeconds(delay));
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        Point cursor = Cursor.Position;
+        PixelRect wanted = region ?? new PixelRect(cursor.X, cursor.Y, 1, 1);
+        MonitorInfo monitor = monitorIndex is { } index ? monitors[index] : monitors.First(m => !m.Bounds.Intersect(wanted).IsEmpty);
+        SoundSource source = sound switch
+        {
+            "none" => SoundSource.None,
+            "all" => SoundSource.All,
+            _ => SoundSource.App,
+        };
+
+        string path = Path.Combine(CreateOutput(), "recording.mp4");
+        using var recorder = new ScreenRecorder(new RecordingOptions(path, monitor, region ?? monitor.Bounds, framesPerSecond,
+            Sound: source, ProcessId: source == SoundSource.App ? int.Parse(sound) : null, Microphone: microphone));
+        var watch = Stopwatch.StartNew();
+        recorder.Completion.Wait(time);
+        recorder.Stop();
+        RecordingStatistics result = recorder.Completion.GetAwaiter().GetResult();
+        Console.WriteLine($"{path}\n{result}\nstopped and finished after {watch.Elapsed.TotalSeconds:0.00} s, " +
+            $"{new FileInfo(path).Length / 1e6:0.0} MB, CPU {Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:0.00} s");
     }
 
     private static string CreateOutput() =>

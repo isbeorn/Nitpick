@@ -10,7 +10,7 @@ namespace Nitpick.Capture;
 /// <summary>A running Windows.Graphics.Capture session for one monitor.</summary>
 public sealed class GraphicsCaptureMonitorSession : IDisposable
 {
-    private const int BufferCount = 2;
+    private const int BufferCount = 3;
 
     private readonly GraphicsCaptureDevice _device;
     private readonly MonitorInfo _monitor;
@@ -19,7 +19,7 @@ public sealed class GraphicsCaptureMonitorSession : IDisposable
     private readonly AutoResetEvent _frameArrived = new(false);
 
     internal GraphicsCaptureMonitorSession(
-        GraphicsCaptureDevice device, GraphicsCaptureItem item, MonitorInfo monitor, bool hideBorder, bool includeCursor)
+        GraphicsCaptureDevice device, GraphicsCaptureItem item, MonitorInfo monitor, bool hideBorder, bool includeCursor, bool everyFrame)
     {
         _device = device;
         _monitor = monitor;
@@ -29,6 +29,10 @@ public sealed class GraphicsCaptureMonitorSession : IDisposable
         _session = _pool.CreateCaptureSession(item);
         _session.IsCursorCaptureEnabled = includeCursor;
         _session.IsBorderRequired = !hideBorder;
+
+        // By default Windows skips frames of fast monitors, and not evenly. Older versions cannot turn that off.
+        if (everyFrame && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100))
+            _session.MinUpdateInterval = TimeSpan.FromMilliseconds(1);
         _session.StartCapture();
     }
 
@@ -53,6 +57,13 @@ public sealed class GraphicsCaptureMonitorSession : IDisposable
             }
         }
     }
+
+    /// <summary>Signaled when a frame arrives. One signal can stand for several frames.</summary>
+    public WaitHandle FrameArrived => _frameArrived;
+
+    /// <summary>Returns the oldest frame that was not taken yet, or null.</summary>
+    public CapturedTexture? TryTakeFrame() =>
+        _pool.TryGetNextFrame() is { } frame ? new CapturedTexture(frame, GetTexture(frame)) : null;
 
     public void Dispose()
     {

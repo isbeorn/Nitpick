@@ -11,7 +11,7 @@ Version 1 includes:
 - Automatic save, clipboard copy, sound, and notification.
 - An annotation editor.
 
-Video and GIF capture are planned after version 1. See [Preparing for video and GIF](#preparing-for-video-and-gif).
+Video recording is next. See [Video](#video).
 
 Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay are out of scope.
 
@@ -29,6 +29,7 @@ Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay
 - The first start checks whether Windows sends PrtScn to Snipping Tool and offers to turn that off. The settings window can switch it back. A successful `RegisterHotKey` call does not prove that the key works.
 - Region mode captures all monitors first, then shows the frozen image for selection. Esc or a right-click cancels. Losing focus does not cancel.
 - A delay timer and cursor capture are optional. The cursor is off by default.
+- A setting opens every screenshot in the editor instead of showing a notification. In fullscreen games the notification stays, because the editor would take the focus from the game.
 
 ### Fullscreen and game detection
 
@@ -209,16 +210,35 @@ Known limits:
 - Only the most recent capture can be opened in the editor, and only until Nitpick exits. Earlier editor windows stay open.
 - If the graphics driver restarts while an editor is open, that editor has to be reopened.
 
-## Preparing for video and GIF
+## Video
 
-Version 1 contains no recording code. These four constraints avoid a rewrite later:
+The recorder exists as the library `Nitpick.Recording` and has been measured with the prototype. It is not part of the app yet, and there is no clip editor. See [Video results](#video-results).
 
-1. The capture layer delivers timestamped GPU frames. A screenshot takes one frame from it.
-2. Tone mapping runs on the GPU, and its parameters are explicit inputs. Video needs fixed parameters, because a curve that adapts to each frame would flicker.
-3. Region selection returns a region and does not perform the capture itself.
-4. File naming and folder rules do not depend on the file type.
+A recording is first written as a high-quality master and encoded for sharing only on export. Trim, crop, and compression therefore never need decisions before recording, and the export can choose one fixed tone curve for the whole clip. A curve that adapts to each frame would flicker.
 
-Decisions left for later: codecs, HDR video, audio sources, and GIF size limits. Recording also makes two capture questions more important: whether the border can be hidden, and whether capture disables variable refresh rate in games.
+### Recording
+
+- One hotkey starts and stops. Region selection and game detection work as for screenshots.
+- A recording covers one monitor or a region within one monitor, at 30 or 60 fps.
+- A thin frame with a timer and a stop button shows what is recorded. It does not appear in the recording.
+- **Sound**: the game only, all sounds, or none. The microphone is separate and off by default. Recordings of the desktop use all sounds, because they belong to no single app.
+- **Master**: MP4 with HEVC, 10-bit PQ on an HDR monitor and 8-bit on an SDR monitor. 4K at 60 fps uses 80 Mbit/s, about 600 MB per minute. Smaller sizes use proportionally less.
+- **Frame timing**: every screen frame carries the time it was shown, and each video frame takes the one that fits its place best. Taking whatever is on screen at fixed moments would repeat and skip frames.
+
+### Clip editor
+
+- It opens when a recording stops. After recording a fullscreen game, a notification opens it instead.
+- It has a timeline with trim handles, playback, single-frame steps, crop, and mute.
+- Export uses a preset: size limit or quality, codec, highest resolution, and frame rate. A few presets are included, and users can add their own. The window shows the resulting resolution and size before exporting.
+- Copying exports the clip and puts the file on the clipboard.
+- The current frame can be opened in the screenshot editor.
+- Masters are temporary. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened is kept and offered again, also after a restart.
+
+### Formats
+
+- Shared clips are MP4 with H.264 by default, because it plays almost everywhere. AV1 is the smaller option.
+- Encoding uses the encoders that Windows provides, on the graphics card that captures. The prototype showed that they store HDR correctly, so ffmpeg is not needed.
+- GIF export and a separate microphone track come later. Instant replay is an open idea.
 
 ## Prototype
 
@@ -238,7 +258,27 @@ Results on Windows 11 26H2 with one HDR monitor (SDR white 200 nits) and one rot
 
 In that scene, 1.6% of pixels were brighter than SDR white. Balanced kept about as much highlight detail as Soft while visibly changing 2% of pixels instead of 6%. A shoulder starting at 0.75 kept the least detail and was dropped.
 
-The prototype tone maps on the CPU. Version 1 moves this to the GPU, as described in [Preparing for video and GIF](#preparing-for-video-and-gif).
+Screenshots are tone mapped on the CPU, which takes too long for video. Recordings are converted on the GPU.
+
+### Video results
+
+Measured on the same PC with an RTX 4090 and a 120 Hz HDR monitor. The `motion` command acts as a fullscreen HDR game and draws a clock into the picture, so every recorded frame can be checked. Files were decoded with ffmpeg.
+
+| Question | Result |
+| --- | --- |
+| Does the encoder keep HDR brightness? | Yes, within 0.5% from 50 to 1500 nits, including a color outside sRGB. The file is tagged as BT.2020 PQ |
+| Are SDR colors correct? | Yes, within 2 of 255 for all gray, red, green, and blue levels |
+| Are frames dropped in 4K at 60 fps? | No, in every run, including one of 60 seconds |
+| Is motion even? | Yes for games locked to 60 or 120 fps, at 30 and 60 fps. A game with uneven frame times gives repeated frames when it holds a picture longer than one video frame |
+| What does recording cost a game? | About 4% of the frame rate when the GPU is the limit, nothing visible when the game is locked to 60 or 120 fps |
+| Do sound and picture stay together? | Yes, no drift over 60 seconds. Sound of a single app works |
+
+Still open:
+
+- Real games, variable refresh rate, and exclusive fullscreen.
+- H.264 and AV1 export, and graphics cards from other manufacturers.
+- Losing a sound device during a recording.
+- Starting takes about 0.3 seconds until the first frame is recorded.
 
 ## Distribution
 

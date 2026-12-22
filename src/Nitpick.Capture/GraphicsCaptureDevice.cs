@@ -10,15 +10,21 @@ namespace Nitpick.Capture;
 
 /// <summary>
 /// The GPU device shared by all Windows.Graphics.Capture sessions. Its immediate context is not thread-safe:
-/// never draw with <see cref="Device"/> while a frame is being read.
+/// never draw with <see cref="Device"/> while a frame is being read, unless the device was made for video.
 /// </summary>
 public sealed class GraphicsCaptureDevice : IDisposable
 {
-    public GraphicsCaptureDevice()
+    /// <param name="forVideo">Lets video encoders use the device, which they do from threads of their own.</param>
+    public GraphicsCaptureDevice(bool forVideo = false)
     {
-        D3D11.D3D11CreateDevice((IDXGIAdapter?)null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, [], out ID3D11Device? device)
-            .CheckError();
+        DeviceCreationFlags flags = DeviceCreationFlags.BgraSupport | (forVideo ? DeviceCreationFlags.VideoSupport : 0);
+        D3D11.D3D11CreateDevice((IDXGIAdapter?)null, DriverType.Hardware, flags, [], out ID3D11Device? device).CheckError();
         Device = device!;
+        if (forVideo)
+        {
+            using ID3D11Multithread threads = Device.ImmediateContext.QueryInterface<ID3D11Multithread>();
+            threads.SetMultithreadProtected(true);
+        }
         using IDXGIDevice dxgiDevice = Device.QueryInterface<IDXGIDevice>();
         Marshal.ThrowExceptionForHR(CreateDirect3D11DeviceFromDXGIDevice(dxgiDevice.NativePointer, out nint inspectable));
         try
@@ -38,12 +44,13 @@ public sealed class GraphicsCaptureDevice : IDisposable
     /// <summary>Starts capturing a monitor. Dispose the session to stop.</summary>
     /// <param name="hideBorder">Asks Windows not to draw its capture border.</param>
     /// <param name="includeCursor">Draws the mouse cursor into the captured frames.</param>
-    public GraphicsCaptureMonitorSession Open(MonitorInfo monitor, bool hideBorder = true, bool includeCursor = false)
+    /// <param name="everyFrame">Delivers every frame the monitor shows, if Windows can. Otherwise about 60 per second.</param>
+    public GraphicsCaptureMonitorSession Open(MonitorInfo monitor, bool hideBorder = true, bool includeCursor = false, bool everyFrame = false)
     {
         // DisplayId and HMONITOR share the same numeric value.
         GraphicsCaptureItem item = GraphicsCaptureItem.TryCreateFromDisplayId(new Windows.Graphics.DisplayId((ulong)monitor.Handle))
             ?? throw new InvalidOperationException($"Windows refused to capture {monitor.DeviceName}.");
-        return new GraphicsCaptureMonitorSession(this, item, monitor, hideBorder, includeCursor);
+        return new GraphicsCaptureMonitorSession(this, item, monitor, hideBorder, includeCursor, everyFrame);
     }
 
     public void Dispose()
