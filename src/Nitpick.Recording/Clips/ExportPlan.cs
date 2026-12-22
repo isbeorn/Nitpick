@@ -54,13 +54,16 @@ public sealed record ExportPlan(
 
     #endregion
 
-    public static ExportPlan Create(ClipInfo clip, ClipEdit edit, ExportPreset preset) => Create(clip, edit, preset, 1);
+    /// <param name="canEncodeAv1"><see cref="VideoDevice.CanEncodeAv1"/> of this PC.</param>
+    public static ExportPlan Create(ClipInfo clip, ClipEdit edit, ExportPreset preset, bool canEncodeAv1) =>
+        Create(clip, edit, preset, canEncodeAv1, 1);
 
+    /// <param name="canEncodeAv1"><see cref="VideoDevice.CanEncodeAv1"/> of this PC.</param>
     /// <param name="budgetShare">
     /// Below 1 to aim lower than the size limit, after an export came out too large. The content is then harder to
     /// encode than assumed, so it also needs more bits per pixel before a size is accepted.
     /// </param>
-    internal static ExportPlan Create(ClipInfo clip, ClipEdit edit, ExportPreset preset, double budgetShare)
+    internal static ExportPlan Create(ClipInfo clip, ClipEdit edit, ExportPreset preset, bool canEncodeAv1, double budgetShare)
     {
         PixelRect crop = edit.Crop.Intersect(new PixelRect(0, 0, clip.Width, clip.Height));
         if (crop.IsEmpty)
@@ -69,12 +72,13 @@ public sealed record ExportPlan(
         int frameRate = Math.Min(clip.FramesPerSecond, preset.MaxFramesPerSecond);
         double seconds = Math.Max(1.0 / frameRate, (Clamp(edit.End) - Clamp(edit.Start)).TotalSeconds);
 
-        // Only HEVC: the Windows encoders for the other codecs refuse 10-bit GPU pictures.
-        bool hdr = preset.KeepHdr && clip.IsHdr && preset.Codec == VideoCodec.Hevc;
+        bool wantsHdr = preset.KeepHdr && clip.IsHdr;
+        VideoCodec codec = preset.Codec ?? (canEncodeAv1 ? VideoCodec.Av1 : wantsHdr ? VideoCodec.Hevc : VideoCodec.H264);
+        bool hdr = wantsHdr && codec != VideoCodec.H264;
         bool hasSound = clip.HasSound && !edit.Mute;
         int shortSide = Math.Min(crop.Width, crop.Height);
         int wantedSide = Math.Min(shortSide, preset.MaxShortSide ?? shortSide);
-        double share = preset.Codec switch
+        double share = codec switch
         {
             VideoCodec.Hevc => HevcShare,
             VideoCodec.Av1 => Av1Share,
@@ -83,7 +87,7 @@ public sealed record ExportPlan(
 
         if (preset.MaxMegabytes is not { } megabytes)
         {
-            (int width, int height) = SizeFor(crop, preset.Codec, wantedSide);
+            (int width, int height) = SizeFor(crop, codec, wantedSide);
             double factor = preset.Quality switch
             {
                 ExportQuality.Small => SmallFactor,
@@ -96,14 +100,14 @@ public sealed record ExportPlan(
 
         int sound = hasSound ? LimitedSoundBitsPerSecond : 0;
         double limit = Math.Floor(megabytes * 1_000_000);
-        double margin = preset.Codec == VideoCodec.Av1 ? Av1LimitMargin : LimitMargin;
+        double margin = codec == VideoCodec.Av1 ? Av1LimitMargin : LimitMargin;
         double pictureBytes = limit * (1 - margin) - ContainerBytes(seconds, frameRate, hasSound);
         double budget = (pictureBytes * 8 / seconds - sound) * budgetShare;
 
         (int Width, int Height, int Rate) chosen = default;
         foreach ((int side, int rate) in Candidates(wantedSide, frameRate, budgetShare < 1))
         {
-            (int width, int height) = SizeFor(crop, preset.Codec, side);
+            (int width, int height) = SizeFor(crop, codec, side);
             chosen = (width, height, rate);
             double least = rate > 30 ? LeastBitsPerPixel : LeastBitsPerPixelAt30;
             if (budget * budgetShare >= least * share * width * height * rate)
@@ -119,7 +123,7 @@ public sealed record ExportPlan(
         TimeSpan Clamp(TimeSpan time) => TimeSpan.FromTicks(Math.Clamp(time.Ticks, 0, clip.Duration.Ticks));
 
         ExportPlan Plan(int width, int height, int rate, int video, int audio) => new(
-            width, height, rate, preset.Codec, hdr, video, audio,
+            width, height, rate, codec, hdr, video, audio,
             (long)((video + (double)audio) * seconds / 8 + ContainerBytes(seconds, rate, audio > 0)));
     }
 

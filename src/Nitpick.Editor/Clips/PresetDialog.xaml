@@ -62,6 +62,7 @@
 
       <TextBlock Grid.Row="1" Style="{StaticResource Caption}" Text="Codec" />
       <ComboBox x:Name="CodecBox" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center">
+        <ComboBoxItem Content="Automatic, AV1 if possible" />
         <ComboBoxItem Content="H.264, plays everywhere" />
         <ComboBoxItem Content="HEVC, smaller files" />
         <ComboBoxItem Content="AV1, smallest files" />
@@ -91,7 +92,7 @@
       </ComboBox>
 
       <TextBlock Grid.Row="6" Style="{StaticResource Caption}" Text="HDR" />
-      <CheckBox x:Name="HdrBox" Grid.Row="6" Grid.Column="1" Content="Keep HDR (HEVC only)" VerticalAlignment="Center" />
+      <CheckBox x:Name="HdrBox" Grid.Row="6" Grid.Column="1" Content="Keep HDR (not with H.264)" VerticalAlignment="Center" />
     </Grid>
   </DockPanel>
 </Window>

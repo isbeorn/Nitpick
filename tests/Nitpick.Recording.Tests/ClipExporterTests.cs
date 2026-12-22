@@ -104,14 +104,15 @@ public sealed class ClipExporterTests
         Assert.That((float)pixels[(96 * 320 + 240) * 4], Is.EqualTo(SdrRenderer.Map(0.5f, 0.5f, 0.5f, settings, TestClip.White).R).Within(0.02));
     }
 
-    [Test]
-    public void ExportAsync_KeepHdr_StaysPq()
+    [TestCase(VideoCodec.Hevc)]
+    [TestCase(VideoCodec.Av1)]
+    public void ExportAsync_KeepHdr_StaysPq(VideoCodec codec)
     {
-        string source = _clips.Write("keep.mp4", 4, (_, image) => TestClip.Fill(image, Whole, 4, 2, 0.5f), hdr: true);
+        string source = _clips.Write($"keep-{codec}.mp4", 4, (_, image) => TestClip.Fill(image, Whole, 4, 2, 0.5f), hdr: true);
 
         string file = Export(
-            source, "hdr.mp4", new ClipEdit(default, TimeOf(4), Whole, false, ToneCurve.Balanced),
-            new ExportPreset { Codec = VideoCodec.Hevc, KeepHdr = true });
+            source, $"hdr-{codec}.mp4", new ClipEdit(default, TimeOf(4), Whole, false, ToneCurve.Balanced),
+            new ExportPreset { Codec = codec, KeepHdr = true });
 
         (Half[] pixels, ClipInfo info) = ReadFirst(file);
         Assert.That(info.IsHdr, Is.True);

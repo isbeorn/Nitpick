@@ -52,7 +52,7 @@ public static class ClipExporter
         using ID3D11Device device = VideoDevice.Create();
         cancellation.ThrowIfCancellationRequested();
         using var reader = new ClipReader(device, source, sdrWhiteNits);
-        ExportPlan plan = ExportPlan.Create(reader.Info, edit, preset);
+        ExportPlan plan = ExportPlan.Create(reader.Info, edit, preset, VideoDevice.CanEncodeAv1);
         TimeSpan start = TimeSpan.FromTicks(Math.Clamp(edit.Start.Ticks, 0, reader.Info.Duration.Ticks));
         TimeSpan end = TimeSpan.FromTicks(Math.Clamp(edit.End.Ticks, start.Ticks, reader.Info.Duration.Ticks));
 
@@ -89,7 +89,7 @@ public static class ClipExporter
 
                 // Aim lower by what this attempt was too large, and a little more.
                 budgetShare *= 0.95 * limit.Value / size;
-                ExportPlan next = ExportPlan.Create(reader.Info, edit, preset, budgetShare);
+                ExportPlan next = ExportPlan.Create(reader.Info, edit, preset, VideoDevice.CanEncodeAv1, budgetShare);
                 if (attempt == Attempts || next == plan)
                     throw new InvalidOperationException($"The clip does not fit into {preset.MaxMegabytes} MB. Trim it or raise the limit.");
                 plan = next;

@@ -12,9 +12,9 @@ internal static class Shell
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
     }
 
-    /// <summary>Opens the captures folder. It does not exist before the first capture.</summary>
+    /// <summary>Opens a folder for captures. It does not exist before the first capture.</summary>
     /// <param name="folder">May contain environment variables.</param>
-    internal static void OpenCaptures(string folder) =>
+    internal static void OpenFolder(string folder) =>
         Open(Directory.CreateDirectory(Environment.ExpandEnvironmentVariables(folder)).FullName);
 
     internal static void ShowInFolder(string file)

@@ -20,7 +20,7 @@ internal static class AppPaths
 
     internal static string Log { get; } = Path.Combine(Data, "nitpick.log");
 
-    /// <summary>Original recordings that were not exported yet.</summary>
+    /// <summary>Information about original recordings that were not exported yet.</summary>
     internal static string Recordings { get; } = Path.Combine(Data, "Recordings");
 
     internal static string Thumbnail { get; } = Path.Combine(Data, "thumbnail.jpg");

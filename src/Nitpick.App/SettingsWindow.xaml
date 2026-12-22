@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:Nitpick.App"
         Title="Nitpick settings"
-        Width="880" Height="740" MinWidth="760" MinHeight="420"
+        Width="880" Height="764" MinWidth="760" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True">
   <Window.Resources>
@@ -142,12 +142,19 @@
           <StackPanel Margin="24,18,24,20">
             <TextBlock Style="{StaticResource PageTitle}" Text="General" />
             <TextBlock Style="{StaticResource Group}" Text="Files" />
-            <app:SettingRow Title="Folder"
-                            Description="Screenshots and exported clips are saved here">
+            <app:SettingRow Title="Screenshots folder">
               <DockPanel Width="360">
                 <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
                 <Button x:Name="FolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="Open this folder" Margin="4,0,0,0" />
                 <TextBox x:Name="FolderBox" />
+              </DockPanel>
+            </app:SettingRow>
+            <app:SettingRow Title="Videos folder"
+                            Description="Original recordings wait in its Scratch folder">
+              <DockPanel Width="360">
+                <Button x:Name="VideoBrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
+                <Button x:Name="VideoFolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="Open this folder" Margin="4,0,0,0" />
+                <TextBox x:Name="VideoFolderBox" />
               </DockPanel>
             </app:SettingRow>
             <app:SettingRow Title="File name">
@@ -316,6 +323,9 @@
             <app:SettingRow Title="Use PrtScn for Nitpick"
                             Description="Otherwise Windows opens Snipping Tool with this key">
               <CheckBox x:Name="PrintScreenBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
+            <app:SettingRow x:Name="HelperRow" Title="Work over administrator windows">
+              <CheckBox x:Name="HelperBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <TextBlock Style="{StaticResource Hint}" Text="Click a hotkey, then press the new keys. Esc cancels." Margin="2,14,0,8" />
             <TextBlock Style="{StaticResource Group}" Text="Screenshots" />

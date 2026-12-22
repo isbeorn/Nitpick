@@ -66,8 +66,8 @@ public sealed class ExportPlanTests
         ClipInfo wide = new(5120, 1440, 60, TimeSpan.FromSeconds(10), IsHdr: false, HasSound: false);
         var edit = new ClipEdit(default, wide.Duration, new PixelRect(0, 0, 5120, 1440), false, ToneCurve.Exact);
 
-        ExportPlan h264 = ExportPlan.Create(wide, edit, new ExportPreset());
-        ExportPlan hevc = ExportPlan.Create(wide, edit, new ExportPreset { Codec = VideoCodec.Hevc });
+        ExportPlan h264 = ExportPlan.Create(wide, edit, new ExportPreset(), canEncodeAv1: false);
+        ExportPlan hevc = ExportPlan.Create(wide, edit, new ExportPreset { Codec = VideoCodec.Hevc }, canEncodeAv1: false);
 
         Assert.That((h264.Width, h264.Height), Is.EqualTo((4096, 1152)));
         Assert.That((hevc.Width, hevc.Height), Is.EqualTo((5120, 1440)));
@@ -84,7 +84,7 @@ public sealed class ExportPlanTests
     {
         ClipInfo info = Uhd with { FramesPerSecond = clip };
 
-        ExportPlan plan = ExportPlan.Create(info, Edit(10), new ExportPreset { MaxFramesPerSecond = preset });
+        ExportPlan plan = ExportPlan.Create(info, Edit(10), new ExportPreset { MaxFramesPerSecond = preset }, canEncodeAv1: false);
 
         Assert.That(plan.FramesPerSecond, Is.EqualTo(expected));
     }
@@ -112,18 +112,29 @@ public sealed class ExportPlanTests
 
     [TestCase(VideoCodec.H264, false)]
     [TestCase(VideoCodec.Hevc, true)]
-    [TestCase(VideoCodec.Av1, false)]
-    public void Create_KeepHdr_OnlyWithHevc(VideoCodec codec, bool expected)
+    [TestCase(VideoCodec.Av1, true)]
+    public void Create_KeepHdr_NotWithH264(VideoCodec codec, bool expected)
     {
         ExportPlan plan = Plan(new ExportPreset { Codec = codec, KeepHdr = true });
 
         Assert.That(plan.Hdr, Is.EqualTo(expected));
     }
 
+    [TestCase(true, false, VideoCodec.Av1)]
+    [TestCase(true, true, VideoCodec.Av1)]
+    [TestCase(false, false, VideoCodec.H264)]
+    [TestCase(false, true, VideoCodec.Hevc)]
+    public void Create_AutomaticCodec_PrefersAv1(bool canEncodeAv1, bool keepHdr, VideoCodec expected)
+    {
+        ExportPlan plan = Plan(new ExportPreset { KeepHdr = keepHdr }, canEncodeAv1: canEncodeAv1);
+
+        Assert.That((plan.Codec, plan.Hdr), Is.EqualTo((expected, keepHdr)));
+    }
+
     [Test]
     public void Create_SdrClipWithKeepHdr_StaysSdr()
     {
-        ExportPlan plan = ExportPlan.Create(Uhd with { IsHdr = false }, Edit(10), new ExportPreset { Codec = VideoCodec.Hevc, KeepHdr = true });
+        ExportPlan plan = ExportPlan.Create(Uhd with { IsHdr = false }, Edit(10), new ExportPreset { KeepHdr = true }, canEncodeAv1: true);
 
         Assert.That(plan.Hdr, Is.False);
     }
@@ -132,7 +143,7 @@ public sealed class ExportPlanTests
     [TestCase(true, true)]
     public void Create_MutedOrSilent_HasNoSound(bool hasSound, bool mute)
     {
-        ExportPlan plan = ExportPlan.Create(Uhd with { HasSound = hasSound }, Edit(10) with { Mute = mute }, new ExportPreset());
+        ExportPlan plan = ExportPlan.Create(Uhd with { HasSound = hasSound }, Edit(10) with { Mute = mute }, new ExportPreset(), canEncodeAv1: false);
 
         Assert.That(plan.AudioBitsPerSecond, Is.Zero);
     }
@@ -146,7 +157,7 @@ public sealed class ExportPlanTests
     {
         foreach (ExportPreset preset in ExportPreset.Defaults.Where(p => p.MaxMegabytes is not null))
         {
-            ExportPlan plan = Plan(preset, seconds);
+            ExportPlan plan = Plan(preset, seconds, canEncodeAv1: true);
 
             Assert.That(plan.EstimatedBytes, Is.LessThanOrEqualTo(preset.MaxMegabytes!.Value * 1_000_000), preset.Name);
             Assert.That(plan.AudioBitsPerSecond, Is.EqualTo(128_000));
@@ -198,9 +209,9 @@ public sealed class ExportPlanTests
     public void Create_Trimmed_EstimatesOnlyThePartKept()
     {
         var preset = new ExportPreset { MaxShortSide = 1080 };
-        ExportPlan whole = ExportPlan.Create(Uhd, Edit(100), preset);
+        ExportPlan whole = ExportPlan.Create(Uhd, Edit(100), preset, canEncodeAv1: false);
 
-        ExportPlan part = ExportPlan.Create(Uhd, Edit(100) with { Start = TimeSpan.FromSeconds(75) }, preset);
+        ExportPlan part = ExportPlan.Create(Uhd, Edit(100) with { Start = TimeSpan.FromSeconds(75) }, preset, canEncodeAv1: false);
 
         Assert.That((double)part.EstimatedBytes / whole.EstimatedBytes, Is.EqualTo(0.25).Within(0.01));
     }
@@ -209,9 +220,9 @@ public sealed class ExportPlanTests
     public void Create_LoweredBudget_LowersTheBitRateEvenWhenBestQualityFits()
     {
         var preset = new ExportPreset { MaxMegabytes = 500, MaxShortSide = 1080 };
-        ExportPlan full = ExportPlan.Create(Uhd, Edit(2), preset);
+        ExportPlan full = ExportPlan.Create(Uhd, Edit(2), preset, canEncodeAv1: false);
 
-        ExportPlan lowered = ExportPlan.Create(Uhd, Edit(2), preset, 0.5);
+        ExportPlan lowered = ExportPlan.Create(Uhd, Edit(2), preset, canEncodeAv1: false, 0.5);
 
         Assert.That(lowered.VideoBitsPerSecond, Is.EqualTo(full.VideoBitsPerSecond / 2).Within(1));
     }
@@ -219,11 +230,11 @@ public sealed class ExportPlanTests
     private static ClipEdit Edit(int seconds) =>
         new(default, TimeSpan.FromSeconds(seconds), new PixelRect(0, 0, 3840, 2160), false, ToneCurve.Balanced);
 
-    private static ExportPlan Plan(ExportPreset preset, int seconds = 10, PixelRect? crop = null)
+    private static ExportPlan Plan(ExportPreset preset, int seconds = 10, PixelRect? crop = null, bool canEncodeAv1 = false)
     {
         ClipInfo clip = crop is { Width: > 0 } part && (part.Width > 3840 || part.Height > 2160)
             ? Uhd with { Width = part.Width, Height = part.Height }
             : Uhd;
-        return ExportPlan.Create(clip, Edit(seconds) with { Crop = crop ?? new PixelRect(0, 0, 3840, 2160) }, preset);
+        return ExportPlan.Create(clip, Edit(seconds) with { Crop = crop ?? new PixelRect(0, 0, 3840, 2160) }, preset, canEncodeAv1);
     }
 }

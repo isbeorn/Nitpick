@@ -47,7 +47,7 @@ internal sealed partial class PresetDialog : Window
             draft.Name = NameBox.Text;
             ((ListBoxItem)PresetBox.SelectedItem).Content = NameBox.Text;
         });
-        CodecBox.SelectionChanged += (_, _) => Change(draft => draft.Codec = (VideoCodec)CodecBox.SelectedIndex);
+        CodecBox.SelectionChanged += (_, _) => Change(draft => draft.Codec = CodecBox.SelectedIndex == 0 ? null : (VideoCodec)(CodecBox.SelectedIndex - 1));
         LimitBox.Checked += (_, _) => Change(draft => draft.HasLimit = true);
         LimitBox.Unchecked += (_, _) => Change(draft => draft.HasLimit = false);
         MegabytesBox.TextChanged += (_, _) => Change(draft => draft.Megabytes = MegabytesBox.Text);
@@ -87,7 +87,7 @@ internal sealed partial class PresetDialog : Window
         _loading = true;
         PresetDraft draft = Selected;
         NameBox.Text = draft.Name;
-        CodecBox.SelectedIndex = (int)draft.Codec;
+        CodecBox.SelectedIndex = draft.Codec is { } codec ? (int)codec + 1 : 0;
         LimitBox.IsChecked = draft.HasLimit;
         MegabytesBox.Text = draft.Megabytes;
         QualityBox.SelectedIndex = (int)draft.Quality;
@@ -113,7 +113,7 @@ internal sealed partial class PresetDialog : Window
         PresetDraft draft = Selected;
         MegabytesBox.IsEnabled = draft.HasLimit;
         QualityBox.IsEnabled = !draft.HasLimit;
-        HdrBox.IsEnabled = draft.Codec == VideoCodec.Hevc;
+        HdrBox.IsEnabled = draft.AllowsHdr;
         RemoveButton.IsEnabled = _list.Items.Count > 1;
         UpButton.IsEnabled = PresetBox.SelectedIndex > 0;
         DownButton.IsEnabled = PresetBox.SelectedIndex < _list.Items.Count - 1;

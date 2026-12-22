@@ -5,7 +5,10 @@ public sealed record ExportPreset
 {
     public string Name { get; init; } = "";
 
-    public VideoCodec Codec { get; init; } = VideoCodec.H264;
+    /// <summary>
+    /// Null picks the most efficient codec this PC can encode: AV1, or without it HEVC for HDR and H.264 for SDR.
+    /// </summary>
+    public VideoCodec? Codec { get; init; }
 
     /// <summary>Largest file in megabytes (1,000,000 bytes), or null for no limit.</summary>
     public double? MaxMegabytes { get; init; }
@@ -21,15 +24,16 @@ public sealed record ExportPreset
     /// <summary>Highest frame rate, 30 or 60.</summary>
     public int MaxFramesPerSecond { get; init; } = 60;
 
-    /// <summary>Keeps HDR when the recording has it. Only <see cref="VideoCodec.Hevc"/> can; ignored for other codecs.</summary>
+    /// <summary>Keeps HDR when the recording has it. Ignored for <see cref="VideoCodec.H264"/>, which cannot store it.</summary>
     public bool KeepHdr { get; init; }
 
     public static IReadOnlyList<ExportPreset> Defaults { get; } =
     [
-        new() { Name = "Discord, 20 MB", MaxMegabytes = 20, MaxShortSide = 1080 },
-        new() { Name = "Discord, 20 MB, sharper (AV1)", Codec = VideoCodec.Av1, MaxMegabytes = 20, MaxShortSide = 1440 },
+        new() { Name = "Discord, 20 MB", MaxMegabytes = 20, MaxShortSide = 1440 },
         new() { Name = "Discord Nitro Basic, 50 MB", MaxMegabytes = 50, MaxShortSide = 1440 },
+        new() { Name = "Discord Nitro, 1 GB", MaxMegabytes = 1000 },
         new() { Name = "High quality", Quality = ExportQuality.Best },
-        new() { Name = "HDR", Codec = VideoCodec.Hevc, Quality = ExportQuality.Best, KeepHdr = true },
+        new() { Name = "HDR", Quality = ExportQuality.Best, KeepHdr = true },
+        new() { Name = "Older devices, 20 MB (H.264)", Codec = VideoCodec.H264, MaxMegabytes = 20, MaxShortSide = 1080 },
     ];
 }

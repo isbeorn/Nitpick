@@ -344,7 +344,7 @@ internal sealed partial class ClipWindow : Window
             CropSize.Text = $"{state.Crop.Width} × {state.Crop.Height}";
             UpdatePosition();
             Length.Text = ClipText.Time(_frames.TimeOf(state.End) - _frames.TimeOf(state.Start));
-            Outcome.Text = ClipText.Describe(ExportPlan.Create(info, state.ToEdit(_frames, _curve), SelectedPreset));
+            Outcome.Text = ClipText.Describe(ExportPlan.Create(info, state.ToEdit(_frames, _curve), SelectedPreset, VideoDevice.CanEncodeAv1));
             bool cropped = state.Crop.Width != info.Width || state.Crop.Height != info.Height;
             Status.Text = $"{info.Width} × {info.Height}, {info.FramesPerSecond} fps{(info.IsHdr ? ", HDR" : "")}" +
                 (cropped ? $" · cropped to {state.Crop.Width} × {state.Crop.Height}" : "");

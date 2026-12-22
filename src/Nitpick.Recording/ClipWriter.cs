@@ -47,6 +47,8 @@ internal sealed class ClipWriter : IDisposable
             output.Set(MediaTypeAttributeKeys.AvgBitrate, (uint)settings.BitsPerSecond);
             if (settings.Codec == VideoCodec.Hevc)
                 output.Set(MediaTypeAttributeKeys.Mpeg2Profile, settings.IsHdr ? 2u : 1u);
+            else if (settings.Codec == VideoCodec.Av1)
+                output.Set(MediaTypeAttributeKeys.Mpeg2Profile, settings.IsHdr ? EncoderKeys.Av1Main10Bit : EncoderKeys.Av1Main8Bit);
             else if (settings.Codec == VideoCodec.H264 && purpose == ClipPurpose.Sharing)
                 output.Set(MediaTypeAttributeKeys.Mpeg2Profile, EncoderKeys.H264HighProfile);
             _videoStream = _writer.AddStream(output);

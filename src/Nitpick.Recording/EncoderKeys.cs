@@ -12,6 +12,12 @@ internal static class EncoderKeys
     /// <summary><c>eAVEncH264VProfile_High</c>.</summary>
     internal const uint H264HighProfile = 100;
 
+    /// <summary><c>eAVEncAV1VProfile_Main_420_8</c>.</summary>
+    internal const uint Av1Main8Bit = 1;
+
+    /// <summary><c>eAVEncAV1VProfile_Main_420_10</c>. Without it, encoders negotiate 10-bit input but then refuse the frames.</summary>
+    internal const uint Av1Main10Bit = 2;
+
     internal static readonly Guid RateControlMode = new("1c0608e9-370c-4710-8a58-cb6181c42423");
     internal static readonly Guid MeanBitRate = new("f7222374-2144-4815-b550-a37f8e12ee52");
     internal static readonly Guid MaxBitRate = new("9651eae4-39b9-4ebf-85ef-d7f444ec7465");
@@ -21,6 +27,7 @@ internal static class EncoderKeys
     internal static readonly Guid TextureBindFlags = new("eacf97ad-065c-4408-bee3-fdcbfd128be2");
     internal static readonly Guid VideoEncoderCategory = new("f79eac7d-e545-4387-bdee-d647d7bde42a");
     internal static readonly Guid FriendlyName = new("314ffbae-5b41-4c95-9c19-4e7d586face3");
+    internal static readonly Guid EnumAdapterLuid = new("1d39518c-e220-4da8-a07f-ba172552d6b1");
 
     /// <summary><c>MFVideoFormat_AV1</c>.</summary>
     internal static readonly Guid Av1 = new("31305641-0000-0010-8000-00aa00389b71");

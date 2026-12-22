@@ -18,7 +18,7 @@ internal sealed class EditableRecording(RecordedClip clip, ClipService clips, Se
 
     public ToneCurve Curve => clip.Curve;
 
-    public IReadOnlyList<ExportPreset> Presets => settings.Current.Recording.Presets;
+    public IReadOnlyList<ExportPreset> Presets => settings.Current.Recording.OfferedPresets;
 
     public string? LastPreset => settings.Current.Recording.LastPreset;
 
@@ -26,7 +26,7 @@ internal sealed class EditableRecording(RecordedClip clip, ClipService clips, Se
 
     public async void SavePresets(IReadOnlyList<ExportPreset> presets, string? lastPreset)
     {
-        string? problem = await settings.ChangeAsync(s => s with { Recording = s.Recording with { Presets = presets, LastPreset = lastPreset } });
+        string? problem = await settings.ChangeAsync(s => s with { Recording = s.Recording.WithPresets(presets, lastPreset) });
         if (problem is not null)
             ui.Post(_ => clips.ShowProblem("The presets were not saved", problem), null);
     }

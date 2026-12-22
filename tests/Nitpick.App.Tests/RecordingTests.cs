@@ -79,50 +79,6 @@ public sealed class RecordingTests
     }
 
     [Test]
-    public void Load_AfterRestart_KeepsOnlyUnsavedRecordings()
-    {
-        string folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        try
-        {
-            var library = new ClipLibrary(folder);
-            var info = new RecordedClip { Game = "Some Game", Time = new DateTime(2026, 5, 1, 20, 0, 0), SdrWhiteNits = 200 };
-            List<RecordedClip> clips = [.. Enumerable.Range(0, 3).Select(_ => library.Prepare(info))];
-            foreach (RecordedClip clip in clips)
-                File.WriteAllText(clip.File, "video");
-            library.Add(clips[0], TimeSpan.FromSeconds(5));
-            library.Add(clips[1], TimeSpan.FromSeconds(6));
-            library.SetExported(clips[1].File);
-
-            var restarted = new ClipLibrary(folder);
-
-            // The third one was still being recorded when the app ended.
-            Assert.That(restarted.Unsaved, Is.EqualTo(new[] { clips[0] with { Length = TimeSpan.FromSeconds(5) }, clips[2] }));
-            Assert.That(File.Exists(clips[1].File), Is.False);
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-    }
-
-    [Test]
-    public void Load_DamagedInformation_KeepsRecording()
-    {
-        string folder = Directory.CreateTempSubdirectory().FullName;
-        try
-        {
-            File.WriteAllText(Path.Combine(folder, "a.json"), "{ \"Game\"");
-            File.WriteAllText(Path.Combine(folder, "a.mp4"), "video");
-
-            Assert.That(new ClipLibrary(folder).Unsaved, Has.Count.EqualTo(1));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-    }
-
-    [Test]
     public void Parse_Presets_KeepTheirValues()
     {
         AppSettings settings = SettingsFile.Parse("""
@@ -133,5 +89,40 @@ public sealed class RecordingTests
         {
             new ExportPreset { Name = "Tiny", Codec = VideoCodec.Av1, MaxMegabytes = 8, MaxShortSide = 720 },
         }));
+    }
+
+    [Test]
+    public void Parse_PresetsStoredByFirstVersion_BecomeTheCurrentOnes()
+    {
+        const string stored = """
+            { "recording": { "presets": [
+              { "name": "Discord, 20 MB", "codec": "h264", "maxMegabytes": 20, "quality": "good", "maxShortSide": 1080, "maxFramesPerSecond": 60, "keepHdr": false },
+              { "name": "Discord, 20 MB, sharper (AV1)", "codec": "av1", "maxMegabytes": 20, "quality": "good", "maxShortSide": 1440, "maxFramesPerSecond": 60, "keepHdr": false },
+              { "name": "Discord Nitro Basic, 50 MB", "codec": "h264", "maxMegabytes": 50, "quality": "good", "maxShortSide": 1440, "maxFramesPerSecond": 60, "keepHdr": false },
+              { "name": "High quality", "codec": "h264", "maxMegabytes": null, "quality": "best", "maxShortSide": null, "maxFramesPerSecond": 60, "keepHdr": false },
+              { "name": "HDR", "codec": "hevc", "maxMegabytes": null, "quality": "best", "maxShortSide": null, "maxFramesPerSecond": 60, "keepHdr": true }
+            ] } }
+            """;
+
+        Assert.That(SettingsFile.Parse(stored).Recording.OfferedPresets, Is.EqualTo(ExportPreset.Defaults));
+        Assert.That(SettingsFile.Parse(stored.Replace("1440", "720")).Recording.OfferedPresets, Has.Count.EqualTo(5));
+    }
+
+    [Test]
+    public void WithPresets_BuiltInOnes_AreNotStored()
+    {
+        var settings = new RecordingSettings { Presets = [new ExportPreset { Name = "Mine" }] };
+
+        Assert.That(settings.WithPresets([.. ExportPreset.Defaults], "HDR").Presets, Is.Null);
+    }
+
+    [Test]
+    public void ChooseRecording_Game_UsesVideosFolder()
+    {
+        var settings = new AppSettings { Folder = @"X:\Pictures", Recording = new RecordingSettings { Folder = @"X:\Videos" } };
+
+        string file = CaptureFileNames.ChooseRecording(settings, "Some Game", new DateTime(2026, 5, 1, 20, 0, 0));
+
+        Assert.That(file, Is.EqualTo(@"X:\Videos\Some Game\2026-05-01_20-00-00.mp4"));
     }
 }

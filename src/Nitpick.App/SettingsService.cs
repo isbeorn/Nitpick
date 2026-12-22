@@ -82,7 +82,9 @@ internal sealed class SettingsService : IDisposable
     {
         HotkeyMap.Build(settings.Hotkeys);
         if (string.IsNullOrWhiteSpace(settings.Folder))
-            throw new FormatException("The folder is missing.");
+            throw new FormatException("The screenshots folder is missing.");
+        if (string.IsNullOrWhiteSpace(settings.Recording.Folder))
+            throw new FormatException("The videos folder is missing.");
         if (string.IsNullOrWhiteSpace(settings.FileNamePattern))
             throw new FormatException("The file name is missing.");
         CaptureFileNames.CreateName(settings.FileNamePattern, DateTime.Now);
@@ -90,11 +92,12 @@ internal sealed class SettingsService : IDisposable
             throw new FormatException("Recordings need 30 or 60 frames per second.");
         if (settings.Recording.MaxMinutes < 0)
             throw new FormatException("The time limit for recordings cannot be negative.");
-        foreach (ExportPreset preset in settings.Recording.Presets)
+        IReadOnlyList<ExportPreset> presets = settings.Recording.OfferedPresets;
+        foreach (ExportPreset preset in presets)
             Validate(preset);
-        if (settings.Recording.Presets.Count == 0)
+        if (presets.Count == 0)
             throw new FormatException("At least one export preset is needed.");
-        if (settings.Recording.Presets.CountBy(preset => preset.Name).FirstOrDefault(name => name.Value > 1).Key is { } twice)
+        if (presets.CountBy(preset => preset.Name).FirstOrDefault(name => name.Value > 1).Key is { } twice)
             throw new FormatException($"There are two export presets named \"{twice}\".");
     }
 

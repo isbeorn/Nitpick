@@ -3,6 +3,7 @@
     <Project Path="src/Nitpick.App/Nitpick.App.csproj" />
     <Project Path="src/Nitpick.Capture/Nitpick.Capture.csproj" />
     <Project Path="src/Nitpick.Editor/Nitpick.Editor.csproj" />
+    <Project Path="src/Nitpick.Helper/Nitpick.Helper.csproj" />
     <Project Path="src/Nitpick.Imaging/Nitpick.Imaging.csproj" />
     <Project Path="src/Nitpick.Recording/Nitpick.Recording.csproj" />
   </Folder>

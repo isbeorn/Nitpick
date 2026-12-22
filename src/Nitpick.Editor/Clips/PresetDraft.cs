@@ -12,7 +12,8 @@ internal sealed class PresetDraft
 
     public string Name { get; set; } = "";
 
-    public VideoCodec Codec { get; set; } = VideoCodec.H264;
+    /// <inheritdoc cref="ExportPreset.Codec"/>
+    public VideoCodec? Codec { get; set; }
 
     public bool HasLimit { get; set; }
 
@@ -46,7 +47,10 @@ internal sealed class PresetDraft
             || double.TryParse(Megabytes, NumberStyles.Float, CultureInfo.InvariantCulture, out megabytes))
         && megabytes is >= MinimumMegabytes and <= MaximumMegabytes;
 
-    /// <summary>Only call after validation. HDR is dropped for codecs that exports cannot store it in.</summary>
+    /// <summary>Whether the codec can store HDR.</summary>
+    internal bool AllowsHdr => Codec != VideoCodec.H264;
+
+    /// <summary>Only call after validation. HDR is dropped if the codec cannot store it.</summary>
     internal ExportPreset ToPreset() => new()
     {
         Name = Name.Trim(),
@@ -55,6 +59,6 @@ internal sealed class PresetDraft
         Quality = Quality,
         MaxShortSide = MaxShortSide,
         MaxFramesPerSecond = MaxFramesPerSecond,
-        KeepHdr = KeepHdr && Codec == VideoCodec.Hevc,
+        KeepHdr = KeepHdr && AllowsHdr,
     };
 }

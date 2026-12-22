@@ -3,11 +3,10 @@ using Nitpick.Imaging;
 
 namespace Nitpick.App;
 
-/// <summary>An original recording that waits to be exported. Everything but <see cref="File"/> is stored next to it.</summary>
+/// <summary>An original recording that waits to be exported.</summary>
 internal sealed record RecordedClip
 {
     /// <summary>The temporary MP4 file.</summary>
-    [JsonIgnore]
     public string File { get; init; } = "";
 
     /// <summary>Name of the recorded game, or null.</summary>

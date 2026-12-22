@@ -36,9 +36,7 @@ internal readonly record struct Hotkey(HotkeyModifiers Modifiers, Keys Key)
     /// Whether the key is needed for typing or navigation and has no modifier that makes it a shortcut.
     /// Registering it would take the key away from every app.
     /// </summary>
-    internal bool BlocksTyping =>
-        (Modifiers & ~HotkeyModifiers.Shift) == 0
-        && Key is not ((>= Keys.F1 and <= Keys.F24) or Keys.PrintScreen or Keys.Pause or Keys.Scroll or >= Keys.BrowserBack and <= Keys.LaunchApplication2);
+    internal bool BlocksTyping => !HelperProtocol.IsShortcut((uint)Modifiers, (uint)Key);
 
     /// <summary>Returns text that <see cref="Parse"/> understands.</summary>
     public override string ToString()

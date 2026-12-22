@@ -36,7 +36,10 @@ internal sealed partial class SettingsWindow : Window
         Pages.SelectedIndex = _lastPage;
         Pages.SelectionChanged += (_, _) => _lastPage = Pages.SelectedIndex;
 
-        ConnectText(FolderBox, s => s.Folder, (s, value) => s with { Folder = value });
+        ConnectFolder(FolderBox, BrowseButton, FolderOpenButton, s => s.Folder, (s, value) => s with { Folder = value });
+        ConnectFolder(
+            VideoFolderBox, VideoBrowseButton, VideoFolderOpenButton,
+            s => s.Recording.Folder, SetRecording<string>((r, value) => r with { Folder = value }));
         ConnectText(PatternBox, s => s.FileNamePattern, (s, value) => s with { FileNamePattern = value });
         PatternBox.TextChanged += (_, _) => ShowPatternExample();
         ConnectList(FormatBox, s => s.SdrFormat, (s, value) => s with { SdrFormat = value }, Enum.Parse<SdrFormat>);
@@ -73,6 +76,12 @@ internal sealed partial class SettingsWindow : Window
 
         _refresh.Add(_ => PrintScreenBox.IsChecked = !PrintScreenKey.OpensSnippingTool);
         ConnectClick(PrintScreenBox, value => _service.UsePrintScreenAsync(forNitpick: value));
+        HelperRow.IsEnabled = HotkeyHelper.IsAvailable;
+        HelperRow.Description = HotkeyHelper.IsAvailable
+            ? "Installs a small helper that starts with Windows. Asks for permission."
+            : "Only in an installed Nitpick";
+        _refresh.Add(_ => HelperBox.IsChecked = HotkeyHelper.IsInstalled);
+        ConnectClick(HelperBox, HotkeyHelper.InstallAsync);
         _refresh.Add(_ => AutostartBox.IsChecked = Autostart.IsOn);
         ConnectClick(AutostartBox, value =>
         {
@@ -84,8 +93,6 @@ internal sealed partial class SettingsWindow : Window
         _refresh.Add(settings => SoundRow.IsEnabled = settings.PlaySound);
         SoundPlayButton.Click += (_, _) => PlaySound();
         SoundBrowseButton.Click += (_, _) => BrowseSound();
-        BrowseButton.Click += (_, _) => Browse();
-        FolderOpenButton.Click += (_, _) => OpenFolder();
         FileButton.Click += (_, _) => Shell.Open(AppPaths.Settings);
         Activated += (_, _) => Refresh();
         Refresh();
@@ -140,6 +147,37 @@ internal sealed partial class SettingsWindow : Window
         {
             if (e.Key == Key.Enter)
                 Keyboard.ClearFocus();
+        };
+    }
+
+    private void ConnectFolder(
+        TextBox box, Button browse, Button open, Func<AppSettings, string> get, Func<AppSettings, string, AppSettings> set)
+    {
+        ConnectText(box, get, set);
+        browse.Click += (_, _) =>
+        {
+            string folder = Environment.ExpandEnvironmentVariables(get(_service.Current));
+            var dialog = new OpenFolderDialog { Title = "Choose where files are saved" };
+            if (Directory.Exists(folder))
+                dialog.InitialDirectory = folder;
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            string chosen = dialog.FolderName;
+            Change(settings => set(settings, chosen));
+        };
+        open.Click += (_, _) =>
+        {
+            try
+            {
+                // Uses the text box, because a folder typed just before the click is not in the settings yet.
+                Shell.OpenFolder(box.Text);
+                ShowStatus(null);
+            }
+            catch (Exception exception)
+            {
+                ShowStatus(exception.Message);
+            }
         };
     }
 
@@ -201,21 +239,8 @@ internal sealed partial class SettingsWindow : Window
     private void EditPresets()
     {
         RecordingSettings recording = _service.Current.Recording;
-        if (PresetEditor.Edit(this, recording.Presets, recording.LastPreset) is { } changed)
-            Change(settings => settings with { Recording = settings.Recording with { Presets = changed.Presets, LastPreset = changed.Selected } });
-    }
-
-    private void Browse()
-    {
-        string folder = Environment.ExpandEnvironmentVariables(_service.Current.Folder);
-        var dialog = new OpenFolderDialog { Title = "Choose where captures are saved" };
-        if (Directory.Exists(folder))
-            dialog.InitialDirectory = folder;
-        if (dialog.ShowDialog(this) != true)
-            return;
-
-        string chosen = dialog.FolderName;
-        Change(settings => settings with { Folder = chosen });
+        if (PresetEditor.Edit(this, recording.OfferedPresets, recording.LastPreset) is { } changed)
+            Change(settings => settings with { Recording = settings.Recording.WithPresets(changed.Presets, changed.Selected) });
     }
 
     private static AppSettings SetSound(AppSettings settings, string file)
@@ -240,20 +265,6 @@ internal sealed partial class SettingsWindow : Window
 
         string chosen = dialog.FileName;
         Change(settings => SetSound(settings, chosen));
-    }
-
-    /// <summary>Uses the text box, because a folder typed just before the click is not in the settings yet.</summary>
-    private void OpenFolder()
-    {
-        try
-        {
-            Shell.OpenCaptures(FolderBox.Text);
-            ShowStatus(null);
-        }
-        catch (Exception exception)
-        {
-            ShowStatus(exception.Message);
-        }
     }
 
     private void PlaySound()

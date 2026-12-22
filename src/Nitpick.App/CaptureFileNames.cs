@@ -11,19 +11,19 @@ internal readonly record struct CaptureFileNames(string Sdr, string Pq)
     /// <param name="game">Name of the captured game, or null.</param>
     internal static CaptureFileNames Choose(AppSettings settings, string? game, DateTime time)
     {
-        string stem = ChooseStem(settings, game, time);
+        string stem = ChooseStem(settings, settings.Folder, game, time);
         return new CaptureFileNames(stem + (settings.SdrFormat == SdrFormat.Jpg ? ".jpg" : ".png"), stem + "_hdr.png");
     }
 
-    /// <summary>Picks a name for a recording that no existing capture uses.</summary>
+    /// <summary>Picks a name for an exported recording that no existing file uses.</summary>
     /// <param name="game">Name of the recorded game, or null.</param>
     internal static string ChooseRecording(AppSettings settings, string? game, DateTime time) =>
-        ChooseStem(settings, game, time) + ".mp4";
+        ChooseStem(settings, settings.Recording.Folder, game, time) + ".mp4";
 
     /// <summary>Returns a full path without extension.</summary>
-    private static string ChooseStem(AppSettings settings, string? game, DateTime time)
+    private static string ChooseStem(AppSettings settings, string folder, string? game, DateTime time)
     {
-        string folder = Environment.ExpandEnvironmentVariables(settings.Folder);
+        folder = Environment.ExpandEnvironmentVariables(folder);
         if (settings.GameSubfolders && game is not null && Clean(game) is { Length: > 0 } subfolder)
             folder = Path.Combine(folder, subfolder);
 

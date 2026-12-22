@@ -5,7 +5,7 @@ namespace Nitpick.App;
 /// <summary>Everything the user can configure, stored as <c>settings.json</c>.</summary>
 internal sealed record AppSettings
 {
-    /// <summary>Where captures are saved. Environment variables such as <c>%USERPROFILE%</c> are expanded.</summary>
+    /// <summary>Where screenshots are saved. Environment variables such as <c>%USERPROFILE%</c> are expanded.</summary>
     public string Folder { get; init; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Nitpick");
 

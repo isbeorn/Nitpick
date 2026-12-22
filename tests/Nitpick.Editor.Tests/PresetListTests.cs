@@ -91,13 +91,12 @@ public sealed class PresetListTests
     }
 
     [Test]
-    public void Build_KeptHdrWithOtherCodec_DropsHdr()
+    public void Build_KeptHdrWithH264_DropsHdr()
     {
-        var list = new PresetList(ExportPreset.Defaults);
-        PresetDraft hdr = list.Items[^1];
+        var list = new PresetList([new ExportPreset { Name = "HDR", KeepHdr = true }]);
 
-        hdr.Codec = VideoCodec.Av1;
+        list.Items[0].Codec = VideoCodec.H264;
 
-        Assert.That(list.Build()[^1].KeepHdr, Is.False);
+        Assert.That(list.Build()[0].KeepHdr, Is.False);
     }
 }

@@ -86,12 +86,12 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
 
     private async Task RunAsync(Job job, AppSettings settings)
     {
-        RecordedClip clip = library.Prepare(job.Clip);
-        var drive = new DriveInfo(clip.File);
-        if (drive.AvailableFreeSpace < FreeSpaceToStart)
+        RecordedClip clip = library.Prepare(job.Clip, settings.Recording.ScratchFolder);
+        string folder = Path.GetDirectoryName(clip.File)!;
+        if (FreeSpace.In(folder) < FreeSpaceToStart)
         {
-            ClipLibrary.Discard(clip);
-            throw new InvalidOperationException($"Recording needs at least 2 GB of free space on {drive.Name}");
+            library.Discard(clip);
+            throw new InvalidOperationException($"Recording needs at least 2 GB of free space in {folder}");
         }
 
         // Confirms the start even if the game hides the timer.
@@ -114,13 +114,13 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
             Changed?.Invoke();
             using RecordingIndicator? indicator = Show(job, recorder, recording, limit);
             using Process? game = StopWithGame(job.GameProcessId, recorder);
-            using System.Windows.Forms.Timer watchdog = StopAtLimits(limit, drive, recorder);
+            using System.Windows.Forms.Timer watchdog = StopAtLimits(limit, folder, recorder);
             statistics = await recorder.Completion;
             length = recorder.Elapsed;
         }
         catch
         {
-            ClipLibrary.Discard(clip);
+            library.Discard(clip);
             throw;
         }
         finally
@@ -166,17 +166,17 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
     }
 
     /// <summary>Ends a forgotten recording, and one that would fill the drive while it can still be completed.</summary>
-    private static System.Windows.Forms.Timer StopAtLimits(TimeSpan? limit, DriveInfo drive, ScreenRecorder recorder)
+    private static System.Windows.Forms.Timer StopAtLimits(TimeSpan? limit, string folder, ScreenRecorder recorder)
     {
         var timer = new System.Windows.Forms.Timer { Interval = 250, Enabled = true };
         timer.Tick += (_, _) =>
         {
-            bool full = drive.AvailableFreeSpace < FreeSpaceToContinue;
+            bool full = FreeSpace.In(folder) < FreeSpaceToContinue;
             if (!full && !(recorder.Elapsed >= limit))
                 return;
 
             timer.Stop();
-            Log.Write(full ? $"Stopping the recording because {drive.Name} is almost full" : $"Stopping the recording at the limit of {limit}");
+            Log.Write(full ? $"Stopping the recording because the drive of {folder} is almost full" : $"Stopping the recording at the limit of {limit}");
             recorder.Stop();
         };
         return timer;

@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.IO" />
+    <Compile Include="..\Nitpick.Helper\HelperProtocol.cs" LinkBase="Helper" />
     <Content Include="Assets\nitpick.png;Assets\camera-shutter-snap.wav;Assets\CREDITS.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

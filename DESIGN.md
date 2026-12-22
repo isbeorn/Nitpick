@@ -27,9 +27,17 @@ Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay
 - The swap in fullscreen games can be turned off. PrtScn then selects a region there too, and Ctrl+Shift+PrtScn captures the game's monitor.
 - In a fullscreen game, Shift+PrtScn and Ctrl+PrtScn act like PrtScn, because games use those modifiers for movement.
 - The first start checks whether Windows sends PrtScn to Snipping Tool and offers to turn that off. The settings window can switch it back. A successful `RegisterHotKey` call does not prove that the key works.
+- While an administrator window has the focus, Windows does not pass PrtScn on to Nitpick. Ctrl+Alt+F9 still worked in a test. An optional helper fixes PrtScn, see below.
 - Region mode captures all monitors first, then shows the frozen image for selection. Esc or a right-click cancels. Losing focus does not cancel.
 - A delay timer and cursor capture are optional. The cursor is off by default.
 - A setting opens every screenshot in the editor instead of showing a notification. In fullscreen games the notification stays, because the editor would take the focus from the game.
+
+### Hotkeys over administrator windows
+
+- `Nitpick.Helper.exe` runs a keyboard hook with administrator rights, because such a hook still sees the keys. Nitpick itself stays a normal program. The approach comes from [Mellowcap](https://github.com/isbeorn/mellowcap).
+- A switch in the settings installs it. Windows asks for permission once, and a scheduled task then starts the helper at every sign-in.
+- Nitpick publishes its hotkeys as properties of its hidden window. The helper looks up each pressed combination there and posts `WM_HOTKEY`. It hides the key from everything else, so a press never counts twice.
+- An elevated process must not help other programs gain rights. The helper is therefore installed in Program Files, reads no files or settings while it runs, and is native code, because environment variables can load foreign code into a .NET process. It reports only shortcuts, never keys that are needed for typing.
 
 ### Fullscreen and game detection
 
@@ -71,7 +79,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 
 ## Files
 
-- **Base folder**: configurable, default `Pictures\Nitpick`.
+- **Base folders**: configurable, by default `Pictures\Nitpick` for screenshots and `Videos\Nitpick` for exported clips.
 - **Game subfolders**: optional, on by default. When off, every capture goes in the base folder.
 - **File name**: configurable pattern, default `2026-12-21_22-40-15.png`, with `_hdr` added for the PQ file. Name collisions get a numeric suffix.
 - **SDR format**: compressed PNG by default. It stores at most 256 colors, which makes files 2 to 3 times smaller. Images with more colors get fine dithering, and large flat areas keep their exact color. Lossless PNG and JPG are optional. Each JPG overwrite loses quality.
@@ -93,7 +101,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 - A toast shows the thumbnail. Clicking it opens the editor. Buttons offer "Show in folder" and "Delete".
 - A sound confirms the capture, because Windows can hide toasts during games. Nitpick ships its own sound, because Windows system sounds are silent when the sound scheme is "No Sounds". Any other WAV file can be chosen. `Assets\CREDITS.txt` names the author of the default sound.
 - A previous toast is dismissed before the next capture, so it does not appear in the image.
-- The tray menu also has "Edit last capture" and "Open folder".
+- The tray menu also has "Edit last capture" and opens the folders for screenshots and videos.
 
 ## Settings
 
@@ -236,12 +244,12 @@ A recording is first written as a high-quality master and encoded for sharing on
 - Playback and scrubbing show the SDR result. On an HDR monitor, a button shows the HDR original.
 - Edits can be undone. Nothing changes the master.
 - A size limit is a promise: if a file comes out too large, it is encoded again with fewer bits. When the bits do not suffice for the resolution, the picture gets smaller, down to 720p at 60 fps, before the frame rate halves.
-- Exports are saved like screenshots, in the same folders.
-- Masters are temporary and stored in `Recordings` in Nitpick's data folder. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened, or that the user keeps for later, stays in the tray menu, also after a restart.
+- Exports use the same names and game subfolders as screenshots, in the videos folder.
+- Masters are temporary and stored in `Scratch` in the videos folder. What Nitpick knows about them stays in its data folder, so they are still found after the videos folder was changed. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened, or that the user keeps for later, stays in the tray menu, also after a restart.
 
 ### Formats
 
-- Shared clips are MP4 with H.264 by default, because it plays almost everywhere. AV1 is sharper at the same size. HEVC is used for exports that keep HDR.
+- Shared clips are MP4 with AV1 if the graphics card can encode it, because it is the sharpest at the same size and can keep HDR. Without it, clips use H.264, or HEVC to keep HDR. A preset can also ask for one codec. The included H.264 preset is for devices that cannot play AV1.
 - Encoding uses the encoders that Windows provides, on the graphics card that captures. The prototype showed that they store HDR correctly, so ffmpeg is not needed.
 - GIF export and a separate microphone track come later. Instant replay is an open idea.
 
@@ -271,7 +279,7 @@ Measured on the same PC with an RTX 4090 and a 120 Hz HDR monitor. The `motion` 
 
 | Question | Result |
 | --- | --- |
-| Does the encoder keep HDR brightness? | Yes, within 0.5% from 50 to 1500 nits, including a color outside sRGB. The file is tagged as BT.2020 PQ |
+| Does the encoder keep HDR brightness? | Yes, within 0.5% from 50 to 1500 nits, including a color outside sRGB. The file is tagged as BT.2020 PQ. AV1 needs its 10-bit profile set, or the encoder accepts the format and then refuses the frames |
 | Are SDR colors correct? | Yes, within 2 of 255 for all gray, red, green, and blue levels |
 | Are frames dropped in 4K at 60 fps? | No, in every run, including one of 60 seconds |
 | Is motion even? | Yes for games locked to 60 or 120 fps, at 30 and 60 fps. A game with uneven frame times gives repeated frames when it holds a picture longer than one video frame |
@@ -287,7 +295,7 @@ Still open:
 
 - Variable refresh rate and exclusive fullscreen. One borderless game, Tarkov, was recorded for a minute without dropped frames or noticeable stutter.
 - Graphics cards from other manufacturers.
-- B-frames and HDR in AV1. NVIDIA's Windows encoders refuse both.
+- B-frames. NVIDIA's Windows encoders refuse them.
 - Losing a sound device during a recording.
 - If Nitpick crashes while recording, the unfinished file cannot be played. Fragmented MP4 would fix that, but the Windows writer for it does not accept HEVC.
 - Starting takes about 0.3 seconds until the first frame is recorded.
@@ -295,3 +303,5 @@ Still open:
 ## Distribution
 
 Nitpick is for personal use first, then friends or a GitHub release. Nothing may depend on one PC's paths or monitors. The prototype showed that packaging is not required for capture. Signing and installer choices are still open.
+
+`tools/Install.ps1` builds Nitpick and copies it into a folder of choice. Running it again updates that copy.
