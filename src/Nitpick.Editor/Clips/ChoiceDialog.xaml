@@ -1,0 +1,24 @@
+<Window x:Class="Nitpick.Editor.Clips.ChoiceDialog"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nitpick"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Nitpick.Editor;component/Ui/Theme.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Border Background="{StaticResource BarBrush}" Padding="20,18,20,14">
+    <StackPanel MinWidth="340">
+      <TextBlock x:Name="Message" FontSize="16" Foreground="{StaticResource IconBrush}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" />
+      <TextBlock x:Name="Detail" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="460" Margin="0,8,0,0" HorizontalAlignment="Left" />
+      <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0" />
+    </StackPanel>
+  </Border>
+</Window>

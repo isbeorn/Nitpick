@@ -1,8 +1,11 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Media;
 using Nitpick.Capture;
 using Nitpick.Imaging;
 using Nitpick.Recording;
+using Nitpick.Recording.Clips;
+using Vortice.Direct3D11;
 
 namespace Nitpick.Prototype;
 
@@ -32,8 +35,15 @@ internal static class Program
               --sound <none|all|process id>
                                    The default is none.
               --microphone         Also record the default microphone.
+          export <in.mp4> <out.mp4> [options]
+                                   Export a recording as the clip editor does.
+              --preset <name>      A default preset or part of its name. The default is the first one.
+              --start <s>, --end <s>
+              --crop <x,y,w,h>     In pixels of the recording.
+              --mute               Leave the sound out.
+              --white <nits>       SDR white of an HDR recording. The default is 200.
 
-        Results go to a new folder under captures\.
+        Captures and recordings go to a new folder under captures\.
         """;
 
     [STAThread]
@@ -64,6 +74,9 @@ internal static class Program
                 return 0;
             case "record" when args.Length >= 2:
                 Record(TimeSpan.FromSeconds(int.Parse(args[1])), args[2..]);
+                return 0;
+            case "export" when args.Length >= 3:
+                Export(args[1], args[2], args[3..]);
                 return 0;
             default:
                 Console.WriteLine(Usage);
@@ -243,6 +256,59 @@ internal static class Program
         RecordingStatistics result = recorder.Completion.GetAwaiter().GetResult();
         Console.WriteLine($"{path}\n{result}\nstopped and finished after {watch.Elapsed.TotalSeconds:0.00} s, " +
             $"{new FileInfo(path).Length / 1e6:0.0} MB, CPU {Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds:0.00} s");
+    }
+
+    private static void Export(string source, string target, string[] args)
+    {
+        ExportPreset preset = ExportPreset.Defaults[0];
+        TimeSpan? start = null;
+        TimeSpan? end = null;
+        PixelRect? crop = null;
+        bool mute = false;
+        float white = 200;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--preset":
+                    string name = args[++i];
+                    preset = ExportPreset.Defaults.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                        ?? ExportPreset.Defaults.FirstOrDefault(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+                        ?? throw new ArgumentException(
+                            $"No preset {name}. There are: {string.Join("; ", ExportPreset.Defaults.Select(p => p.Name))}.");
+                    break;
+                case "--start":
+                    start = TimeSpan.FromSeconds(double.Parse(args[++i], CultureInfo.InvariantCulture));
+                    break;
+                case "--end":
+                    end = TimeSpan.FromSeconds(double.Parse(args[++i], CultureInfo.InvariantCulture));
+                    break;
+                case "--crop":
+                    int[] parts = [.. args[++i].Split(',').Select(int.Parse)];
+                    crop = new PixelRect(parts[0], parts[1], parts[2], parts[3]);
+                    break;
+                case "--mute":
+                    mute = true;
+                    break;
+                case "--white":
+                    white = float.Parse(args[++i], CultureInfo.InvariantCulture);
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown option {args[i]}.");
+            }
+        }
+
+        ClipInfo info;
+        using (ID3D11Device device = VideoDevice.Create())
+        using (var reader = new ClipReader(device, source, white))
+            info = reader.Info;
+
+        var edit = new ClipEdit(
+            start ?? TimeSpan.Zero, end ?? info.Duration, crop ?? new PixelRect(0, 0, info.Width, info.Height), mute, ToneCurve.Balanced);
+        Console.WriteLine($"{info}\n{preset.Name}\n{ExportPlan.Create(info, edit, preset)}");
+        var watch = Stopwatch.StartNew();
+        long size = ClipExporter.ExportAsync(source, target, white, edit, preset, null, CancellationToken.None).GetAwaiter().GetResult();
+        Console.WriteLine($"{size:N0} bytes after {watch.Elapsed.TotalSeconds:0.00} s");
     }
 
     private static string CreateOutput() =>

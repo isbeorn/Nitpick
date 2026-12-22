@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 namespace Nitpick.Recording;
 
 /// <summary>
-/// The parts of WASAPI that recording needs. Its objects must be created, used and released on one thread of the
-/// multithreaded apartment.
+/// The parts of WASAPI that recording and playback need. Its objects must be created, used and released on one thread of
+/// the multithreaded apartment.
 /// </summary>
 internal static class SoundNative
 {
@@ -115,6 +115,20 @@ internal static class SoundNative
         return (IAudioCaptureClient)client.GetService(in iid);
     }
 
+    /// <summary>Gets the render service of an initialized client.</summary>
+    internal static IAudioRenderClient GetRenderClient(IAudioClient client)
+    {
+        Guid iid = typeof(IAudioRenderClient).GUID;
+        return (IAudioRenderClient)client.GetService(in iid);
+    }
+
+    /// <summary>Gets the stream clock of an initialized client.</summary>
+    internal static IAudioClock GetClock(IAudioClient client)
+    {
+        Guid iid = typeof(IAudioClock).GUID;
+        return (IAudioClock)client.GetService(in iid);
+    }
+
     private sealed class ActivationCompletion : IActivateAudioInterfaceCompletionHandler, IAgileObject, IDisposable
     {
         private readonly ManualResetEventSlim _completed = new();
@@ -197,6 +211,28 @@ internal static class SoundNative
         void ReleaseBuffer(uint frames);
 
         uint GetNextPacketSize();
+    }
+
+    [ComImport]
+    [Guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IAudioRenderClient
+    {
+        nint GetBuffer(uint frames);
+
+        void ReleaseBuffer(uint frames, uint flags);
+    }
+
+    [ComImport]
+    [Guid("CD63314F-3FBA-4A1B-812C-EF96358728E7")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IAudioClock
+    {
+        void GetFrequency(out ulong frequency);
+
+        /// <param name="position">In units of the frequency.</param>
+        /// <param name="qpcPosition">QPC time of the reading in 100 ns units.</param>
+        void GetPosition(out ulong position, out ulong qpcPosition);
     }
 
     [ComImport]

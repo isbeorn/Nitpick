@@ -14,6 +14,7 @@ public sealed class ScreenRecorder : IDisposable
     private const double BitsPerPixel = 80_000_000.0 / (3840 * 2160 * 60.0);
 
     private const int LowestBitRate = 8_000_000;
+    private const int SoundBitsPerSecond = 192_000;
 
     /// <summary>Sound arrives late, so it is written this long after the pictures of the same moment.</summary>
     private static readonly TimeSpan SoundDelay = TimeSpan.FromMilliseconds(300);
@@ -81,7 +82,7 @@ public sealed class ScreenRecorder : IDisposable
         ID3D11Device device = _device.Device;
         bool hasSound = _options.Sound != SoundSource.None || _options.Microphone;
         using SoundRecorder? sound = hasSound ? new SoundRecorder(_options.Sound, _options.ProcessId, _options.Microphone) : null;
-        using var writer = new ClipWriter(_options.Path, device, _video, hasSound);
+        using var writer = new ClipWriter(_options.Path, device, _video, hasSound ? SoundBitsPerSecond : 0, ClipPurpose.Master);
         using var converter = new FrameConverter(device, _video.Width, _video.Height, _video.IsHdr);
         using ID3D11Texture2D newest = device.CreateTexture2D(new Texture2DDescription(
             Format.R16G16B16A16_Float, (uint)_video.Width, (uint)_video.Height, mipLevels: 1, bindFlags: BindFlags.ShaderResource));

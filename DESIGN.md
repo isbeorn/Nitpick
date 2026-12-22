@@ -4,14 +4,13 @@ Nitpick is a Windows 11 screenshot tool for PCs that mix HDR and SDR monitors. T
 
 ## Scope
 
-Version 1 includes:
+Nitpick includes:
 
 - Region, full-screen, and active-window screenshots.
 - Tonemapped SDR files, plus PQ PNG files for HDR content.
 - Automatic save, clipboard copy, sound, and notification.
 - An annotation editor.
-
-Video recording is next. See [Video](#video).
+- Video recordings of games and regions, with a clip editor that trims, crops, and compresses them.
 
 Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay are out of scope.
 
@@ -98,7 +97,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 
 ## Settings
 
-- The tray menu opens a settings window. Every change is saved and applied at once, and a change that cannot work is refused with the reason.
+- The tray menu opens a settings window with pages for general settings, screenshots, recording, games, and hotkeys. Every change is saved and applied at once, and a change that cannot work is refused with the reason.
 - Hotkeys are set by pressing them. A plain letter or navigation key is refused, because it would stop working in every other app.
 - Single games can have their own name and tone curve, and an app can be marked as a game or not a game. Games are added from a list of open apps or by choosing the executable.
 - Settings are stored in `settings.json`, which can also be edited by hand.
@@ -213,8 +212,6 @@ Known limits:
 
 ## Video
 
-Recording works in the app. The clip editor and exports do not exist yet, so finished recordings are saved like screenshots, as MP4 files in the same folders. See [Video results](#video-results).
-
 A recording is first written as a high-quality master and encoded for sharing only on export. Trim, crop, and compression therefore never need decisions before recording, and the export can choose one fixed tone curve for the whole clip. A curve that adapts to each frame would flicker.
 
 ### Recording
@@ -222,9 +219,9 @@ A recording is first written as a high-quality master and encoded for sharing on
 - One hotkey starts and stops. Region selection and game detection work as for screenshots. The tray menu can also record a whole screen, and a click on the tray icon stops.
 - A recording covers one monitor or a region within one monitor, at 30 or 60 fps. Regions smaller than 192 x 128 pixels grow to that size, because encoders need it.
 - On the desktop, a thin frame and a bar with the time and a stop button show what is recorded. They do not appear in recordings or screenshots.
-- Nothing is drawn over a fullscreen game, because that can cost it performance. The capture sound confirms start and stop instead.
-- A recording ends by itself when the recorded game closes or the monitor changes its resolution.
-- The file has the ending `.unfinished.mp4` until it is complete.
+- In a fullscreen game, only a small timer appears in the upper right corner. Clicks go through it, it is not recorded, and a setting turns it off. The capture sound also confirms start and stop.
+- A recording ends by itself after 5 minutes, so none is forgotten. The limit can be changed or turned off.
+- It also ends when the recorded game closes, the monitor changes its resolution, or the drive has less than 1 GB left.
 - **Sound**: the game only, all sounds, or none. The microphone is separate and off by default. Recordings of the desktop use all sounds, because they belong to no single app.
 - **Master**: MP4 with HEVC, 10-bit PQ on an HDR monitor and 8-bit on an SDR monitor. 4K at 60 fps uses 80 Mbit/s, about 600 MB per minute. Smaller sizes use proportionally less.
 - **Frame timing**: every screen frame carries the time it was shown, and each video frame takes the one that fits its place best. Taking whatever is on screen at fixed moments would repeat and skip frames.
@@ -236,11 +233,15 @@ A recording is first written as a high-quality master and encoded for sharing on
 - Export uses a preset: size limit or quality, codec, highest resolution, and frame rate. A few presets are included, and users can add their own. The window shows the resulting resolution and size before exporting.
 - Copying exports the clip and puts the file on the clipboard.
 - The current frame can be opened in the screenshot editor.
-- Masters are temporary. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened is kept and offered again, also after a restart.
+- Playback and scrubbing show the SDR result. On an HDR monitor, a button shows the HDR original.
+- Edits can be undone. Nothing changes the master.
+- A size limit is a promise: if a file comes out too large, it is encoded again with fewer bits. When the bits do not suffice for the resolution, the picture gets smaller, down to 720p at 60 fps, before the frame rate halves.
+- Exports are saved like screenshots, in the same folders.
+- Masters are temporary and stored in `Recordings` in Nitpick's data folder. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened, or that the user keeps for later, stays in the tray menu, also after a restart.
 
 ### Formats
 
-- Shared clips are MP4 with H.264 by default, because it plays almost everywhere. AV1 is the smaller option.
+- Shared clips are MP4 with H.264 by default, because it plays almost everywhere. AV1 is sharper at the same size. HEVC is used for exports that keep HDR.
 - Encoding uses the encoders that Windows provides, on the graphics card that captures. The prototype showed that they store HDR correctly, so ffmpeg is not needed.
 - GIF export and a separate microphone track come later. Instant replay is an open idea.
 
@@ -275,14 +276,20 @@ Measured on the same PC with an RTX 4090 and a 120 Hz HDR monitor. The `motion` 
 | Are frames dropped in 4K at 60 fps? | No, in every run, including one of 60 seconds |
 | Is motion even? | Yes for games locked to 60 or 120 fps, at 30 and 60 fps. A game with uneven frame times gives repeated frames when it holds a picture longer than one video frame |
 | What does recording cost a game? | About 4% of the frame rate when the GPU is the limit, nothing visible when the game is locked to 60 or 120 fps |
+| What does the timer over a game cost? | Nothing measurable. A 120 fps test scene kept its frame times |
+| How fast are exports? | A noisy 60-second 4K HDR clip takes 13 seconds for 20 MB (H.264, 720p60) and 53 seconds in 4K |
+| Do exports respect size limits? | Yes, with noise and with game footage. 30 seconds of Tarkov became 19.8 MB at 900p60, and 17.0 MB at 1080p60 with AV1 |
+| Does the GPU tone map like the CPU? | Yes, within one 8-bit step |
+| How fast is seeking? | 70 ms on average to any frame of a 4K60 clip, 17 ms while scrubbing forward |
 | Do sound and picture stay together? | Yes, no drift over 60 seconds. Sound of a single app works |
 
 Still open:
 
 - Variable refresh rate and exclusive fullscreen. One borderless game, Tarkov, was recorded for a minute without dropped frames or noticeable stutter.
-- H.264 and AV1 export, and graphics cards from other manufacturers.
+- Graphics cards from other manufacturers.
+- B-frames and HDR in AV1. NVIDIA's Windows encoders refuse both.
 - Losing a sound device during a recording.
-- If Nitpick crashes while recording, the unfinished file cannot be played. Writing the master as fragmented MP4 would fix that.
+- If Nitpick crashes while recording, the unfinished file cannot be played. Fragmented MP4 would fix that, but the Windows writer for it does not accept HEVC.
 - Starting takes about 0.3 seconds until the first frame is recorded.
 
 ## Distribution

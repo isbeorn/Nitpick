@@ -66,27 +66,39 @@ internal sealed class Notifier
         });
     }
 
-    internal void ShowRecording(string file, TimeSpan length)
+    /// <param name="edit">Opens the clip window. Runs on the UI thread when the notification is clicked, like <paramref name="delete"/>.</param>
+    internal void ShowRecording(RecordedClip clip, Action edit, Action delete) => ShowRecordings(
+        $"Recorded {RecordingBar.Format(clip.Length ?? default)}, {FormatSize([clip])}",
+        "Click to trim and export the clip.",
+        $"""<actions><action content="Delete" arguments="{DeleteAction}"/></actions>""",
+        action => Try(action == DeleteAction ? delete : edit));
+
+    /// <param name="edit">Opens the newest one. Runs on the UI thread when the notification is clicked.</param>
+    internal void ShowUnsavedRecordings(IReadOnlyList<RecordedClip> clips, Action edit) => ShowRecordings(
+        (clips.Count == 1 ? "1 unsaved recording" : $"{clips.Count} unsaved recordings") + $", {FormatSize(clips)}",
+        "Click to open the newest one. The tray menu lists all.",
+        actions: "",
+        _ => Try(edit));
+
+    private void ShowRecordings(string title, string text, string actions, Action<string> run) => Show($"""
+        <toast launch="{OpenAction}">
+          <visual><binding template="ToastGeneric">
+            <text>{title}</text>
+            <text>{text}</text>
+          </binding></visual>
+          {actions}
+          <audio silent="true"/>
+        </toast>
+        """, (_, e) =>
     {
-        double megabytes = new FileInfo(file).Length / 1_000_000.0;
-        string size = megabytes < 10 ? $"{megabytes:0.0} MB" : $"{megabytes:0} MB";
-        Show($"""
-            <toast launch="{OpenAction}">
-              <visual><binding template="ToastGeneric">
-                <text>Recorded {RecordingBar.Format(length)}, {size}</text>
-                <text>{SecurityElement.Escape(file)}</text>
-              </binding></visual>
-              <actions>
-                <action content="Show in folder" arguments="{FolderAction}"/>
-                <action content="Delete" arguments="{DeleteAction}"/>
-              </actions>
-              <audio silent="true"/>
-            </toast>
-            """, (_, e) =>
-        {
-            string action = ((ToastActivatedEventArgs)e).Arguments;
-            _ui.Post(_ => Run(action, () => Shell.Open(file), file), null);
-        });
+        string action = ((ToastActivatedEventArgs)e).Arguments;
+        _ui.Post(_ => run(action), null);
+    });
+
+    private static string FormatSize(IEnumerable<RecordedClip> clips)
+    {
+        double megabytes = clips.Sum(clip => new FileInfo(clip.File) is { Exists: true } file ? file.Length : 0) / 1_000_000.0;
+        return megabytes < 10 ? $"{megabytes:0.0} MB" : $"{megabytes:0} MB";
     }
 
     internal void ShowProblem(string title, string message) => Show($"""
@@ -137,31 +149,36 @@ internal sealed class Notifier
 
     /// <param name="open">What a click on the notification itself does.</param>
     /// <param name="files">The files of the capture. The first one always exists.</param>
-    private void Run(string action, Action open, params string?[] files)
+    private void Run(string action, Action open, params string?[] files) => Try(() =>
+    {
+        switch (action)
+        {
+            case OpenAction:
+                open();
+                break;
+            case FolderAction:
+                Shell.ShowInFolder(files[0]!);
+                break;
+            case DeleteAction:
+                foreach (string? file in files)
+                {
+                    if (File.Exists(file))
+                        FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                }
+
+                break;
+        }
+    });
+
+    private void Try(Action action)
     {
         try
         {
-            switch (action)
-            {
-                case OpenAction:
-                    open();
-                    break;
-                case FolderAction:
-                    Shell.ShowInFolder(files[0]!);
-                    break;
-                case DeleteAction:
-                    foreach (string? file in files)
-                    {
-                        if (File.Exists(file))
-                            FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                    }
-
-                    break;
-            }
+            action();
         }
         catch (Exception exception)
         {
-            Log.Write($"Notification action {action} failed: {exception}");
+            Log.Write($"Notification action failed: {exception}");
             ShowProblem("That did not work", exception.Message);
         }
     }

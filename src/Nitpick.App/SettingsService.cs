@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nitpick.Recording.Clips;
 
 namespace Nitpick.App;
 
@@ -87,6 +88,26 @@ internal sealed class SettingsService : IDisposable
         CaptureFileNames.CreateName(settings.FileNamePattern, DateTime.Now);
         if (settings.Recording.FramesPerSecond is not (30 or 60))
             throw new FormatException("Recordings need 30 or 60 frames per second.");
+        if (settings.Recording.MaxMinutes < 0)
+            throw new FormatException("The time limit for recordings cannot be negative.");
+        foreach (ExportPreset preset in settings.Recording.Presets)
+            Validate(preset);
+        if (settings.Recording.Presets.Count == 0)
+            throw new FormatException("At least one export preset is needed.");
+        if (settings.Recording.Presets.CountBy(preset => preset.Name).FirstOrDefault(name => name.Value > 1).Key is { } twice)
+            throw new FormatException($"There are two export presets named \"{twice}\".");
+    }
+
+    private static void Validate(ExportPreset preset)
+    {
+        if (string.IsNullOrWhiteSpace(preset.Name))
+            throw new FormatException("An export preset has no name.");
+        if (preset.MaxFramesPerSecond is not (30 or 60))
+            throw new FormatException($"The export preset \"{preset.Name}\" needs 30 or 60 frames per second.");
+        if (preset.MaxMegabytes is < 1 or double.NaN)
+            throw new FormatException($"The export preset \"{preset.Name}\" needs a size of at least 1 MB.");
+        if (preset.MaxShortSide is < 128)
+            throw new FormatException($"The export preset \"{preset.Name}\" needs a resolution of at least 128 pixels.");
     }
 
     private Task<string?> RunAsync(Func<string?> action)

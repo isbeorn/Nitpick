@@ -17,9 +17,15 @@ internal sealed class EditorGraphics : IDisposable
 
     /// <param name="driver"><see cref="DriverType.Warp"/> renders without a GPU, for tests.</param>
     internal EditorGraphics(DriverType driver = DriverType.Hardware)
+        : this(CreateDevice(driver))
     {
-        D3D11.D3D11CreateDevice((IDXGIAdapter?)null, driver, DeviceCreationFlags.BgraSupport, [], out ID3D11Device? device).CheckError();
-        Device = device!;
+    }
+
+    /// <summary>Draws on a device someone else created. It is released with this object.</summary>
+    /// <param name="device">A device with BGRA support.</param>
+    internal EditorGraphics(ID3D11Device device)
+    {
+        Device = device;
         using IDXGIDevice dxgiDevice = Device.QueryInterface<IDXGIDevice>();
         _direct2D = _factory.CreateDevice(dxgiDevice);
         Context = _direct2D.CreateDeviceContext(DeviceContextOptions.None);
@@ -82,17 +88,22 @@ internal sealed class EditorGraphics : IDisposable
     }
 
     /// <summary>Copies a texture to memory.</summary>
-    internal unsafe LinearImage ReadBack(ID3D11Texture2D texture, float sdrWhiteNits)
+    /// <param name="region">The part to copy, or null for all of it.</param>
+    internal unsafe LinearImage ReadBack(ID3D11Texture2D texture, float sdrWhiteNits, PixelRect? region = null)
     {
         Texture2DDescription description = texture.Description;
+        PixelRect area = region ?? new PixelRect(0, 0, (int)description.Width, (int)description.Height);
+        description.Width = (uint)area.Width;
+        description.Height = (uint)area.Height;
         description.BindFlags = BindFlags.None;
+        description.MiscFlags = ResourceOptionFlags.None;
         description.Usage = ResourceUsage.Staging;
         description.CPUAccessFlags = CpuAccessFlags.Read;
         using ID3D11Texture2D staging = Device.CreateTexture2D(description);
         ID3D11DeviceContext context = Device.ImmediateContext;
-        context.CopyResource(staging, texture);
+        context.CopySubresourceRegion(staging, 0, 0, 0, 0, texture, 0, new Vortice.Mathematics.Box(area.X, area.Y, 0, area.Right, area.Bottom, 1));
 
-        var image = new LinearImage((int)description.Width, (int)description.Height, sdrWhiteNits);
+        var image = new LinearImage(area.Width, area.Height, sdrWhiteNits);
         MappedSubresource mapped = context.Map(staging, 0, MapMode.Read);
         try
         {
@@ -110,5 +121,11 @@ internal sealed class EditorGraphics : IDisposable
         }
 
         return image;
+    }
+
+    private static ID3D11Device CreateDevice(DriverType driver)
+    {
+        D3D11.D3D11CreateDevice((IDXGIAdapter?)null, driver, DeviceCreationFlags.BgraSupport, [], out ID3D11Device? device).CheckError();
+        return device!;
     }
 }

@@ -7,8 +7,8 @@ namespace Nitpick.Recording;
 public static class RecordingArea
 {
     /// <summary>Smallest size that all hardware encoders accept.</summary>
-    private const int SmallestWidth = 192;
-    private const int SmallestHeight = 128;
+    internal const int SmallestWidth = 192;
+    internal const int SmallestHeight = 128;
 
     /// <summary>Returns the monitor that shows most of a region, because a recording covers only one.</summary>
     public static MonitorInfo ChooseMonitor(IReadOnlyList<MonitorInfo> monitors, PixelRect area) =>

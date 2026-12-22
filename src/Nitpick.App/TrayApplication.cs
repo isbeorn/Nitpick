@@ -10,6 +10,7 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly Notifier _notifier = new();
     private readonly CaptureService _captures;
     private readonly RecordingService _recordings;
+    private readonly ClipService _clips;
     private readonly NotifyIcon _icon;
     private readonly SettingsService _settings;
     private readonly Icon _normalIcon = AppIcon.LoadTrayIcon();
@@ -18,7 +19,8 @@ internal sealed class TrayApplication : ApplicationContext
     internal TrayApplication()
     {
         _captures = new CaptureService(_hotkeys, _notifier, OpenSettings);
-        _recordings = new RecordingService(_captures, _notifier);
+        var library = new ClipLibrary(AppPaths.Recordings);
+        _recordings = new RecordingService(_captures, library);
         _recordings.Changed += ShowRecordingState;
         _hotkeys.Pressed += command => Capture(command);
         _icon = new NotifyIcon
@@ -35,6 +37,9 @@ internal sealed class TrayApplication : ApplicationContext
         };
 
         _settings = new SettingsService(_hotkeys, _notifier);
+        _clips = new ClipService(library, _captures, _settings, _notifier, OpenSettings);
+        _recordings.Finished += _clips.ShowNew;
+        _clips.ShowUnsaved();
         if (_settings.IsFirstStart && PrintScreenKey.OpensSnippingTool)
             _ui.Post(_ => OfferPrintScreen(), null);
     }
@@ -82,14 +87,13 @@ internal sealed class TrayApplication : ApplicationContext
         }
     }
 
-    /// <summary>Exits unless the user wants to keep an editor with unsaved edits open.</summary>
+    /// <summary>Exits unless the user wants to keep a window with unsaved work open.</summary>
     private async void Exit()
     {
-        if (!await EditorLauncher.CloseAllAsync())
-            return;
-
+        // This can open one more window, which then asks what to do with the recording.
         await _recordings.StopAsync();
-        ExitThread();
+        if (await EditorLauncher.CloseAllAsync())
+            ExitThread();
     }
 
     private void ShowRecordingState()
@@ -119,6 +123,7 @@ internal sealed class TrayApplication : ApplicationContext
         var recordRegion = new ToolStripMenuItem("Record region", null, (_, _) => Capture(CaptureCommand.RecordRegion));
         var recordScreen = new ToolStripMenuItem("Record screen", null, (_, _) => Capture(CaptureCommand.RecordScreen));
         var stopRecording = new ToolStripMenuItem("Stop recording", null, (_, _) => Capture(CaptureCommand.Record));
+        var unsaved = new ToolStripMenuItem("Unsaved recordings");
         var menu = new ContextMenuStrip();
         menu.Items.AddRange(
         [
@@ -129,6 +134,7 @@ internal sealed class TrayApplication : ApplicationContext
             recordRegion,
             recordScreen,
             stopRecording,
+            unsaved,
             new ToolStripSeparator(),
             editLast,
             new ToolStripMenuItem("Open folder", null, (_, _) => Try(() => Shell.OpenCaptures(_settings.Current.Folder))),
@@ -142,6 +148,11 @@ internal sealed class TrayApplication : ApplicationContext
             editLast.Enabled = _captures.Last is not null;
             recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
             stopRecording.Visible = _recordings.IsRecording;
+            unsaved.Visible = _clips.Unsaved.Count > 0;
+            while (unsaved.DropDownItems.Count > 0)
+                unsaved.DropDownItems[0].Dispose();
+            foreach (RecordedClip clip in _clips.Unsaved)
+                unsaved.DropDownItems.Add(clip.Title.Replace("&", "&&"), null, (_, _) => Try(() => _clips.Open(clip)));
         };
         return menu;
     }

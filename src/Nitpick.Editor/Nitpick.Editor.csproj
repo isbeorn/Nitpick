@@ -13,6 +13,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nitpick.Capture\Nitpick.Capture.csproj" />
+    <ProjectReference Include="..\Nitpick.Recording\Nitpick.Recording.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Video playback needs the same precise sleeps as recording. -->
+    <Compile Include="..\Nitpick.Recording\PreciseTimer.cs" Link="Clips\PreciseTimer.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Nitpick.Editor.Tests" />

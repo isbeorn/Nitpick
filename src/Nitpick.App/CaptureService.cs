@@ -57,6 +57,15 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
+    /// <summary>Saves and copies a frame of a recording like a new capture, and opens it in the editor.</summary>
+    /// <param name="game">The recorded game, or null.</param>
+    internal async Task EditFrameAsync(LinearImage frame, GameIdentity? game, AppSettings settings)
+    {
+        Task previous = _processing;
+        _processing = ProcessAsync(previous, new Shot(frame, game, InFullscreenGame: false, DateTime.Now), settings with { OpenEditor = true });
+        await _processing;
+    }
+
     public void Dispose() => _device.Dispose();
 
     /// <summary>A missing sound file must not prevent the capture from being saved.</summary>

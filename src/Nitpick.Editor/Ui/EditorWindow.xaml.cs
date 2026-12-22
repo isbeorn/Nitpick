@@ -800,7 +800,8 @@ internal sealed partial class EditorWindow : Window
     private const uint NoActivate = 0x0010;
     private const uint NearestMonitor = 2;
 
-    private static (PixelRect WorkArea, float Scale) GetCursorMonitor()
+    /// <summary>Returns the work area and display scaling of the monitor with the cursor, where new windows open.</summary>
+    internal static (PixelRect WorkArea, float Scale) GetCursorMonitor()
     {
         GetCursorPos(out NativePoint cursor);
         nint monitor = MonitorFromPoint(cursor, NearestMonitor);

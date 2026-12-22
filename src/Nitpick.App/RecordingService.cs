@@ -6,9 +6,14 @@ using Nitpick.Recording;
 
 namespace Nitpick.App;
 
-/// <summary>Runs recordings from command to saved file. All members belong to the UI thread.</summary>
-internal sealed class RecordingService(CaptureService captures, Notifier notifier) : IDisposable
+/// <summary>Runs recordings from command to finished original. All members belong to the UI thread.</summary>
+internal sealed class RecordingService(CaptureService captures, ClipLibrary library) : IDisposable
 {
+    /// <summary>A 4K recording needs about 10 MB per second.</summary>
+    private const long FreeSpaceToStart = 2_000_000_000;
+
+    private const long FreeSpaceToContinue = 1_000_000_000;
+
     private ScreenRecorder? _recorder;
     private Task _running = Task.CompletedTask;
     private bool _choosing;
@@ -16,9 +21,12 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
     /// <summary>A recording started or ended.</summary>
     internal event Action? Changed;
 
+    /// <summary>A recording is complete. The second argument tells whether a fullscreen game had the focus at its start.</summary>
+    internal event Action<RecordedClip, bool>? Finished;
+
     internal bool IsRecording => _recorder is not null;
 
-    /// <summary>Starts a recording, or stops the running one. Completes when that is done and the file is saved.</summary>
+    /// <summary>Starts a recording, or stops the running one. Completes when that is done.</summary>
     internal async Task ToggleAsync(CaptureCommand command, AppSettings settings)
     {
         if (IsRecording)
@@ -48,7 +56,7 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
         }
     }
 
-    /// <summary>Stops the running recording and waits until its file is saved.</summary>
+    /// <summary>Stops the running recording and waits until its file is complete.</summary>
     internal Task StopAsync()
     {
         _recorder?.Stop();
@@ -66,21 +74,33 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
 
         MonitorInfo monitor = RecordingArea.ChooseMonitor(chosen.Monitors, chosen.Area);
         PixelRect area = RecordingArea.Fit(chosen.Area, monitor.Bounds);
-        string path = CaptureFileNames.ChooseRecording(settings, chosen.Game?.Name, DateTime.Now);
-        return new Job(path, monitor, area, chosen.GameProcessId, chosen.InFullscreenGame);
+        var clip = new RecordedClip
+        {
+            Game = chosen.Game?.Name,
+            Time = DateTime.Now,
+            SdrWhiteNits = monitor.SdrWhiteNits,
+            Curve = chosen.Game is null ? settings.DesktopCurve : chosen.Game.Curve ?? settings.GameCurve,
+        };
+        return new Job(clip, monitor, area, chosen.GameProcessId, chosen.InFullscreenGame);
     }
 
     private async Task RunAsync(Job job, AppSettings settings)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(job.Path)!);
-        string unfinished = Path.ChangeExtension(job.Path, ".unfinished.mp4");
+        RecordedClip clip = library.Prepare(job.Clip);
+        var drive = new DriveInfo(clip.File);
+        if (drive.AvailableFreeSpace < FreeSpaceToStart)
+        {
+            ClipLibrary.Discard(clip);
+            throw new InvalidOperationException($"Recording needs at least 2 GB of free space on {drive.Name}");
+        }
 
-        // Nothing is drawn over a fullscreen game, because that can cost it performance. The sound tells instead.
+        // Confirms the start even if the game hides the timer.
         if (job.InFullscreenGame && settings.PlaySound)
             CaptureService.PlaySound(settings.SoundFile);
 
         RecordingSettings recording = settings.Recording;
         SoundSource sound = recording.Sound == SoundSource.App && job.GameProcessId is null ? SoundSource.All : recording.Sound;
+        TimeSpan? limit = recording.MaxMinutes == 0 ? null : TimeSpan.FromMinutes(recording.MaxMinutes);
         GCLatencyMode latency = GCSettings.LatencyMode;
         RecordingStatistics statistics;
         TimeSpan length;
@@ -89,20 +109,18 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
             // Garbage collections that stop all threads for long would leave gaps in the recording.
             GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
             using var recorder = new ScreenRecorder(new RecordingOptions(
-                unfinished, job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone));
+                clip.File, job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone));
             _recorder = recorder;
             Changed?.Invoke();
-            using RecordingIndicator? indicator = job.InFullscreenGame
-                ? null
-                : new RecordingIndicator(job.Area, job.Monitor, () => recorder.Elapsed, recorder.Stop);
+            using RecordingIndicator? indicator = Show(job, recorder, recording, limit);
             using Process? game = StopWithGame(job.GameProcessId, recorder);
+            using System.Windows.Forms.Timer watchdog = StopAtLimits(limit, drive, recorder);
             statistics = await recorder.Completion;
             length = recorder.Elapsed;
         }
         catch
         {
-            // A file that was not completed cannot be played.
-            File.Delete(unfinished);
+            ClipLibrary.Discard(clip);
             throw;
         }
         finally
@@ -112,13 +130,11 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
             Changed?.Invoke();
         }
 
-        File.Move(unfinished, job.Path);
         Log.Write($"Recorded {job.Area.Width}x{job.Area.Height}, {recording.FramesPerSecond} fps, sound {sound}, microphone {recording.Microphone}, " +
-            $"{statistics}: {job.Path}");
+            $"{statistics}: {clip.File}");
         if (settings.PlaySound)
             CaptureService.PlaySound(settings.SoundFile);
-        if (settings.ShowNotification)
-            notifier.ShowRecording(job.Path, length);
+        Finished?.Invoke(library.Add(clip, length), job.InFullscreenGame);
     }
 
     /// <summary>Ends the recording with the game, so it does not continue with the desktop.</summary>
@@ -142,7 +158,31 @@ internal sealed class RecordingService(CaptureService captures, Notifier notifie
         }
     }
 
-    /// <param name="Path">Where the finished recording is saved.</param>
+    private static RecordingIndicator? Show(Job job, ScreenRecorder recorder, RecordingSettings settings, TimeSpan? limit)
+    {
+        if (!job.InFullscreenGame)
+            return RecordingIndicator.OnDesktop(job.Area, job.Monitor, () => recorder.Elapsed, limit, recorder.Stop);
+        return settings.TimerInGames ? RecordingIndicator.OverGame(job.Monitor, () => recorder.Elapsed, limit) : null;
+    }
+
+    /// <summary>Ends a forgotten recording, and one that would fill the drive while it can still be completed.</summary>
+    private static System.Windows.Forms.Timer StopAtLimits(TimeSpan? limit, DriveInfo drive, ScreenRecorder recorder)
+    {
+        var timer = new System.Windows.Forms.Timer { Interval = 250, Enabled = true };
+        timer.Tick += (_, _) =>
+        {
+            bool full = drive.AvailableFreeSpace < FreeSpaceToContinue;
+            if (!full && !(recorder.Elapsed >= limit))
+                return;
+
+            timer.Stop();
+            Log.Write(full ? $"Stopping the recording because {drive.Name} is almost full" : $"Stopping the recording at the limit of {limit}");
+            recorder.Stop();
+        };
+        return timer;
+    }
+
+    /// <param name="Clip">What is known before the recording starts.</param>
     /// <param name="GameProcessId">The recorded game, or null.</param>
-    private sealed record Job(string Path, MonitorInfo Monitor, PixelRect Area, int? GameProcessId, bool InFullscreenGame);
+    private sealed record Job(RecordedClip Clip, MonitorInfo Monitor, PixelRect Area, int? GameProcessId, bool InFullscreenGame);
 }

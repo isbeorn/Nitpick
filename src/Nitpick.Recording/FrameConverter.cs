@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
@@ -21,21 +20,20 @@ internal sealed class FrameConverter : IDisposable
     private readonly ID3D11PixelShader _chromaShader;
     private readonly ID3D11Buffer _constants;
 
-    internal FrameConverter(ID3D11Device device, int width, int height, bool isHdr)
+    /// <param name="scale">Factor from the source's values to scRGB, where 1.0 is 80 nits on HDR and white on SDR.</param>
+    internal FrameConverter(ID3D11Device device, int width, int height, bool isHdr, float scale = 1f)
     {
         _device = device;
         _context = device.ImmediateContext;
         _width = width;
         _height = height;
         _isHdr = isHdr;
-        string source = ReadShader();
         _vertexShader = device.CreateVertexShader(Compile("VertexMain", "vs_5_0").Span);
         _lumaShader = device.CreatePixelShader(Compile("LumaMain", "ps_5_0").Span);
         _chromaShader = device.CreatePixelShader(Compile("ChromaMain", "ps_5_0").Span);
-        _constants = device.CreateBuffer([new Constants(width, height, isHdr ? 1u : 0u)], BindFlags.ConstantBuffer);
+        _constants = device.CreateBuffer([new Constants(width, height, isHdr ? 1u : 0u, scale)], BindFlags.ConstantBuffer);
 
-        ReadOnlyMemory<byte> Compile(string entry, string profile) =>
-            Compiler.Compile(source, entry, "FrameConverter.hlsl", profile, ShaderFlags.OptimizationLevel3, EffectFlags.None);
+        static ReadOnlyMemory<byte> Compile(string entry, string profile) => Shaders.Compile("FrameConverter.hlsl", entry, profile);
     }
 
     /// <summary>The format of the textures <see cref="Convert"/> writes to.</summary>
@@ -71,13 +69,6 @@ internal sealed class FrameConverter : IDisposable
         _vertexShader.Dispose();
     }
 
-    private static string ReadShader()
-    {
-        using Stream stream = typeof(FrameConverter).Assembly.GetManifestResourceStream("FrameConverter.hlsl")!;
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
-    }
-
     private void Draw(ID3D11RenderTargetView target, ID3D11PixelShader shader, int width, int height)
     {
         _context.OMSetRenderTargets(target);
@@ -87,5 +78,5 @@ internal sealed class FrameConverter : IDisposable
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private readonly record struct Constants(int Width, int Height, uint IsHdr, uint Unused = 0);
+    private readonly record struct Constants(int Width, int Height, uint IsHdr, float Scale);
 }

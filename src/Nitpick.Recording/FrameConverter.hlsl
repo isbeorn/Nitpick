@@ -6,7 +6,7 @@ cbuffer Constants : register(b0)
 {
     int2 Size;
     uint IsHdr;
-    uint Unused;
+    float Scale;
 };
 
 static const float3x3 Bt709ToBt2020 =
@@ -30,7 +30,7 @@ float3 EncodeSrgb(float3 value)
 
 float3 Load(int2 position)
 {
-    float3 color = Source.Load(int3(clamp(position, 0, Size - 1), 0)).rgb;
+    float3 color = Source.Load(int3(clamp(position, 0, Size - 1), 0)).rgb * Scale;
     return IsHdr ? EncodePq(mul(Bt709ToBt2020, color) * 80.0) : EncodeSrgb(color);
 }
 

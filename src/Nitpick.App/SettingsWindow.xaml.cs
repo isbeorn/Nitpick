@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
+using Nitpick.Editor.Clips;
 using Nitpick.Recording;
 using Brush = System.Windows.Media.Brush;
 using Button = System.Windows.Controls.Button;
@@ -19,6 +20,7 @@ namespace Nitpick.App;
 internal sealed partial class SettingsWindow : Window
 {
     private static SettingsWindow? _open;
+    private static int _lastPage;
 
     private readonly SettingsService _service;
     private readonly GameLibrary _games = new();
@@ -31,7 +33,8 @@ internal sealed partial class SettingsWindow : Window
     {
         _service = service;
         InitializeComponent();
-        MaxHeight = SystemParameters.WorkArea.Height * 0.95;
+        Pages.SelectedIndex = _lastPage;
+        Pages.SelectionChanged += (_, _) => _lastPage = Pages.SelectedIndex;
 
         ConnectText(FolderBox, s => s.Folder, (s, value) => s with { Folder = value });
         ConnectText(PatternBox, s => s.FileNamePattern, (s, value) => s with { FileNamePattern = value });
@@ -44,8 +47,8 @@ internal sealed partial class SettingsWindow : Window
         ConnectList(GameKeyBox, s => s.FullScreenInGames, (s, value) => s with { FullScreenInGames = value }, bool.Parse);
         _refresh.Add(settings =>
         {
-            CaptureCaption.Text = settings.FullScreenInGames ? "Select a region (in games: whole screen)" : "Select a region";
-            AlternateCaption.Text = settings.FullScreenInGames ? "Whole screen (in games: select a region)" : "Whole screen";
+            CaptureRow.Description = settings.FullScreenInGames ? "In fullscreen games: the whole screen" : null;
+            AlternateRow.Description = settings.FullScreenInGames ? "In fullscreen games: select a region" : null;
         });
         ConnectCheck(SubfoldersBox, s => s.GameSubfolders, (s, value) => s with { GameSubfolders = value });
         ConnectCheck(SoundBox, s => s.PlaySound, (s, value) => s with { PlaySound = value });
@@ -61,7 +64,10 @@ internal sealed partial class SettingsWindow : Window
         ConnectHotkey(EditKey, EditClear, h => h.EditLast, (h, value) => h with { EditLast = value });
         ConnectHotkey(RecordKey, RecordClear, h => h.Record, (h, value) => h with { Record = value });
         ConnectList(FrameRateBox, s => s.Recording.FramesPerSecond, SetRecording<int>((r, value) => r with { FramesPerSecond = value }), ParseNumber);
+        ConnectList(MaxMinutesBox, s => s.Recording.MaxMinutes, SetRecording<int>((r, value) => r with { MaxMinutes = value }), ParseNumber);
         ConnectList(RecordingSoundBox, s => s.Recording.Sound, SetRecording<SoundSource>((r, value) => r with { Sound = value }), Enum.Parse<SoundSource>);
+        ConnectCheck(TimerInGamesBox, s => s.Recording.TimerInGames, SetRecording<bool>((r, value) => r with { TimerInGames = value }));
+        PresetsButton.Click += (_, _) => EditPresets();
         ConnectCheck(MicrophoneBox, s => s.Recording.Microphone, SetRecording<bool>((r, value) => r with { Microphone = value }));
         ConnectCheck(RecordingCursorBox, s => s.Recording.IncludeCursor, SetRecording<bool>((r, value) => r with { IncludeCursor = value }));
 
@@ -190,6 +196,13 @@ internal sealed partial class SettingsWindow : Window
         clear.Click += (_, _) => Save("");
 
         void Save(string value) => Change(settings => settings with { Hotkeys = set(settings.Hotkeys, value) });
+    }
+
+    private void EditPresets()
+    {
+        RecordingSettings recording = _service.Current.Recording;
+        if (PresetEditor.Edit(this, recording.Presets, recording.LastPreset) is { } changed)
+            Change(settings => settings with { Recording = settings.Recording with { Presets = changed.Presets, LastPreset = changed.Selected } });
     }
 
     private void Browse()

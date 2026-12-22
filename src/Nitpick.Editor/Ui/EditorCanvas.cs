@@ -31,13 +31,13 @@ internal sealed class EditorCanvas : HwndHost
     private const SwapChainFlags ChainFlags = SwapChainFlags.FrameLatencyWaitableObject;
 
     /// <summary>Space for the floating options bar. Reserved even without options, so the image does not jump.</summary>
-    private const float OptionsHeight = 52;
+    internal const float OptionsHeight = 52;
 
-    private const float HandleRadius = 5;
-    private const float ZoomStep = 1.2f;
+    internal const float HandleRadius = 5;
+    internal const float ZoomStep = 1.2f;
 
-    private static readonly Color4 Background = new(0.014f, 0.014f, 0.016f, 1f);
-    private static readonly Color4 Accent = new(0.05f, 0.35f, 1f, 1f);
+    internal static readonly Color4 Background = new(0.014f, 0.014f, 0.016f, 1f);
+    internal static readonly Color4 Accent = new(0.05f, 0.35f, 1f, 1f);
 
     private readonly EditorGraphics _graphics;
     private readonly AnnotationRenderer _renderer;

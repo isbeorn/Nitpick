@@ -11,7 +11,6 @@ internal sealed class ClipWriter : IDisposable
     /// <summary>Frames the encoder may hold before new ones are dropped.</summary>
     private const int MaxPendingFrames = 16;
 
-    private const int SoundBytesPerSecond = 24000;
     private const int OutOfSamples = unchecked((int)0xC00D4A3E);
 
     private readonly VideoSettings _settings;
@@ -21,11 +20,14 @@ internal sealed class ClipWriter : IDisposable
     private readonly int _videoStream;
     private readonly int? _soundStream;
     private long _soundFrames;
+    private PreciseTimer? _timer;
 
     static ClipWriter() => MediaFactory.MFStartup(useLightVersion: true).CheckError();
 
+    /// <param name="path">Ends in <c>.mp4</c>.</param>
     /// <param name="device">Must allow video and use from several threads.</param>
-    internal ClipWriter(string path, ID3D11Device device, VideoSettings settings, bool hasSound)
+    /// <param name="soundBitsPerSecond">AAC bit rate, 96,000 to 192,000 in steps of 32,000, or 0 for no sound.</param>
+    internal ClipWriter(string path, ID3D11Device device, VideoSettings settings, int soundBitsPerSecond, ClipPurpose purpose)
     {
         _settings = settings;
         _manager = MediaFactory.MFCreateDXGIDeviceManager();
@@ -45,21 +47,16 @@ internal sealed class ClipWriter : IDisposable
             output.Set(MediaTypeAttributeKeys.AvgBitrate, (uint)settings.BitsPerSecond);
             if (settings.Codec == VideoCodec.Hevc)
                 output.Set(MediaTypeAttributeKeys.Mpeg2Profile, settings.IsHdr ? 2u : 1u);
+            else if (settings.Codec == VideoCodec.H264 && purpose == ClipPurpose.Sharing)
+                output.Set(MediaTypeAttributeKeys.Mpeg2Profile, EncoderKeys.H264HighProfile);
             _videoStream = _writer.AddStream(output);
         }
 
-        using (IMFAttributes encoding = MediaFactory.MFCreateAttributes(3))
-        {
-            encoding.Set(EncoderKeys.RateControlMode, EncoderKeys.UnconstrainedVbr);
-            encoding.Set(EncoderKeys.MeanBitRate, (uint)settings.BitsPerSecond);
-
-            // One key frame per second keeps seeking in the clip editor fast.
-            encoding.Set(EncoderKeys.GopSize, (uint)settings.FramesPerSecond);
+        using (IMFAttributes encoding = CreateEncoding(purpose))
             _writer.SetInputMediaType(_videoStream, input, encoding);
-        }
 
-        if (hasSound)
-            _soundStream = AddSound();
+        if (soundBitsPerSecond > 0)
+            _soundStream = AddSound(soundBitsPerSecond);
 
         _allocator = new IMFVideoSampleAllocatorEx(MediaFactory.MFCreateVideoSampleAllocatorEx(typeof(IMFVideoSampleAllocatorEx).GUID));
         _allocator.SetDirectXManager(_manager);
@@ -124,6 +121,18 @@ internal sealed class ClipWriter : IDisposable
         return true;
     }
 
+    /// <summary>Like <see cref="WriteFrame"/>, but waits for the encoder instead of dropping the frame.</summary>
+    internal void WriteFrameWhenReady(long frame, Action<ID3D11Texture2D, uint> draw, CancellationToken cancellation)
+    {
+        while (!WriteFrame(frame, draw))
+        {
+            cancellation.ThrowIfCancellationRequested();
+            _timer ??= new PreciseTimer();
+            _timer.Set(TimeSpan.FromMilliseconds(2));
+            _timer.WaitOne();
+        }
+    }
+
     /// <summary>Appends interleaved stereo samples at 48 kHz.</summary>
     internal unsafe void WriteSound(ReadOnlySpan<float> samples)
     {
@@ -154,6 +163,7 @@ internal sealed class ClipWriter : IDisposable
 
     public void Dispose()
     {
+        _timer?.Dispose();
         _writer.Dispose();
         _allocator.UninitializeSampleAllocator();
         _allocator.Dispose();
@@ -184,10 +194,36 @@ internal sealed class ClipWriter : IDisposable
         return type;
     }
 
-    private int AddSound()
+    private IMFAttributes CreateEncoding(ClipPurpose purpose)
+    {
+        uint bits = (uint)_settings.BitsPerSecond;
+        IMFAttributes encoding = MediaFactory.MFCreateAttributes(6);
+        encoding.Set(EncoderKeys.MeanBitRate, bits);
+        if (purpose == ClipPurpose.Master)
+        {
+            encoding.Set(EncoderKeys.RateControlMode, EncoderKeys.UnconstrainedVbr);
+
+            // Two key frames per second keep scrubbing in the clip editor fast.
+            encoding.Set(EncoderKeys.GopSize, (uint)Math.Max(1, _settings.FramesPerSecond / 2));
+        }
+        else
+        {
+            encoding.Set(EncoderKeys.RateControlMode, EncoderKeys.PeakConstrainedVbr);
+            encoding.Set(EncoderKeys.MaxBitRate, (uint)Math.Min(bits * 3L / 2, uint.MaxValue));
+            encoding.Set(EncoderKeys.GopSize, (uint)(_settings.FramesPerSecond * 2));
+            encoding.Set(EncoderKeys.BPictureCount, 2u);
+            // The highest preset in practice: measured at 4K on NVIDIA, 100 takes more than twice as long for no
+            // gain in quality.
+            encoding.Set(EncoderKeys.QualityVsSpeed, 70u);
+        }
+
+        return encoding;
+    }
+
+    private int AddSound(int bitsPerSecond)
     {
         using IMFMediaType output = CreateSoundType(AudioFormatGuids.Aac);
-        output.Set(MediaTypeAttributeKeys.AudioAvgBytesPerSecond, (uint)SoundBytesPerSecond);
+        output.Set(MediaTypeAttributeKeys.AudioAvgBytesPerSecond, (uint)bitsPerSecond / 8);
         int stream = _writer.AddStream(output);
 
         const uint block = SoundRecorder.Channels * sizeof(short);

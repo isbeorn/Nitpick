@@ -10,7 +10,7 @@ internal sealed class ViewTransform
     internal const float MaximumZoom = 32;
 
     private readonly float _margin;
-    private readonly float _top;
+    private float _top;
     private Vector2 _viewport = Vector2.One;
     private Vector2 _center;
 
@@ -65,12 +65,16 @@ internal sealed class ViewTransform
             Fit();
     }
 
-    internal void SetArea(Box area)
+    internal void SetArea(Box area) => SetArea(area, _top);
+
+    /// <inheritdoc cref="ViewTransform(Box, float, float)"/>
+    internal void SetArea(Box area, float top)
     {
-        if (area == Area)
+        if (area == Area && top == _top)
             return;
 
         Area = area;
+        _top = top;
         if (IsFit)
             Fit();
         else

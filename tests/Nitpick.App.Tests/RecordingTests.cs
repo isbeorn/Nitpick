@@ -1,6 +1,7 @@
 using System.Drawing;
 using Nitpick.Imaging;
 using Nitpick.Recording;
+using Nitpick.Recording.Clips;
 using NUnit.Framework;
 
 namespace Nitpick.App.Tests;
@@ -60,11 +61,77 @@ public sealed class RecordingTests
         Assert.That(outer, Is.EqualTo(new PixelRect(3840, -4, 504, 408)));
     }
 
+    [Test]
+    public void Place_TimerOverGame_IsInUpperRightCorner()
+    {
+        Rectangle timer = RecordingTimer.Place(Monitor, 1.25f, "5:00 / 5:00");
+
+        Assert.That(Monitor.Right - timer.Right, Is.EqualTo(timer.Top - Monitor.Y).And.InRange(5, 40));
+        Assert.That(timer.Width, Is.InRange(100, 300));
+    }
+
     [TestCase(0, "0:00")]
     [TestCase(75, "1:15")]
     [TestCase(3725, "1:02:05")]
     public void Format_Length_IsShort(int seconds, string expected)
     {
         Assert.That(RecordingBar.Format(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Load_AfterRestart_KeepsOnlyUnsavedRecordings()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            var library = new ClipLibrary(folder);
+            var info = new RecordedClip { Game = "Some Game", Time = new DateTime(2026, 5, 1, 20, 0, 0), SdrWhiteNits = 200 };
+            List<RecordedClip> clips = [.. Enumerable.Range(0, 3).Select(_ => library.Prepare(info))];
+            foreach (RecordedClip clip in clips)
+                File.WriteAllText(clip.File, "video");
+            library.Add(clips[0], TimeSpan.FromSeconds(5));
+            library.Add(clips[1], TimeSpan.FromSeconds(6));
+            library.SetExported(clips[1].File);
+
+            var restarted = new ClipLibrary(folder);
+
+            // The third one was still being recorded when the app ended.
+            Assert.That(restarted.Unsaved, Is.EqualTo(new[] { clips[0] with { Length = TimeSpan.FromSeconds(5) }, clips[2] }));
+            Assert.That(File.Exists(clips[1].File), Is.False);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Test]
+    public void Load_DamagedInformation_KeepsRecording()
+    {
+        string folder = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "a.json"), "{ \"Game\"");
+            File.WriteAllText(Path.Combine(folder, "a.mp4"), "video");
+
+            Assert.That(new ClipLibrary(folder).Unsaved, Has.Count.EqualTo(1));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Test]
+    public void Parse_Presets_KeepTheirValues()
+    {
+        AppSettings settings = SettingsFile.Parse("""
+            { "recording": { "presets": [ { "name": "Tiny", "codec": "av1", "maxMegabytes": 8, "maxShortSide": 720 } ], "lastPreset": "Tiny" } }
+            """);
+
+        Assert.That(settings.Recording.Presets, Is.EqualTo(new[]
+        {
+            new ExportPreset { Name = "Tiny", Codec = VideoCodec.Av1, MaxMegabytes = 8, MaxShortSide = 720 },
+        }));
     }
 }

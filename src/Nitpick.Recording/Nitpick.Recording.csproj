@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="FrameConverter.hlsl" LogicalName="FrameConverter.hlsl" />
+    <EmbeddedResource Include="Clips\*.hlsl" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.MediaFoundation" Version="3.9.0" />

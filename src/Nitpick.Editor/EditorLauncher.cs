@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Threading;
+using Nitpick.Editor.Clips;
 using Nitpick.Editor.Ui;
 
 namespace Nitpick.Editor;
@@ -8,6 +9,7 @@ namespace Nitpick.Editor;
 public static class EditorLauncher
 {
     private static readonly Dictionary<IEditorHost, EditorWindow> Windows = [];
+    private static readonly Dictionary<IClipHost, ClipWindow> ClipWindows = [];
     private static readonly Lazy<Dispatcher> EditorThread = new(Start);
     private static Action<Exception>? _onError;
     private static string? _lastError;
@@ -27,9 +29,25 @@ public static class EditorLauncher
                 Windows.Add(host, window);
             }
 
-            if (window.WindowState == WindowState.Minimized)
-                window.WindowState = WindowState.Normal;
-            window.Activate();
+            BringToFront(window);
+        }, onError);
+    }
+
+    /// <summary>Opens a clip editor, or brings the existing one for this recording to the front.</summary>
+    /// <param name="onError">Receives errors that would otherwise go unnoticed.</param>
+    public static void OpenClip(IClipHost host, Action<Exception> onError)
+    {
+        Post(() =>
+        {
+            if (!ClipWindows.TryGetValue(host, out ClipWindow? window))
+            {
+                window = new ClipWindow(host, onError);
+                window.Closed += (_, _) => ClipWindows.Remove(host);
+                window.Show();
+                ClipWindows.Add(host, window);
+            }
+
+            BringToFront(window);
         }, onError);
     }
 
@@ -42,7 +60,9 @@ public static class EditorLauncher
         action();
     });
 
-    /// <summary>Closes all windows, asking about unsaved edits. Returns false if the user cancelled.</summary>
+    /// <summary>
+    /// Closes all windows, asking about unsaved edits and recordings. Returns false if the user cancelled.
+    /// </summary>
     public static async Task<bool> CloseAllAsync()
     {
         if (!EditorThread.IsValueCreated)
@@ -56,8 +76,25 @@ public static class EditorLauncher
                     return false;
             }
 
+            foreach (ClipWindow window in ClipWindows.Values.ToList())
+            {
+                if (!await window.TryCloseAsync())
+                    return false;
+            }
+
             return true;
         });
+    }
+
+    private static void BringToFront(Window window)
+    {
+        // A clip window hides while it releases its file, just before it is gone.
+        if (!window.IsVisible)
+            return;
+
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
     }
 
     private static Dispatcher Start()

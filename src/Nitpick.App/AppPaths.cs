@@ -20,6 +20,9 @@ internal static class AppPaths
 
     internal static string Log { get; } = Path.Combine(Data, "nitpick.log");
 
+    /// <summary>Original recordings that were not exported yet.</summary>
+    internal static string Recordings { get; } = Path.Combine(Data, "Recordings");
+
     internal static string Thumbnail { get; } = Path.Combine(Data, "thumbnail.jpg");
 
     /// <summary>Expands environment variables. Relative paths start at the app's own folder.</summary>

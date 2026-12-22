@@ -7,19 +7,18 @@ namespace Nitpick.App;
 /// <summary>Shows the length of the recording and a stop button. Can be dragged out of the way.</summary>
 internal sealed class RecordingBar : IndicatorForm
 {
-    private const int BarWidth = 156;
+    private const int BarWidth = 204;
     private const int BarHeight = 40;
     private const int Gap = 10;
 
     private const int WmNcLeftButtonDown = 0x00A1;
     private const int HitCaption = 2;
-    private const int CornerPreference = 33;
 
     private readonly float _scale;
     private readonly Label _time;
 
     internal RecordingBar(PixelRect area, PixelRect monitor, float scale)
-        : base(Place(area, monitor, scale))
+        : base(Place(area, monitor, scale), clickThrough: false, rounded: true)
     {
         _scale = scale;
         Text = "Nitpick recording";
@@ -34,7 +33,7 @@ internal sealed class RecordingBar : IndicatorForm
             FlatStyle = FlatStyle.Flat,
             BackColor = RecordingColors.BarHover,
             TabStop = false,
-            Bounds = Scale(88, 6, 62, 28),
+            Bounds = Scale(136, 6, 62, 28),
         };
         stop.FlatAppearance.BorderSize = 0;
         stop.FlatAppearance.MouseOverBackColor = RecordingColors.Red;
@@ -42,10 +41,9 @@ internal sealed class RecordingBar : IndicatorForm
 
         _time = new Label
         {
-            Text = "0:00",
             TextAlign = ContentAlignment.MiddleLeft,
             BackColor = Color.Transparent,
-            Bounds = Scale(30, 0, 58, BarHeight),
+            Bounds = Scale(30, 0, 106, BarHeight),
         };
         _time.MouseDown += (_, e) => Drag(e);
         Controls.Add(stop);
@@ -54,7 +52,7 @@ internal sealed class RecordingBar : IndicatorForm
 
     internal event Action? StopClicked;
 
-    internal void ShowTime(TimeSpan elapsed) => _time.Text = Format(elapsed);
+    internal void ShowTime(string time) => _time.Text = time;
 
     internal static string Format(TimeSpan elapsed) => elapsed.ToString(elapsed.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
 
@@ -71,13 +69,6 @@ internal sealed class RecordingBar : IndicatorForm
         if (y < monitor.Y)
             y = area.Y + gap;
         return new Rectangle(x, y, width, height);
-    }
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        int rounded = 2;
-        _ = DwmSetWindowAttribute(Handle, CornerPreference, in rounded, sizeof(int));
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -119,7 +110,4 @@ internal sealed class RecordingBar : IndicatorForm
 
     [DllImport("user32.dll")]
     private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(nint window, int attribute, in int value, int size);
 }
