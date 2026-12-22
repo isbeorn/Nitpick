@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Win32;
 using Nitpick.Capture;
 using Nitpick.Recording;
@@ -21,6 +20,7 @@ internal sealed class HindsightService : IDisposable
     private readonly ClipLibrary _library;
     private readonly Notifier _notifier;
     private readonly GameLibrary _games = new();
+    private readonly HindsightSwitch _switch = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
     private ForegroundHook? _hook;
 
@@ -60,8 +60,11 @@ internal sealed class HindsightService : IDisposable
         ApplySettings();
     }
 
-    /// <summary>A replay was saved. The second argument tells whether a fullscreen game has the focus.</summary>
-    internal event Action<RecordedClip, bool>? Finished;
+    /// <summary>A replay was saved.</summary>
+    internal event Action<RecordedClip>? Finished;
+
+    /// <summary>Whether Hindsight records games, or would if <see cref="Blocker"/> did not keep it from working.</summary>
+    internal bool IsOn => _switch.IsOn;
 
     /// <summary>The replay function of another program that keeps Hindsight from working, or null.</summary>
     internal string? Blocker { get; private set; }
@@ -74,6 +77,13 @@ internal sealed class HindsightService : IDisposable
             TimeSpan available = _buffer?.Available ?? TimeSpan.Zero;
             return available < _length ? available : _length;
         }
+    }
+
+    /// <summary>Turns Hindsight on or off until the game closes, or returns to the setting.</summary>
+    internal void Toggle()
+    {
+        _switch.Toggle();
+        ApplySwitch();
     }
 
     /// <summary>Saves the last moments of the current game, or of the previous one if no game has the focus.</summary>
@@ -137,7 +147,7 @@ internal sealed class HindsightService : IDisposable
         Log.Write($"Hindsight saved {length.TotalSeconds:0.0} s of {game.Game.Name}: {clip.File}");
         if (inGame)
             ShowMessage(game.Monitor, $"Saved the last {HindsightSettings.Describe(length < _length ? length : _length)}");
-        Finished?.Invoke(_library.Add(clip, length), inGame);
+        Finished?.Invoke(_library.Add(clip, length));
     }
 
     #region Following the game
@@ -145,25 +155,35 @@ internal sealed class HindsightService : IDisposable
     private void ApplySettings()
     {
         AppSettings settings = _settings.Current;
-        bool isOn = settings.Hindsight.IsOn;
-        _timer.Enabled = isOn;
-        if (!isOn)
+        if (settings.Recording != _used?.Recording || settings.Hindsight != _used.Hindsight)
+            _recorder?.Stop();
+        _switch.Automatic = settings.Hindsight.Automatic;
+        ApplySwitch();
+    }
+
+    private void ApplySwitch()
+    {
+        if (!_switch.IsOn)
+        {
+            _recorder?.Stop();
+            _announced = null;
+            Blocker = null;
+            _settings.UseHindsightKey(false);
+            Release();
+        }
+
+        _timer.Enabled = _switch.NeedsGames;
+        if (_switch.NeedsGames)
+        {
+            _hook ??= new ForegroundHook(Check);
+            Inspect();
+        }
+        else
         {
             _hook?.Dispose();
             _hook = null;
-            _recorder?.Stop();
             _active = null;
-            _announced = null;
-            Blocker = null;
-            _settings.HoldHindsightKey(false);
-            Release();
-            return;
         }
-
-        _hook ??= new ForegroundHook(Check);
-        if (settings.Recording != _used?.Recording || settings.Hindsight != _used.Hindsight)
-            _recorder?.Stop();
-        Inspect();
     }
 
     private void OnDisplaysChanged(object? sender, EventArgs e) => Inspect();
@@ -182,15 +202,23 @@ internal sealed class HindsightService : IDisposable
         if (!_timer.Enabled)
             return;
 
-        FindBlocker();
+        if (_switch.IsOn)
+            FindBlocker();
         FindGame();
         if (_active is not null && _active.ProcessId == _kept?.ProcessId)
             _lastSeen = Environment.TickCount64;
-        else if (_kept is not null && Environment.TickCount64 - _lastSeen > KeepAfterGame && !IsRunning(_kept.ProcessId))
+        else if (_kept is not null && Environment.TickCount64 - _lastSeen > KeepAfterGame && !GameProcess.IsRunning(_kept.ProcessId))
             Release();
 
+        if (_switch.Update(_active?.ProcessId, hasContent: _kept is not null, GameProcess.IsRunning))
+        {
+            Log.Write($"Hindsight is {(_switch.IsOn ? "on" : "off")} again after the game");
+            ApplySwitch();
+            return;
+        }
+
         // The recorder calls this method again when it has ended.
-        bool mayRecord = Blocker is null && !_recordings.IsRecording;
+        bool mayRecord = _switch.IsOn && Blocker is null && !_recordings.IsRecording;
         if (_recorder is not null)
         {
             if (_active != _kept || !mayRecord)
@@ -206,11 +234,11 @@ internal sealed class HindsightService : IDisposable
     private void FindBlocker()
     {
         string? blocker = OtherReplay.Find();
+        _settings.UseHindsightKey(blocker is null);
         if (blocker == Blocker)
             return;
 
         Blocker = blocker;
-        _settings.HoldHindsightKey(blocker is not null);
         Log.Write(blocker is null ? "Hindsight continues" : $"Hindsight is paused by {blocker}");
         if (blocker is null)
             return;
@@ -299,19 +327,6 @@ internal sealed class HindsightService : IDisposable
     {
         if (_settings.Current.Hindsight.Messages)
             GameMessage.Show(monitor, text);
-    }
-
-    private static bool IsRunning(int processId)
-    {
-        try
-        {
-            using Process process = Process.GetProcessById(processId);
-            return true;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
     }
 
     #endregion

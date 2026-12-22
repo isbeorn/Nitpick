@@ -3,13 +3,16 @@ using Nitpick.Recording.Clips;
 
 namespace Nitpick.Editor.Clips;
 
-/// <summary>What the clip window needs from the application around it. Called on the window's thread.</summary>
+/// <summary>What the clip editor needs to know about a recording, and from the application. Called on the editor thread.</summary>
 public interface IClipHost
 {
-    /// <summary>Name for the title bar, such as the game and the time of the recording.</summary>
-    string Title { get; }
+    /// <summary>What was recorded, such as the game.</summary>
+    string Name { get; }
 
-    /// <summary>The original recording. The window never changes it.</summary>
+    /// <summary>What tells it apart from other recordings, such as time and length.</summary>
+    string Detail { get; }
+
+    /// <summary>The original recording. The editor never changes it.</summary>
     string File { get; }
 
     /// <summary>Brightness of SDR white when the clip was recorded.</summary>
@@ -23,7 +26,7 @@ public interface IClipHost
     /// <summary>Name of the preset used last, or null.</summary>
     string? LastPreset { get; }
 
-    /// <summary>Whether an earlier window already exported this recording.</summary>
+    /// <summary>Whether an earlier session already exported this recording.</summary>
     bool IsExported { get; }
 
     void SavePresets(IReadOnlyList<ExportPreset> presets, string? lastPreset);
@@ -45,9 +48,6 @@ public interface IClipHost
     /// <summary>Opens the settings window of the application.</summary>
     void OpenSettings();
 
-    /// <summary>
-    /// The window has closed and no longer uses the file.
-    /// </summary>
-    /// <param name="keep">Whether the original must stay available, because it was not exported and the user kept it.</param>
-    void Closed(bool keep);
+    /// <summary>The user is done with the recording and nothing uses the file any more, so it can be deleted.</summary>
+    void Discard();
 }

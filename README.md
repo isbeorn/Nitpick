@@ -32,14 +32,20 @@ Press one key to start recording and again to stop. A clip can show a region or 
 - Trim, crop, and mute the clip, then save it or copy it as a file.
 - Presets keep a file below a size limit, such as 20 MB, 50 MB, or 1 GB for Discord. You can add your own.
 - Clips use AV1 if your graphics card can encode it, and H.264 otherwise. A clip can also stay in HDR.
-- The original recording is kept until you export or delete it.
+- The editor has a tab for each recording. It opens after a recording, or once the game has closed. New recordings become new tabs.
+- The original is kept until you close its tab. If you close the whole window, recordings that you have not exported come back the next time. **Open clip editor** in the menu of the tray icon also shows them.
 - A recording stops by itself after 5 minutes. You can change the limit or turn it off.
 
 ## Hindsight
 
 Hindsight saves a moment that is already over. It keeps the last 60 seconds of a fullscreen game in memory. Press `Alt+F10` after something happened, and those seconds become a clip.
 
-Hindsight is off at first. Turn it on in the menu of the tray icon or in **Settings > Games**.
+Hindsight is off at first. There are two ways to use it:
+
+- **For every game**: switch on **Turn on automatically when a game runs** in **Settings > Games**.
+- **For one game**: turn it on in the menu of the tray icon. It turns off again when the game closes. If Hindsight is automatic, the same menu item turns it off for one game.
+
+Good to know:
 
 - It runs only while a fullscreen game has the focus. When you switch to another window, it pauses, and your desktop does not become part of the clip.
 - You can keep 15 seconds to 5 minutes. In 4K at 60 frames per second, 60 seconds need about 600 MB of memory. Nothing is written to the drive until you save.

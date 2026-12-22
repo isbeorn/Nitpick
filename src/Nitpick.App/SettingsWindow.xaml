@@ -309,10 +309,10 @@
               <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Hindsight" />
-            <app:SettingRow x:Name="HindsightRow" Title="Keep the last moments of fullscreen games">
+            <app:SettingRow x:Name="HindsightRow" Title="Turn on automatically when a game runs">
               <CheckBox x:Name="HindsightBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow x:Name="HindsightLengthRow" Title="Length"
+            <app:SettingRow Title="Length"
                             Description="Memory at 4K and 60 frames per second. Smaller resolutions need less.">
               <ComboBox x:Name="HindsightLengthBox" Width="270">
                 <ComboBoxItem Tag="15" Content="15 seconds (150 MB of memory)" />
@@ -322,7 +322,7 @@
                 <ComboBoxItem Tag="300" Content="5 minutes (3 GB of memory)" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow x:Name="HindsightMessagesRow" Title="Short messages over the game"
+            <app:SettingRow Title="Short messages over the game"
                             Description="When Hindsight starts, and after saving. They do not appear in the clip.">
               <CheckBox x:Name="HindsightMessagesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>

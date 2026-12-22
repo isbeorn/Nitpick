@@ -16,7 +16,8 @@ internal sealed class SettingsService : IDisposable
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 300 };
     private string? _appliedText;
     private bool _hotkeysPaused;
-    private bool _hindsightKeyHeld;
+    private bool _useHindsightKey;
+    private bool _isApplying;
 
     internal SettingsService(HotkeyWindow hotkeys, Notifier notifier)
     {
@@ -72,14 +73,15 @@ internal sealed class SettingsService : IDisposable
         return RegisterHotkeys();
     });
 
-    /// <summary>Leaves the key of Hindsight to other programs, or takes it back.</summary>
-    internal void HoldHindsightKey(bool held)
+    /// <summary>Takes the key of Hindsight, or leaves it to other programs.</summary>
+    internal void UseHindsightKey(bool use)
     {
-        if (held == _hindsightKeyHeld)
+        if (use == _useHindsightKey)
             return;
 
-        _hindsightKeyHeld = held;
-        if (RegisterHotkeys() is { } problem)
+        // Applying settings registers all keys at its end and reports problems itself.
+        _useHindsightKey = use;
+        if (!_isApplying && RegisterHotkeys() is { } problem)
             _notifier.ShowProblem("Some hotkeys are taken", problem);
     }
 
@@ -184,13 +186,22 @@ internal sealed class SettingsService : IDisposable
         Validate(settings);
         Current = settings;
         _appliedText = text;
-        Changed?.Invoke();
+        _isApplying = true;
+        try
+        {
+            Changed?.Invoke();
+        }
+        finally
+        {
+            _isApplying = false;
+        }
+
         return RegisterHotkeys();
     }
 
     private string? RegisterHotkeys()
     {
-        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current, withoutHindsight: _hindsightKeyHeld));
+        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current, withHindsight: _useHindsightKey));
         if (taken.Count == 0)
             return null;
 

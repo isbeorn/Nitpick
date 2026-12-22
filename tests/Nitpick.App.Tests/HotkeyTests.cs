@@ -87,16 +87,8 @@ public sealed class HotkeyTests
     [TestCase(false)]
     public void Build_HindsightKey_IsOnlyTakenWhileHindsightIsOn(bool isOn)
     {
-        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new AppSettings { Hindsight = new HindsightSettings { IsOn = isOn } });
+        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new AppSettings(), withHindsight: isOn);
 
         Assert.That(map.ContainsValue(CaptureCommand.SaveHindsight), Is.EqualTo(isOn));
-    }
-
-    [Test]
-    public void Build_WithoutHindsight_LeavesItsKeyToOthers()
-    {
-        var settings = new AppSettings { Hindsight = new HindsightSettings { IsOn = true } };
-
-        Assert.That(HotkeyMap.Build(settings, withoutHindsight: true).ContainsValue(CaptureCommand.SaveHindsight), Is.False);
     }
 }

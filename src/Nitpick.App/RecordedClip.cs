@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Nitpick.Imaging;
 
@@ -27,7 +28,12 @@ internal sealed record RecordedClip
     /// <summary>Whether the user has a copy, so the original can go.</summary>
     public bool IsExported { get; init; }
 
-    /// <summary>Short description for the menu and the title bar.</summary>
+    /// <summary>What was recorded.</summary>
     [JsonIgnore]
-    public string Title => $"{Game ?? "Desktop"}, {Time:g}" + (Length is { } length ? $" ({RecordingBar.Format(length)})" : "");
+    public string Name => Game ?? "Desktop";
+
+    /// <summary>When it was recorded, without the date if that was today, and its length.</summary>
+    [JsonIgnore]
+    public string Detail => Time.ToString(Time.Date == DateTime.Today ? "T" : "G", CultureInfo.CurrentCulture)
+        + (Length is { } length ? $" ({RecordingBar.Format(length)})" : "");
 }

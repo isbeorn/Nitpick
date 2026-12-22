@@ -57,6 +57,7 @@ internal sealed class TrayApplication : ApplicationContext
             _normalIcon.Dispose();
             _recordingIcon.Dispose();
             _hindsight.Dispose();
+            _clips.Dispose();
             _recordings.Dispose();
             _captures.Dispose();
             _hotkeys.Dispose();
@@ -98,18 +99,11 @@ internal sealed class TrayApplication : ApplicationContext
     /// <summary>Exits unless the user wants to keep a window with unsaved work open.</summary>
     private async void Exit()
     {
-        // This can open one more window, which then asks what to do with the recording.
+        // This can open the clip editor with one more recording.
         await _recordings.StopAsync();
         await _hindsight.FinishAsync();
         if (await EditorLauncher.CloseAllAsync())
             ExitThread();
-    }
-
-    private async void ToggleHindsight()
-    {
-        string? problem = await _settings.ChangeAsync(s => s with { Hindsight = s.Hindsight with { IsOn = !s.Hindsight.IsOn } });
-        if (problem is not null)
-            _notifier.ShowProblem("Hindsight has a problem", problem);
     }
 
     private void ShowRecordingState()
@@ -139,9 +133,9 @@ internal sealed class TrayApplication : ApplicationContext
         var recordRegion = new TrayMenuItem("Record region", "\uE714", () => Capture(CaptureCommand.RecordRegion));
         var recordScreen = new TrayMenuItem("Record screen", "\uE7F4", () => Capture(CaptureCommand.RecordScreen));
         var stopRecording = new TrayMenuItem("Stop recording", "\uE71A", () => Capture(CaptureCommand.Record), ThemeColors.Red);
-        var unsaved = new TrayMenuItem("Unsaved recordings", "\uE8FD") { DropDown = new TrayMenu() };
+        var openClips = new TrayMenuItem("Open clip editor", "\uE8B2", () => Try(() => _clips.Open()));
         var saveHindsight = new TrayMenuItem("Save the last moments", "\uE74E", () => Capture(CaptureCommand.SaveHindsight));
-        var toggleHindsight = new TrayMenuItem("Turn on Hindsight", "\uE81C", ToggleHindsight);
+        var toggleHindsight = new TrayMenuItem("Turn on Hindsight", "\uE81C", () => Try(_hindsight.Toggle));
         var menu = new TrayMenu();
         menu.Items.AddRange(
         [
@@ -152,14 +146,14 @@ internal sealed class TrayApplication : ApplicationContext
             recordRegion,
             recordScreen,
             stopRecording,
-            unsaved,
+            openClips,
             new ToolStripSeparator(),
             saveHindsight,
             toggleHindsight,
             new ToolStripSeparator(),
             editLast,
             new TrayMenuItem("Open screenshots folder", "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
-            new TrayMenuItem("Open videos folder", "\uE8B2", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
+            new TrayMenuItem("Open videos folder", "\uE8B7", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
             new ToolStripSeparator(),
             new TrayMenuItem("Settings", "\uE713", OpenSettings),
             new TrayMenuItem("Exit", "\uE7E8", Exit),
@@ -171,17 +165,20 @@ internal sealed class TrayApplication : ApplicationContext
             recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
             stopRecording.Visible = _recordings.IsRecording;
             TimeSpan available = _hindsight.Available;
-            saveHindsight.Visible = _settings.Current.Hindsight.IsOn;
+            saveHindsight.Visible = _hindsight.IsOn;
             saveHindsight.Enabled = available > TimeSpan.Zero;
             saveHindsight.Text = _hindsight.Blocker is { } blocker
                 ? $"Paused while {blocker} is on"
                 : $"Save the last {HindsightSettings.Describe(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length)}";
-            toggleHindsight.Text = _settings.Current.Hindsight.IsOn ? "Turn off Hindsight" : "Turn on Hindsight";
-            unsaved.Visible = _clips.Unsaved.Count > 0;
-            while (unsaved.DropDownItems.Count > 0)
-                unsaved.DropDownItems[0].Dispose();
-            foreach (RecordedClip clip in _clips.Unsaved)
-                unsaved.DropDownItems.Add(new TrayMenuItem(clip.Title.Replace("&", "&&"), "\uE714", () => Try(() => _clips.Open(clip))));
+            toggleHindsight.Text = (_hindsight.IsOn, _settings.Current.Hindsight.Automatic) switch
+            {
+                (true, true) => "Turn off Hindsight for one game",
+                (false, false) => "Turn on Hindsight for one game",
+                (true, false) => "Turn off Hindsight",
+                (false, true) => "Turn on Hindsight",
+            };
+            openClips.Enabled = _clips.Count > 0;
+            openClips.Text = _clips.Count > 0 ? $"Open clip editor ({_clips.Count})" : "Open clip editor";
         };
         return menu;
     }

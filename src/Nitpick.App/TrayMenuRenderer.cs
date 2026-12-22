@@ -9,7 +9,6 @@ internal sealed class TrayMenuRenderer : ToolStripRenderer, IDisposable
     private const int TextEnd = 38;
     private const int Inset = 5;
     private const int CornerRadius = 5;
-    private const string SubmenuGlyph = "\uE76C";
 
     private const TextFormatFlags LeftText = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
 
@@ -45,8 +44,7 @@ internal sealed class TrayMenuRenderer : ToolStripRenderer, IDisposable
     {
         Graphics graphics = e.Graphics;
         var bounds = new Rectangle(Point.Empty, e.Item.Size);
-        bool open = e.Item is ToolStripMenuItem { DropDown.Visible: true };
-        if (e.Item.Enabled && (e.Item.Selected || open))
+        if (e.Item.Enabled && e.Item.Selected)
         {
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using var brush = new SolidBrush(ThemeColors.BarHover);
@@ -63,8 +61,6 @@ internal sealed class TrayMenuRenderer : ToolStripRenderer, IDisposable
         }
 
         DrawText(e.Item.Text, _text, Rectangle.FromLTRB(Scale(TextStart), 0, bounds.Right, bounds.Bottom), color, TextFormatFlags.Left);
-        if (e.Item is ToolStripMenuItem { HasDropDownItems: true })
-            DrawText(SubmenuGlyph, _icons, new Rectangle(bounds.Right - Scale(TextEnd), 0, Scale(TextEnd), bounds.Height), color, TextFormatFlags.HorizontalCenter);
 
         void DrawText(string? text, Font font, Rectangle area, Color textColor, TextFormatFlags alignment) =>
             TextRenderer.DrawText(graphics, text, font, area, textColor, LeftText | alignment);

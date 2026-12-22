@@ -66,17 +66,17 @@ internal sealed class Notifier
         });
     }
 
-    /// <param name="edit">Opens the clip window. Runs on the UI thread when the notification is clicked, like <paramref name="delete"/>.</param>
+    /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked, like <paramref name="delete"/>.</param>
     internal void ShowRecording(RecordedClip clip, Action edit, Action delete) => ShowRecordings(
         $"Recorded {RecordingBar.Format(clip.Length ?? default)}, {FormatSize([clip])}",
         "Click to trim and export the clip.",
         $"""<actions><action content="Delete" arguments="{DeleteAction}"/></actions>""",
         action => Try(action == DeleteAction ? delete : edit));
 
-    /// <param name="edit">Opens the newest one. Runs on the UI thread when the notification is clicked.</param>
+    /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked.</param>
     internal void ShowUnsavedRecordings(IReadOnlyList<RecordedClip> clips, Action edit) => ShowRecordings(
         (clips.Count == 1 ? "1 unsaved recording" : $"{clips.Count} unsaved recordings") + $", {FormatSize(clips)}",
-        "Click to open the newest one. The tray menu lists all.",
+        "Click to open the clip editor.",
         actions: "",
         _ => Try(edit));
 

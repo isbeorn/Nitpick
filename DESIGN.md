@@ -236,7 +236,9 @@ A recording is first written as a high-quality master and encoded for sharing on
 
 ### Clip editor
 
-- It opens when a recording stops. After recording a fullscreen game, a notification opens it instead.
+- One window has a tab for each recording that is waiting. It opens when a recording stops, or when the game closes if a fullscreen game had the focus. Until then, a notification opens it. The tray menu opens it at any time.
+- While it is open, new recordings become new tabs. During a game, this does not change the selected tab or take the focus.
+- Only the selected tab uses the GPU and has its file open. The others keep their edits and position. Exports continue in the background, and their tabs show the progress.
 - It has a timeline with trim handles, playback, single-frame steps, crop, and mute.
 - Export uses a preset: size limit or quality, codec, highest resolution, and frame rate. A few presets are included, and users can add their own. The window shows the resulting resolution and size before exporting.
 - Copying exports the clip and puts the file on the clipboard.
@@ -245,13 +247,14 @@ A recording is first written as a high-quality master and encoded for sharing on
 - Edits can be undone. Nothing changes the master.
 - A size limit is a promise: if a file comes out too large, it is encoded again with fewer bits. When the bits do not suffice for the resolution, the picture gets smaller, down to 720p at 60 fps, before the frame rate halves.
 - Exports use the same names and game subfolders as screenshots, in the videos folder.
-- Masters are temporary and stored in `Scratch` in the videos folder. What Nitpick knows about them stays in its data folder, so they are still found after the videos folder was changed. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened, or that the user keeps for later, stays in the tray menu, also after a restart.
+- Masters are temporary and stored in `Scratch` in the videos folder. What Nitpick knows about them stays in its data folder, so they are still found after the videos folder was changed. Closing a tab deletes its master and asks first if the clip was never exported.
+- Closing the window asks nothing: it deletes the masters of exported clips and hides the rest, which come back as tabs, also after a restart. Edits stay until Nitpick exits, which asks first if they would be lost.
 
 ### Hindsight
 
 Hindsight is instant replay: it keeps the last moments of a fullscreen game and saves them on request.
 
-- It is off by default, because it needs memory and records without a separate command.
+- It is off by default, because it needs memory and records without a separate command. A setting turns it on for every game. The tray menu does the opposite of the setting for one game, and the exception ends when that game closes.
 - It records only while a fullscreen game has the focus. Switching windows pauses it at once, so a replay does not show the desktop. What was kept stays available, and later frames of the same game are joined to it. One minute after the game has closed, it is dropped.
 - A normal recording pauses it, because both would encode the same picture.
 - Instant Replay of the NVIDIA and AMD software pauses it for the same reason, and gets the key. Neither vendor documents how to ask for the state. For NVIDIA, a registry value under `NVSPCAPS` that several other tools rely on tells it; for AMD, `InstantReplayEnabled` under `AMD\DVR`. Both only count while the vendor's process runs. A notification, the tray menu, and the settings tell why Hindsight is paused.

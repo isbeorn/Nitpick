@@ -3,9 +3,9 @@ namespace Nitpick.App;
 /// <summary>Turns hotkey settings into the combinations to register.</summary>
 internal static class HotkeyMap
 {
-    /// <param name="withoutHindsight">Leaves out the key of Hindsight even if it is on.</param>
+    /// <param name="withHindsight">Includes the key of Hindsight.</param>
     /// <exception cref="FormatException">A setting is not a valid hotkey.</exception>
-    internal static Dictionary<Hotkey, CaptureCommand> Build(AppSettings app, bool withoutHindsight = false)
+    internal static Dictionary<Hotkey, CaptureCommand> Build(AppSettings app, bool withHindsight = true)
     {
         HotkeySettings settings = app.Hotkeys;
         var map = new Dictionary<Hotkey, CaptureCommand>();
@@ -15,7 +15,7 @@ internal static class HotkeyMap
         Add(settings.RepeatRegion, CaptureCommand.RepeatRegion);
         Add(settings.EditLast, CaptureCommand.EditLast);
         Add(settings.Record, CaptureCommand.Record);
-        if (app.Hindsight.IsOn && !withoutHindsight)
+        if (withHindsight)
             Add(settings.SaveHindsight, CaptureCommand.SaveHindsight);
 
         // Games use Shift and Ctrl for movement, so holding one must not block the capture key.

@@ -15,6 +15,14 @@ public sealed class HindsightSettingsTests
     }
 
     [Test]
+    public void Parse_SettingsOfTheFirstHindsight_StayAutomatic()
+    {
+        AppSettings settings = SettingsFile.Parse("""{ "hindsight": { "isOn": true, "seconds": 30, "messages": true } }""");
+
+        Assert.That(settings.Hindsight, Is.EqualTo(new HindsightSettings { Automatic = true, Seconds = 30 }));
+    }
+
+    [Test]
     public void Identify_GameWithoutHindsight_IsStillAGame()
     {
         const string executable = @"C:\Games\test.exe";

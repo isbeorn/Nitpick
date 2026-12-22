@@ -5,12 +5,14 @@ using Nitpick.Recording.Clips;
 
 namespace Nitpick.App;
 
-/// <summary>Connects one recording to the clip window. The window calls it on the editor thread.</summary>
+/// <summary>Connects one recording to the clip editor. The editor calls it on the editor thread.</summary>
 /// <param name="clips">Its methods are called on the UI thread.</param>
 /// <param name="settings">Its current settings may be read from any thread.</param>
 internal sealed class EditableRecording(RecordedClip clip, ClipService clips, SettingsService settings, SynchronizationContext ui) : IClipHost
 {
-    public string Title => clip.Title;
+    public string Name => clip.Name;
+
+    public string Detail => clip.Detail;
 
     public string File => clip.File;
 
@@ -71,5 +73,5 @@ internal sealed class EditableRecording(RecordedClip clip, ClipService clips, Se
 
     public void OpenSettings() => clips.OpenSettings();
 
-    public void Closed(bool keep) => ui.Post(_ => clips.Close(clip, keep), null);
+    public void Discard() => ui.Post(_ => clips.Discard(clip), null);
 }

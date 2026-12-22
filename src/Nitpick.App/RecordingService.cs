@@ -20,8 +20,8 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
     /// <summary>A recording started or ended.</summary>
     internal event Action? Changed;
 
-    /// <summary>A recording is complete. The second argument tells whether a fullscreen game had the focus at its start.</summary>
-    internal event Action<RecordedClip, bool>? Finished;
+    /// <summary>A recording is complete.</summary>
+    internal event Action<RecordedClip>? Finished;
 
     internal bool IsRecording => _recorder is not null;
 
@@ -131,7 +131,7 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
             $"{statistics}: {clip.File}");
         if (settings.PlaySound)
             CaptureService.PlaySound(settings.SoundFile);
-        Finished?.Invoke(library.Add(clip, length), job.InFullscreenGame);
+        Finished?.Invoke(library.Add(clip, length));
     }
 
     /// <summary>Ends the recording with the game, so it does not continue with the desktop.</summary>

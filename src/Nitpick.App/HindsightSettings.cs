@@ -5,7 +5,10 @@ namespace Nitpick.App;
 /// <summary>Keeping the last moments of fullscreen games in memory, so they can be saved afterwards.</summary>
 internal sealed record HindsightSettings
 {
-    public bool IsOn { get; init; }
+    /// <summary>Turns Hindsight on whenever a fullscreen game runs. Otherwise the tray menu does, for one game.</summary>
+    /// <remarks>Stored under its first name, so existing settings files stay valid.</remarks>
+    [JsonPropertyName("isOn")]
+    public bool Automatic { get; init; }
 
     /// <summary>How much is kept. 60 seconds need about 600 MB of memory at 4K.</summary>
     public int Seconds { get; init; } = 60;

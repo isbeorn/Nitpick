@@ -42,8 +42,7 @@ internal sealed class TrayMenu : ContextMenuStrip
     {
         base.OnOpening(e);
 
-        // A submenu was arranged together with its parent, before Windows Forms chose its place.
-        if (e.Cancel || OwnerItem is not null)
+        if (e.Cancel)
             return;
 
         Point cursor = Cursor.Position;
@@ -97,8 +96,6 @@ internal sealed class TrayMenu : ContextMenuStrip
             item.AutoSize = false;
             item.Margin = Padding.Empty;
             item.Size = new Size(width, (int)((item is ToolStripSeparator ? SeparatorHeight : ItemHeight) * scale));
-            if (item is ToolStripMenuItem { HasDropDownItems: true, DropDown: TrayMenu submenu })
-                submenu.Arrange(scale);
         }
 
         _size = new Size(width, items.Sum(item => item.Height) + Padding.Vertical);

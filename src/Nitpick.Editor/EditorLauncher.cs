@@ -9,8 +9,8 @@ namespace Nitpick.Editor;
 public static class EditorLauncher
 {
     private static readonly Dictionary<IEditorHost, EditorWindow> Windows = [];
-    private static readonly Dictionary<IClipHost, ClipWindow> ClipWindows = [];
     private static readonly Lazy<Dispatcher> EditorThread = new(Start);
+    private static ClipWindow? _clips;
     private static Action<Exception>? _onError;
     private static string? _lastError;
 
@@ -33,23 +33,41 @@ public static class EditorLauncher
         }, onError);
     }
 
-    /// <summary>Opens a clip editor, or brings the existing one for this recording to the front.</summary>
+    /// <summary>Opens the clip editor with a tab for each recording, or adds the missing tabs and brings it to the front.</summary>
+    /// <param name="selected">The recording to show, or null to leave that to the editor.</param>
     /// <param name="onError">Receives errors that would otherwise go unnoticed.</param>
-    public static void OpenClip(IClipHost host, Action<Exception> onError)
+    public static void OpenClips(IReadOnlyList<IClipHost> clips, IClipHost? selected, Action<Exception> onError)
     {
         Post(() =>
         {
-            if (!ClipWindows.TryGetValue(host, out ClipWindow? window))
-            {
-                window = new ClipWindow(host, onError);
-                window.Closed += (_, _) => ClipWindows.Remove(host);
-                window.Show();
-                ClipWindows.Add(host, window);
-            }
-
-            BringToFront(window);
+            if (_clips is null or { IsFinished: true })
+                _clips = new ClipWindow(onError);
+            _clips.Open(clips, selected);
+            BringToFront(_clips);
         }, onError);
     }
+
+    /// <summary>Adds a tab to the clip editor if it is open. Does not take the focus.</summary>
+    /// <inheritdoc cref="OpenClips" path="/param[@name='onError']"/>
+    public static void AddClip(IClipHost clip, Action<Exception> onError)
+    {
+        if (!EditorThread.IsValueCreated)
+            return;
+
+        Post(() =>
+        {
+            if (_clips is { IsVisible: true })
+                _clips.Add(clip);
+        }, onError);
+    }
+
+    /// <summary>Discards a recording, and closes its tab first if it has one.</summary>
+    /// <inheritdoc cref="OpenClips" path="/param[@name='onError']"/>
+    public static void DiscardClip(IClipHost clip, Action<Exception> onError) => Post(() =>
+    {
+        if (_clips?.Remove(clip) != true)
+            clip.Discard();
+    }, onError);
 
     /// <summary>Runs an action on the editor thread, so the app can show its own WPF windows there.</summary>
     /// <param name="onError">Receives errors of the action, and later ones from windows it opened.</param>
@@ -61,7 +79,7 @@ public static class EditorLauncher
     });
 
     /// <summary>
-    /// Closes all windows, asking about unsaved edits and recordings. Returns false if the user cancelled.
+    /// Closes all windows, asking about unsaved edits. Returns false if the user cancelled.
     /// </summary>
     public static async Task<bool> CloseAllAsync()
     {
@@ -76,25 +94,20 @@ public static class EditorLauncher
                     return false;
             }
 
-            foreach (ClipWindow window in ClipWindows.Values.ToList())
-            {
-                if (!await window.TryCloseAsync())
-                    return false;
-            }
-
-            return true;
+            return _clips is null or { IsFinished: true } || await _clips.TryFinishAsync();
         });
     }
 
     private static void BringToFront(Window window)
     {
-        // A clip window hides while it releases its file, just before it is gone.
-        if (!window.IsVisible)
-            return;
-
         if (window.WindowState == WindowState.Minimized)
             window.WindowState = WindowState.Normal;
-        window.Activate();
+        if (window.Activate())
+            return;
+
+        // Windows may refuse the focus, for example after a game closed. The window is at least visible then.
+        window.Topmost = true;
+        window.Topmost = false;
     }
 
     private static Dispatcher Start()
