@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nitpick.App/Nitpick.App.csproj" />
+    <Project Path="src/Nitpick.Capture/Nitpick.Capture.csproj" />
+    <Project Path="src/Nitpick.Editor/Nitpick.Editor.csproj" />
+    <Project Path="src/Nitpick.Imaging/Nitpick.Imaging.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Nitpick.Prototype/Nitpick.Prototype.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nitpick.App.Tests/Nitpick.App.Tests.csproj" />
+    <Project Path="tests/Nitpick.Editor.Tests/Nitpick.Editor.Tests.csproj" />
+    <Project Path="tests/Nitpick.Imaging.Tests/Nitpick.Imaging.Tests.csproj" />
+  </Folder>
+</Solution>

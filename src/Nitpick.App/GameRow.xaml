@@ -1,0 +1,26 @@
+<UserControl x:Class="Nitpick.App.GameRow"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Nitpick.Editor;component/Ui/Theme.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <StackPanel Margin="0,4">
+    <DockPanel>
+      <Button x:Name="RemoveButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove these settings. The game is then detected automatically again." />
+      <CheckBox x:Name="GameBox" DockPanel.Dock="Right" Content="Is a game" MinWidth="0" Margin="10,0,4,0" ToolTip="Clear this for apps that were mistaken for a game" />
+      <ComboBox x:Name="CurveBox" DockPanel.Dock="Right" Width="170" Margin="6,0,0,0" ToolTip="HDR to SDR for this game">
+        <ComboBoxItem Tag="" Content="Same as other games" />
+        <ComboBoxItem Tag="Exact" Content="Exact" />
+        <ComboBoxItem Tag="Balanced" Content="Balanced" />
+        <ComboBoxItem Tag="Soft" Content="Soft" />
+      </ComboBox>
+      <TextBox x:Name="NameBox" ToolTip="Name of the game's subfolder. Clear the box to use the detected name." />
+    </DockPanel>
+    <TextBlock x:Name="PathText" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="2,3,40,0" />
+  </StackPanel>
+</UserControl>

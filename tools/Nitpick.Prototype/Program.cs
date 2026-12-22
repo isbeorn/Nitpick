@@ -1,0 +1,157 @@
+using System.Diagnostics;
+using System.Media;
+using Nitpick.Capture;
+using Nitpick.Imaging;
+
+namespace Nitpick.Prototype;
+
+/// <summary>Command-line entry point of the capture and color prototype.</summary>
+internal static class Program
+{
+    private const string Usage = """
+        nitpick-prototype <command>
+
+          monitors                 List monitors with their color state.
+          check                    Show test windows on the monitors and verify the captured colors.
+          show <seconds>           Show the test windows, for example to capture them with the app.
+          border                   Capture for 5 seconds each with and without the Windows border, to judge by eye.
+          capture [options]        Capture and render every candidate curve.
+              --monitor <index>    One monitor. The default is the monitor under the cursor.
+              --region <x,y,w,h>   A region in physical desktop pixels. It may span monitors.
+              --delay <seconds>    Wait first, for example to switch to a game.
+              --dda                Use Desktop Duplication instead of Windows.Graphics.Capture.
+          render <file.npraw>      Render the curves again from a saved capture.
+
+        Results go to a new folder under captures\.
+        """;
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        ApplicationConfiguration.Initialize();
+        switch (args.FirstOrDefault())
+        {
+            case "monitors":
+                PrintMonitors(MonitorEnumerator.GetMonitors());
+                return 0;
+            case "check":
+                return Check() ? 0 : 1;
+            case "show" when args.Length == 2:
+                ShowFixtures(TimeSpan.FromSeconds(int.Parse(args[1])));
+                return 0;
+            case "border":
+                ShowBorder();
+                return 0;
+            case "capture":
+                Capture(args[1..]);
+                return 0;
+            case "render" when args.Length == 2:
+                Console.WriteLine(CurveReport.Write(CreateOutput(), RawCapture.Load(args[1])));
+                return 0;
+            default:
+                Console.WriteLine(Usage);
+                return 2;
+        }
+    }
+
+    private static bool Check()
+    {
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        PrintMonitors(monitors);
+        using var device = new GraphicsCaptureDevice();
+        string directory = CreateOutput();
+        bool passed = new HardwareCheck(device, monitors, directory).RunAsync().GetAwaiter().GetResult();
+        Console.WriteLine($"\n{(passed ? "All checks passed" : "Some checks failed")}. Files: {directory}");
+        return passed;
+    }
+
+    private static void ShowFixtures(TimeSpan time)
+    {
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        MonitorInfo hdr = monitors.First(m => m.ColorMode == MonitorColorMode.Hdr);
+        (int X, int Y, string[] _) seam = HardwareCheck.FindSeam(monitors)
+            ?? throw new InvalidOperationException("No HDR and SDR monitor share a vertical edge.");
+        const int heartbeat = FixtureForm.HeartbeatHeight;
+        var patches = new PixelRect(hdr.Bounds.X + 200, hdr.Bounds.Y + 200, HdrFixtureForm.PatternWidth, HdrFixtureForm.PatchSize + heartbeat);
+        var ramps = new PixelRect(
+            seam.X - SdrFixtureForm.PanelWidth, seam.Y, SdrFixtureForm.PanelWidth * 2, SdrFixtureForm.PanelHeight + heartbeat);
+        FixtureForm.RunWith(() => new HdrFixtureForm(patches), () => FixtureForm.RunWith(() => new SdrFixtureForm(ramps), () =>
+        {
+            Console.WriteLine($"{patches.X},{patches.Y},{patches.Width},{patches.Height} {ramps.X},{ramps.Y},{ramps.Width},{ramps.Height}");
+            Thread.Sleep(time);
+        }));
+    }
+
+    private static void ShowBorder()
+    {
+        using var device = new GraphicsCaptureDevice();
+        foreach (bool hide in new[] { false, true })
+        {
+            Console.WriteLine(hide ? "Border hidden: there should be no colored frame." : "Border requested: look for a colored frame around the screen.");
+            List<GraphicsCaptureMonitorSession> sessions = [.. MonitorEnumerator.GetMonitors().Select(m => device.Open(m, hide))];
+            Thread.Sleep(5000);
+            sessions.ForEach(s => s.Dispose());
+            Thread.Sleep(1000);
+        }
+    }
+
+    private static void Capture(string[] args)
+    {
+        PixelRect? region = null;
+        int? monitorIndex = null;
+        int delay = 0;
+        bool useDuplication = false;
+        for (int i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--monitor":
+                    monitorIndex = int.Parse(args[++i]);
+                    break;
+                case "--region":
+                    int[] parts = [.. args[++i].Split(',').Select(int.Parse)];
+                    region = new PixelRect(parts[0], parts[1], parts[2], parts[3]);
+                    break;
+                case "--delay":
+                    delay = int.Parse(args[++i]);
+                    break;
+                case "--dda":
+                    useDuplication = true;
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown option {args[i]}.");
+            }
+        }
+
+        using var device = new GraphicsCaptureDevice();
+        Thread.Sleep(TimeSpan.FromSeconds(delay));
+
+        // Read after the delay, because starting or focusing a game can change HDR state and resolution.
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        Point cursor = Cursor.Position;
+        var cursorPixel = new PixelRect(cursor.X, cursor.Y, 1, 1);
+        PixelRect area = region
+            ?? (monitorIndex is { } index ? monitors[index] : monitors.First(m => !m.Bounds.Intersect(cursorPixel).IsEmpty)).Bounds;
+        var watch = Stopwatch.StartNew();
+        LinearImage image = new DesktopCapture(device).Capture(monitors, area, useDuplication);
+        Console.WriteLine($"Captured in {watch.ElapsedMilliseconds} ms");
+        SystemSounds.Asterisk.Play();
+
+        string directory = CreateOutput();
+        RawCapture.Save(Path.Combine(directory, "capture.npraw"), image);
+        Console.WriteLine(CurveReport.Write(directory, image));
+    }
+
+    private static string CreateOutput() =>
+        Directory.CreateDirectory(Path.Combine("captures", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fff"))).FullName;
+
+    private static void PrintMonitors(List<MonitorInfo> monitors)
+    {
+        for (int i = 0; i < monitors.Count; i++)
+        {
+            MonitorInfo m = monitors[i];
+            Console.WriteLine($"[{i}] {m.FriendlyName} ({m.DeviceName}) {m.Bounds.Width}x{m.Bounds.Height} at {m.Bounds.X},{m.Bounds.Y}, " +
+                $"rotated {m.RotationDegrees}, {m.ColorMode}, SDR white {m.SdrWhiteNits:0} nits, peak {m.MaxNits:0} nits");
+        }
+    }
+}

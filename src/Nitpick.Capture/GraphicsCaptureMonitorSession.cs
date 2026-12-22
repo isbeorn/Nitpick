@@ -1,0 +1,82 @@
+using System.Runtime.InteropServices;
+using Nitpick.Imaging;
+using Vortice.Direct3D11;
+using Windows.Graphics.Capture;
+using Windows.Graphics.DirectX;
+using WinRT;
+
+namespace Nitpick.Capture;
+
+/// <summary>A running Windows.Graphics.Capture session for one monitor.</summary>
+public sealed class GraphicsCaptureMonitorSession : IDisposable
+{
+    private const int BufferCount = 2;
+
+    private readonly GraphicsCaptureDevice _device;
+    private readonly MonitorInfo _monitor;
+    private readonly Direct3D11CaptureFramePool _pool;
+    private readonly GraphicsCaptureSession _session;
+    private readonly AutoResetEvent _frameArrived = new(false);
+
+    internal GraphicsCaptureMonitorSession(
+        GraphicsCaptureDevice device, GraphicsCaptureItem item, MonitorInfo monitor, bool hideBorder, bool includeCursor)
+    {
+        _device = device;
+        _monitor = monitor;
+        _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(
+            device.WinRtDevice, DirectXPixelFormat.R16G16B16A16Float, BufferCount, item.Size);
+        _pool.FrameArrived += OnFrameArrived;
+        _session = _pool.CreateCaptureSession(item);
+        _session.IsCursorCaptureEnabled = includeCursor;
+        _session.IsBorderRequired = !hideBorder;
+        _session.StartCapture();
+    }
+
+    /// <summary>Waits for the next frame and copies it to memory.</summary>
+    /// <exception cref="TimeoutException">Windows delivered no frame in time.</exception>
+    public MonitorFrame ReadFrame(TimeSpan timeout)
+    {
+        long deadline = Environment.TickCount64 + (long)timeout.TotalMilliseconds;
+        while (true)
+        {
+            using Direct3D11CaptureFrame? frame = _pool.TryGetNextFrame();
+            if (frame is not null)
+            {
+                using ID3D11Texture2D texture = GetTexture(frame);
+                return TextureReader.Read(_device.Device, texture, _monitor, rotationDegrees: 0);
+            }
+
+            var remaining = (int)Math.Max(deadline - Environment.TickCount64, 0);
+            if (!_frameArrived.WaitOne(remaining))
+            {
+                throw new TimeoutException($"No frame from {_monitor.DeviceName} within {timeout.TotalMilliseconds:0} ms.");
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _pool.FrameArrived -= OnFrameArrived;
+        _session.Dispose();
+        _pool.Dispose();
+
+        // Not disposing the event: a callback already in flight may still set it.
+    }
+
+    private void OnFrameArrived(Direct3D11CaptureFramePool sender, object args) => _frameArrived.Set();
+
+    private static ID3D11Texture2D GetTexture(Direct3D11CaptureFrame frame)
+    {
+        var access = frame.Surface.As<IDirect3DDxgiInterfaceAccess>();
+        Guid iid = typeof(ID3D11Texture2D).GUID;
+        return new ID3D11Texture2D(access.GetInterface(in iid));
+    }
+
+    [ComImport]
+    [Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IDirect3DDxgiInterfaceAccess
+    {
+        nint GetInterface(in Guid iid);
+    }
+}

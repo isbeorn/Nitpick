@@ -1,0 +1,246 @@
+using System.Diagnostics;
+using Nitpick.Capture;
+using Nitpick.Editor;
+using Nitpick.Imaging;
+using SharpGen.Runtime;
+
+namespace Nitpick.App;
+
+/// <summary>Runs captures from command to saved files. All members belong to the UI thread.</summary>
+/// <param name="openSettings">Shows the settings window. Can be called from any thread.</param>
+internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notifier, Action openSettings) : IDisposable
+{
+    private readonly GameLibrary _games = new();
+    private GraphicsCaptureDevice _device = new();
+    private Task _processing = Task.CompletedTask;
+    private PixelRect? _lastRegion;
+    private bool _capturing;
+
+    /// <summary>The most recent capture of this session.</summary>
+    internal EditableCapture? Last { get; private set; }
+
+    internal void EditLast() => Last?.Open(notifier);
+
+    /// <summary>Captures, copies, and saves. Does nothing while another capture is being taken.</summary>
+    internal async Task RunAsync(CaptureCommand command, AppSettings settings, TimeSpan delay = default)
+    {
+        if (_capturing)
+            return;
+
+        _capturing = true;
+        Shot? shot;
+        try
+        {
+            if (delay > TimeSpan.Zero)
+                await Task.Delay(delay);
+            shot = await TakeAsync(command, settings);
+        }
+        finally
+        {
+            _capturing = false;
+        }
+
+        if (shot is null)
+            return;
+        if (settings.PlaySound)
+            PlaySound(settings.SoundFile);
+
+        // One at a time, so the clipboard ends up with the newest capture.
+        Task previous = _processing;
+        _processing = ProcessAsync(previous, shot, settings);
+        await _processing;
+
+        // A 4K capture needs hundreds of megabytes, and the next one may be hours away. This runs here because
+        // the images stay referenced until ProcessAsync has completed.
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+    }
+
+    public void Dispose() => _device.Dispose();
+
+    /// <summary>A missing sound file must not prevent the capture from being saved.</summary>
+    private static void PlaySound(string file)
+    {
+        try
+        {
+            CaptureSound.Play(file);
+        }
+        catch (Exception exception)
+        {
+            Log.Write($"Sound failed: {exception.Message}");
+        }
+    }
+
+    #region Taking the capture
+
+    private async Task<Shot?> TakeAsync(CaptureCommand command, AppSettings settings)
+    {
+        var watch = Stopwatch.StartNew();
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        ForegroundApp? app = ForegroundApp.Inspect(monitors);
+        GameIdentity? game = Identify(app, settings);
+        CaptureTarget target = CapturePlan.Choose(
+            command, game is not null && app!.IsFullscreen, settings.FullScreenInGames, _lastRegion is not null);
+        if (target == CaptureTarget.ActiveWindow && app is null)
+            target = CaptureTarget.CursorMonitor;
+
+        PixelRect? area = target switch
+        {
+            CaptureTarget.GameMonitor => MonitorAt(monitors, Center(app!.Bounds)).Bounds,
+            CaptureTarget.CursorMonitor => MonitorAt(monitors, Cursor.Position).Bounds,
+            CaptureTarget.ActiveWindow => VisiblePart(monitors, app!.Bounds),
+            CaptureTarget.LastRegion => _lastRegion,
+            _ => null,
+        };
+
+        await notifier.HideAsync();
+        List<MonitorInfo> covered = area is { } known ? DesktopCapture.Covered(monitors, known) : monitors;
+        MonitorFrame[] frames = await GrabAsync(covered, settings.IncludeCursor);
+        string decision = $"{command} -> {target}, app {app?.Executable ?? "none"}, fullscreen {app?.IsFullscreen}, " +
+            $"game {game?.Name ?? "none"}, grabbed after {watch.ElapsedMilliseconds} ms";
+        if (area is null)
+        {
+            area = await RegionOverlay.SelectAsync(_device.Device, covered, frames);
+            if (area is null)
+            {
+                Log.Write($"{decision}, canceled");
+                return null;
+            }
+            _lastRegion = area;
+        }
+
+        // A region on the desktop next to a running game does not belong to the game.
+        bool showsGame = game is not null && app!.Bounds.Contains(Center(area.Value));
+        Log.Write($"{decision}, area {area}");
+        return new Shot(DesktopCapture.Compose(covered, frames, area.Value), showsGame ? game : null, DateTime.Now);
+    }
+
+    /// <summary>Identifies the game. A broken launcher file must not prevent a capture.</summary>
+    private GameIdentity? Identify(ForegroundApp? app, AppSettings settings)
+    {
+        if (app?.Executable is not { } executable)
+            return null;
+
+        try
+        {
+            return _games.Identify(executable, settings.Games);
+        }
+        catch (Exception exception)
+        {
+            Log.Write($"Game detection failed for {executable}: {exception}");
+            return null;
+        }
+    }
+
+    private async Task<MonitorFrame[]> GrabAsync(List<MonitorInfo> monitors, bool includeCursor)
+    {
+        MonitorFrame[]? frames = null;
+        try
+        {
+            frames = await Task.Run(() => new DesktopCapture(_device).CaptureMonitors(monitors, includeCursor: includeCursor));
+        }
+        catch (TimeoutException exception)
+        {
+            Log.Write($"Windows.Graphics.Capture failed: {exception.Message}");
+        }
+        catch (SharpGenException exception) when (_device.Device.DeviceRemovedReason.Failure)
+        {
+            // Driver updates and crashes remove the GPU device.
+            Log.Write($"GPU device was removed: {exception.Message}");
+            _device.Dispose();
+            _device = new GraphicsCaptureDevice();
+            frames = await Task.Run(() => new DesktopCapture(_device).CaptureMonitors(monitors, includeCursor: includeCursor));
+        }
+
+        if (frames is not null && !frames.All(IsBlack))
+            return frames;
+
+        // Exclusive fullscreen can bypass the first API. The second one sometimes still sees it.
+        Log.Write("The capture is missing or black, trying Desktop Duplication.");
+        MonitorFrame[] second = await Task.Run(() => new DesktopCapture(_device).CaptureMonitors(monitors, useDuplication: true));
+        return second.All(IsBlack)
+            ? throw new InvalidOperationException("The screen came out black. The game may use exclusive fullscreen; try borderless mode.")
+            : second;
+    }
+
+    private static bool IsBlack(MonitorFrame frame)
+    {
+        ReadOnlySpan<Half> pixels = frame.Pixels;
+        for (int i = 0; i < pixels.Length; i += LinearImage.Channels)
+        {
+            if (pixels[i] > Half.Zero || pixels[i + 1] > Half.Zero || pixels[i + 2] > Half.Zero)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static Point Center(PixelRect area) => new(area.X + area.Width / 2, area.Y + area.Height / 2);
+
+    private static MonitorInfo MonitorAt(List<MonitorInfo> monitors, Point point) =>
+        monitors.Find(m => m.Bounds.Contains(point)) ?? monitors[0];
+
+    /// <summary>Cuts off parts of a window that are outside every monitor.</summary>
+    private static PixelRect VisiblePart(List<MonitorInfo> monitors, PixelRect window) =>
+        monitors.Select(m => m.Bounds.Intersect(window)).Where(part => !part.IsEmpty).Aggregate((a, b) => a.Union(b));
+
+    #endregion
+
+    #region Processing
+
+    private async Task ProcessAsync(Task previous, Shot shot, AppSettings settings)
+    {
+        // The previous capture reports its own errors.
+        await previous.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+
+        var watch = Stopwatch.StartNew();
+        LinearImage image = shot.Image;
+        ToneCurve curve = shot.Game is null ? settings.DesktopCurve : shot.Game.Curve ?? settings.GameCurve;
+        (HdrContent content, ToneMapSettings tone, byte[] sdr, byte[] png) = await Task.Run(() =>
+        {
+            HdrContent found = HdrContent.Analyze(image);
+            var mapping = new ToneMapSettings(curve, found.Peak);
+            byte[] rendered = SdrRenderer.Render(image, mapping);
+            return (found, mapping, rendered, CaptureFiles.EncodeForClipboard(image.Width, image.Height, rendered));
+        });
+
+        // Saving must still happen if another app blocks the clipboard.
+        Exception? clipboardProblem = null;
+        try
+        {
+            await ClipboardImage.SetAsync(clipboardOwner.Handle, image.Width, image.Height, sdr, png, keepInHistory: false);
+        }
+        catch (Exception exception)
+        {
+            clipboardProblem = exception;
+            Log.Write($"Clipboard failed: {exception}");
+        }
+
+        long copied = watch.ElapsedMilliseconds;
+        SavedCapture saved = await Task.Run(() => SaveAsync(shot, settings, sdr));
+        var editable = new EditableCapture(saved, settings, new EditorSource(image, tone), openSettings);
+        Last = editable;
+        Log.Write($"{image.Width}x{image.Height}, curve {curve}, HDR {content.IsHdr}, peak {content.Peak * image.SdrWhiteNits:0} nits, " +
+            $"copied after {copied} ms, saved after {watch.ElapsedMilliseconds} ms: {saved.SdrFile}");
+
+        if (clipboardProblem is not null)
+            notifier.ShowProblem("Saved, but not copied", clipboardProblem.Message);
+        else if (settings.ShowNotification)
+            notifier.ShowCapture(saved, () => editable.Open(notifier));
+    }
+
+    private static async Task<SavedCapture> SaveAsync(Shot shot, AppSettings settings, byte[] sdr)
+    {
+        LinearImage image = shot.Image;
+        CaptureFileNames names = CaptureFileNames.Choose(settings, shot.Game?.Name, shot.Time);
+        Directory.CreateDirectory(Path.GetDirectoryName(names.Sdr)!);
+
+        bool hasPq = await CaptureFiles.WriteAsync(names, image, sdr, settings);
+        await CaptureFiles.WriteThumbnailAsync(AppPaths.Thumbnail, image.Width, image.Height, sdr);
+        return new SavedCapture(names.Sdr, hasPq ? names.Pq : null, AppPaths.Thumbnail, image.Width, image.Height);
+    }
+
+    #endregion
+
+    /// <summary>A capture waiting to be processed.</summary>
+    private sealed record Shot(LinearImage Image, GameIdentity? Game, DateTime Time);
+}
