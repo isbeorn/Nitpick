@@ -597,7 +597,8 @@ internal sealed class EditorController
     }
 
     /// <summary>Leaves text entry or cropping, or clears the selection.</summary>
-    internal void Escape()
+    /// <returns>Whether there was anything to leave.</returns>
+    internal bool Escape()
     {
         if (IsDragging)
             CancelDrag();
@@ -605,8 +606,11 @@ internal sealed class EditorController
             EndText();
         else if (Tool == EditorTool.Crop)
             CancelCrop();
-        else
+        else if (Selected is not null)
             Select(null, byUser: false);
+        else
+            return false;
+        return true;
     }
 
     private void Apply(EditorState state, string? mergeKey = null)

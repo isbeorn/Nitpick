@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.VisualBasic.FileIO;
 
 namespace Nitpick.App;
 
@@ -24,5 +25,12 @@ internal static class Shell
         if (!File.Exists(file))
             throw new FileNotFoundException(Strings.FormatNoLongerExists(file));
         Process.Start("explorer.exe", $"/select,\"{file}\"").Dispose();
+    }
+
+    /// <summary>Moves files to the recycle bin, or deletes them if Windows does not use one for the drive. Files that do not exist are skipped.</summary>
+    internal static void Recycle(params string[] files)
+    {
+        foreach (string file in files.Where(File.Exists))
+            FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
     }
 }

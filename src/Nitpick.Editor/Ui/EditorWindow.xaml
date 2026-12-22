@@ -29,8 +29,9 @@
         <Button x:Name="UndoButton" Style="{StaticResource FlatButton}" Content="&#xE7A7;" ToolTip="{x:Static text:Strings.UndoHint}" />
         <Button x:Name="RedoButton" Style="{StaticResource FlatButton}" Content="&#xE7A6;" ToolTip="{x:Static text:Strings.RedoHint}" />
         <Border Style="{StaticResource Separator}" />
-        <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Copy}" ToolTip="{x:Static text:Strings.CopyImageHint}" MinWidth="72" />
-        <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Save}" ToolTip="{x:Static text:Strings.SaveImageHint}" Background="{StaticResource AccentBrush}" MinWidth="72" />
+        <Button x:Name="DeleteButton" Style="{StaticResource FlatButton}" Content="&#xE74D;" ToolTip="{x:Static text:Strings.DeleteCaptureHint}" AutomationProperties.Name="{x:Static text:Strings.Delete}" />
+        <Button x:Name="CopyButton" Style="{StaticResource FlatButton}" Content="&#xE8C8;" ToolTip="{x:Static text:Strings.CopyImageHint}" AutomationProperties.Name="{x:Static text:Strings.Copy}" />
+        <Button x:Name="SaveButton" Style="{StaticResource FlatButton}" Content="&#xE74E;" Background="{StaticResource AccentBrush}" AutomationProperties.Name="{x:Static text:Strings.Save}" />
         <Button x:Name="FolderButton" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="{x:Static text:Strings.ShowCaptureInFolderHint}" Margin="6,0,0,0" />
         <Button x:Name="SettingsButton" Style="{StaticResource FlatButton}" Content="&#xE713;" ToolTip="{x:Static text:Strings.Settings}" />
       </StackPanel>

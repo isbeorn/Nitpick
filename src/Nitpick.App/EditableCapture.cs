@@ -4,14 +4,24 @@ using Nitpick.Imaging;
 
 namespace Nitpick.App;
 
-/// <summary>Connects one saved capture to the editor.</summary>
-/// <param name="settings">The settings the capture was saved with, so edits keep the same formats.</param>
+/// <summary>One capture with its files, if it has any. Connects it to the editor.</summary>
+/// <param name="game">Name of the captured game, or null.</param>
+/// <param name="settings">The settings the capture was taken with, so edits keep the same formats.</param>
 /// <param name="openSettings">Shows the settings window. Called on the editor thread.</param>
-internal sealed class EditableCapture(SavedCapture saved, AppSettings settings, EditorSource source, Action openSettings) : IEditorHost
+internal sealed class EditableCapture(
+    string? game, DateTime time, AppSettings settings, EditorSource source, Action openSettings) : IEditorHost
 {
-    public string Title { get; } = Path.GetFileName(saved.SdrFile);
+    /// <summary>Null while the capture is not saved. Used by the UI thread and the editor thread.</summary>
+    private volatile CaptureFileNames? _files;
+
+    public string Title => _files is { } files ? Path.GetFileName(files.Sdr) : Strings.UnsavedCapture;
 
     public EditorSource Source { get; private set; } = source;
+
+    public bool IsSaved => _files is not null;
+
+    /// <summary>The main file, or null while the capture is not saved.</summary>
+    internal string? File => _files?.Sdr;
 
     internal void Open(Notifier notifier)
     {
@@ -25,7 +35,21 @@ internal sealed class EditableCapture(SavedCapture saved, AppSettings settings, 
 
     public void OpenSettings() => openSettings();
 
-    public void ShowInFolder() => Shell.ShowInFolder(saved.SdrFile);
+    public void ShowInFolder()
+    {
+        if (_files is { } files)
+            Shell.ShowInFolder(files.Sdr);
+    }
+
+    public void Delete()
+    {
+        if (_files is not { } files)
+            return;
+
+        Shell.Recycle(files.Sdr, files.Pq);
+        _files = null;
+        Log.Write($"Deleted {files.Sdr}");
+    }
 
     public async Task CopyAsync(nint owner, int width, int height, byte[] sdr, bool keepInHistory)
     {
@@ -46,10 +70,20 @@ internal sealed class EditableCapture(SavedCapture saved, AppSettings settings, 
 
     public async Task SaveAsync(EditorSource edited)
     {
-        string stem = Path.Combine(Path.GetDirectoryName(saved.SdrFile)!, Path.GetFileNameWithoutExtension(saved.SdrFile));
-        var names = new CaptureFileNames(saved.SdrFile, stem + "_hdr.png");
-        await Task.Run(() => CaptureFiles.WriteAsync(names, edited.Image, edited.Sdr!, settings));
+        await Task.Run(() => WriteAsync(edited.Image, edited.Sdr!));
         Source = edited;
-        Log.Write($"Saved edits: {saved.SdrFile}");
+        Log.Write($"Saved from the editor: {File}");
+    }
+
+    /// <summary>Writes the files. The first time, this picks their names.</summary>
+    /// <param name="sdr">8-bit sRGB RGBA.</param>
+    /// <returns>Whether there is an HDR file, too.</returns>
+    internal async Task<bool> WriteAsync(LinearImage image, byte[] sdr)
+    {
+        CaptureFileNames files = _files ?? CaptureFileNames.Choose(settings, game, time);
+        Directory.CreateDirectory(Path.GetDirectoryName(files.Sdr)!);
+        bool hasPq = await CaptureFiles.WriteAsync(files, image, sdr, settings);
+        _files = files;
+        return hasPq;
     }
 }

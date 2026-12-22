@@ -210,6 +210,10 @@
           <StackPanel Margin="24,18,24,20">
             <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.Screenshots}" />
             <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Files}" />
+            <app:SettingRow Title="{x:Static text:Strings.SaveAutomatically}"
+                            Description="{x:Static text:Strings.SaveAutomaticallyHint}">
+              <CheckBox x:Name="SaveBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
             <app:SettingRow Title="{x:Static text:Strings.Format}">
               <ComboBox x:Name="FormatBox" Width="270">
                 <ComboBoxItem Tag="NearLosslessPng" Content="{x:Static text:Strings.FormatNearLosslessPng}" />

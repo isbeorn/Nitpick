@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security;
-using Microsoft.VisualBasic.FileIO;
 using Microsoft.Win32;
 using Windows.Data.Xml.Dom;
 using Windows.Foundation;
@@ -45,18 +44,22 @@ internal sealed class Notifier
         _toasts = ToastNotificationManager.CreateToastNotifier(AppId);
     }
 
-    /// <param name="edit">Opens the capture in the editor. Runs on the UI thread when the notification is clicked.</param>
-    internal void ShowCapture(SavedCapture capture, Action edit)
+    /// <summary>Shows a new capture. A click opens it in the editor.</summary>
+    internal void ShowCapture(string title, EditableCapture capture)
     {
-        string title = capture.PqFile is null
-            ? Strings.FormatCaptured(capture.Width, capture.Height)
-            : Strings.FormatCapturedHdr(capture.Width, capture.Height);
+        // Windows reads the picture from a file, and a capture that is not saved must not leave one.
+        if (capture.File is not { } file)
+        {
+            ShowMessage(title, Strings.CopiedNotSavedDetail, actions: "", _ => Try(() => capture.Open(this)));
+            return;
+        }
+
         Show($"""
             <toast launch="{OpenAction}">
               <visual><binding template="ToastGeneric">
                 <text>{SecurityElement.Escape(title)}</text>
-                <text>{SecurityElement.Escape(capture.SdrFile)}</text>
-                <image placement="hero" src="{SecurityElement.Escape(new Uri(capture.Thumbnail).AbsoluteUri)}"/>
+                <text>{SecurityElement.Escape(file)}</text>
+                <image placement="hero" src="{SecurityElement.Escape(new Uri(AppPaths.Thumbnail).AbsoluteUri)}"/>
               </binding></visual>
               <actions>
                 <action content="{SecurityElement.Escape(Strings.ShowInFolder)}" arguments="{FolderAction}"/>
@@ -67,7 +70,7 @@ internal sealed class Notifier
             """, (_, e) =>
         {
             string action = ((ToastActivatedEventArgs)e).Arguments;
-            _ui.Post(_ => Run(action, edit, capture.SdrFile, capture.PqFile), null);
+            _ui.Post(_ => Run(action, capture), null);
         });
     }
 
@@ -182,25 +185,18 @@ internal sealed class Notifier
         _activated = null;
     }
 
-    /// <param name="open">What a click on the notification itself does.</param>
-    /// <param name="files">The files of the capture. The first one always exists.</param>
-    private void Run(string action, Action open, params string?[] files) => Try(() =>
+    private void Run(string action, EditableCapture capture) => Try(() =>
     {
         switch (action)
         {
             case OpenAction:
-                open();
+                capture.Open(this);
                 break;
             case FolderAction:
-                Shell.ShowInFolder(files[0]!);
+                capture.ShowInFolder();
                 break;
             case DeleteAction:
-                foreach (string? file in files)
-                {
-                    if (File.Exists(file))
-                        FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                }
-
+                capture.Delete();
                 break;
         }
     });

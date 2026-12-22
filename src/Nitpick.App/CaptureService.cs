@@ -241,31 +241,31 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         }
 
         long copied = watch.ElapsedMilliseconds;
-        SavedCapture saved = await Task.Run(() => SaveAsync(shot, settings, sdr));
-        var editable = new EditableCapture(saved, settings, new EditorSource(image, tone), openSettings);
+        var editable = new EditableCapture(shot.Game?.Name, shot.Time, settings, new EditorSource(image, tone), openSettings);
+        bool hasPq = false;
+        if (settings.SaveAutomatically)
+        {
+            hasPq = await Task.Run(() => editable.WriteAsync(image, sdr));
+            await Task.Run(() => CaptureFiles.WriteThumbnailAsync(AppPaths.Thumbnail, image.Width, image.Height, sdr));
+        }
+
         Last = editable;
         Log.Write($"{image.Width}x{image.Height}, curve {curve}, HDR {content.IsHdr}, peak {content.Peak * image.SdrWhiteNits:0} nits, " +
-            $"copied after {copied} ms, saved after {watch.ElapsedMilliseconds} ms: {saved.SdrFile}");
+            $"copied after {copied} ms, " + (editable.File is { } file ? $"saved after {watch.ElapsedMilliseconds} ms: {file}" : "not saved"));
 
         if (clipboardProblem is not null)
-            notifier.ShowProblem(Strings.SavedNotCopied, clipboardProblem.Message);
+            notifier.ShowProblem(editable.IsSaved ? Strings.SavedNotCopied : Strings.NotCopied, clipboardProblem.Message);
 
         // The editor takes the focus from a fullscreen game, which can minimize it.
         if (settings.OpenEditor && (settings.OpenEditorInGames || !shot.InFullscreenGame))
             editable.Open(notifier);
         else if (settings.ShowNotification && clipboardProblem is null)
-            notifier.ShowCapture(saved, () => editable.Open(notifier));
-    }
-
-    private static async Task<SavedCapture> SaveAsync(Shot shot, AppSettings settings, byte[] sdr)
-    {
-        LinearImage image = shot.Image;
-        CaptureFileNames names = CaptureFileNames.Choose(settings, shot.Game?.Name, shot.Time);
-        Directory.CreateDirectory(Path.GetDirectoryName(names.Sdr)!);
-
-        bool hasPq = await CaptureFiles.WriteAsync(names, image, sdr, settings);
-        await CaptureFiles.WriteThumbnailAsync(AppPaths.Thumbnail, image.Width, image.Height, sdr);
-        return new SavedCapture(names.Sdr, hasPq ? names.Pq : null, AppPaths.Thumbnail, image.Width, image.Height);
+        {
+            string title = hasPq
+                ? Strings.FormatCapturedHdr(image.Width, image.Height)
+                : Strings.FormatCaptured(image.Width, image.Height);
+            notifier.ShowCapture(title, editable);
+        }
     }
 
     #endregion

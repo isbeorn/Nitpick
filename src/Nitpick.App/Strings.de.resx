@@ -102,6 +102,9 @@
   <data name="Colors" xml:space="preserve">
     <value>Farben</value>
   </data>
+  <data name="CopiedNotSavedDetail" xml:space="preserve">
+    <value>Kopiert, aber nicht gespeichert. Klicke hier, um ihn zu bearbeiten oder zu speichern.</value>
+  </data>
   <data name="CurrentVersion" xml:space="preserve">
     <value>Du hast Nitpick {version}.</value>
   </data>
@@ -498,6 +501,9 @@
   <data name="NoVideosFolder" xml:space="preserve">
     <value>Der Ordner für Videos fehlt.</value>
   </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>Der Screenshot wurde nicht kopiert</value>
+  </data>
   <data name="NotEnoughSpace" xml:space="preserve">
     <value>Zu wenig freier Speicherplatz in {folder}</value>
   </data>
@@ -633,6 +639,12 @@
   <data name="SameAsOtherGames" xml:space="preserve">
     <value>Wie andere Spiele</value>
   </data>
+  <data name="SaveAutomatically" xml:space="preserve">
+    <value>Screenshots automatisch speichern</value>
+  </data>
+  <data name="SaveAutomaticallyHint" xml:space="preserve">
+    <value>Sonst werden sie nur kopiert. Speichern kannst du sie im Editor.</value>
+  </data>
   <data name="SaveHindsightKey" xml:space="preserve">
     <value>Letzte Momente eines Spiels speichern</value>
   </data>
@@ -746,6 +758,9 @@
   </data>
   <data name="TimerInGamesHint" xml:space="preserve">
     <value>Eine kleine Uhr in der Ecke. In der Aufnahme ist sie nicht zu sehen.</value>
+  </data>
+  <data name="UnsavedCapture" xml:space="preserve">
+    <value>Nicht gespeicherter Screenshot</value>
   </data>
   <data name="UnsavedRecordings" xml:space="preserve">
     <value>{count} nicht gespeicherte Aufnahmen, {size}</value>

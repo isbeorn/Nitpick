@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0
+
+- You can turn off saving under **Settings > Screenshots > Save screenshots automatically**. Screenshots are then copied and can be opened in the editor, but they get a file only when you save them there.
+- The editor can delete a screenshot. It asks first. The files go to the recycle bin, if Windows uses one for that drive.
+- Delete, copy, and save in the editor are buttons with icons.
+- Esc closes the editor when there is nothing else to cancel.
+
 ## 0.11.1
 
 - Tooltips stay open when you press PrtScn with **Work over administrator windows** turned on. This needs an update of the helper, which Nitpick offers after it starts.

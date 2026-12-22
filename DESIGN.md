@@ -86,6 +86,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 - **SDR format**: nearly lossless PNG by default. Each color channel can be off by up to 2 of 255, which made a varied 4K desktop about a third smaller. The insides of flat areas and transparency stay exact. Images with up to 256 colors are stored with a palette instead, which changes nothing. Lossless PNG and JPG are optional. Each JPG overwrite loses quality.
 - The clipboard is always lossless, and the PQ file always keeps its full precision. Settings that name the earlier 256-color PNG load as nearly lossless PNG.
 - Files are written to a temporary file and then renamed, so a crash cannot leave a partial image.
+- **Automatic save**: can be turned off. A capture then goes to the clipboard and the editor, and nothing is written to the drive, not even the picture for the notification. Saving in the editor picks the file name.
 
 ## Clipboard
 
@@ -99,7 +100,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 
 ## Notifications
 
-- A toast shows the thumbnail. Clicking it opens the editor. Buttons offer "Show in folder" and "Delete".
+- A toast shows the thumbnail. Clicking it opens the editor. Buttons offer "Show in folder" and "Delete". For a capture that is not saved, the toast has only text.
 - A sound confirms the capture, because Windows can hide toasts during games. Nitpick ships its own sound, because Windows system sounds are silent when the sound scheme is "No Sounds". Any other WAV file can be chosen. `Assets\CREDITS.txt` names the author of the default sound.
 - A previous toast is dismissed before the next capture, so it does not appear in the image.
 - The tray menu is drawn in the colors of the editor. It uses Windows Forms, so it opens without starting the editor thread. It also has "Edit last capture" and opens the folders for screenshots and videos.
@@ -185,7 +186,7 @@ The layout and look will be refined through daily use.
 | Arrow keys | Move the selected object by 1 pixel, or 10 with Shift |
 | Page Up, Page Down | Bring forward, send backward |
 | Enter | Apply the crop |
-| Esc | Finish typing, cancel the crop, or clear the selection |
+| Esc | Finish typing, cancel the crop, or clear the selection. Without any of these, close the editor |
 | Ctrl+wheel, Ctrl+0, Ctrl+1 | Zoom, fit, 100% |
 
 Right-clicking a swatch stores the current color in it. While text or a caption is being typed, letters go to the text; Esc or a click elsewhere finishes it.
@@ -194,7 +195,8 @@ Right-clicking a swatch stores the current color in it. While text or a caption 
 
 - Saving overwrites the original SDR and PQ files. No unedited copy is kept.
 - Objects stay editable after saving, and undo still works, until the editor closes. Closing makes the last saved result permanent.
-- Closing with unsaved edits asks first.
+- Closing with unsaved edits asks first. A capture that was never saved closes without a question if it has no edits.
+- Deleting asks first, moves the files to the recycle bin, and closes the editor. Windows deletes them for good if the recycle bin is turned off or the drive has none, so the question does not promise it. It is not available for a capture without files.
 - Each capture opens in its own editor window.
 - Annotations and censoring apply to the SDR file, the PQ file, and the clipboard.
 - If an edit removes all HDR content, saving also removes the PQ file, unless PQ output is set to "always".

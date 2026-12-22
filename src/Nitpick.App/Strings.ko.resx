@@ -102,6 +102,9 @@
   <data name="Colors" xml:space="preserve">
     <value>색상</value>
   </data>
+  <data name="CopiedNotSavedDetail" xml:space="preserve">
+    <value>복사했지만 저장하지 않았습니다. 클릭하면 편집하거나 저장할 수 있습니다.</value>
+  </data>
   <data name="CurrentVersion" xml:space="preserve">
     <value>현재 버전은 Nitpick {version}입니다.</value>
   </data>
@@ -498,6 +501,9 @@
   <data name="NoVideosFolder" xml:space="preserve">
     <value>동영상 폴더가 지정되지 않았습니다.</value>
   </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>캡처를 복사하지 못했습니다</value>
+  </data>
   <data name="NotEnoughSpace" xml:space="preserve">
     <value>{folder}에 여유 공간이 부족합니다</value>
   </data>
@@ -633,6 +639,12 @@
   <data name="SameAsOtherGames" xml:space="preserve">
     <value>다른 게임과 같음</value>
   </data>
+  <data name="SaveAutomatically" xml:space="preserve">
+    <value>캡처 자동 저장</value>
+  </data>
+  <data name="SaveAutomaticallyHint" xml:space="preserve">
+    <value>끄면 복사만 합니다. 편집기에서 저장할 수 있습니다.</value>
+  </data>
   <data name="SaveHindsightKey" xml:space="preserve">
     <value>게임의 마지막 순간 저장</value>
   </data>
@@ -746,6 +758,9 @@
   </data>
   <data name="TimerInGamesHint" xml:space="preserve">
     <value>화면 구석에 작은 타이머가 표시됩니다. 녹화에는 나타나지 않습니다.</value>
+  </data>
+  <data name="UnsavedCapture" xml:space="preserve">
+    <value>저장하지 않은 캡처</value>
   </data>
   <data name="UnsavedRecordings" xml:space="preserve">
     <value>저장하지 않은 녹화 {count}개, {size}</value>

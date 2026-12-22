@@ -20,6 +20,8 @@ namespace Nitpick.Editor.Ui;
 /// <summary>Edits one capture.</summary>
 internal sealed partial class EditorWindow : Window
 {
+    private const string CopyGlyph = "\uE8C8";
+    private const string DoneGlyph = "\uE73E";
     private static readonly float[] ZoomPresets = [0.25f, 0.5f, 1, 2, 4, 8];
 
     private readonly IEditorHost _host;
@@ -41,6 +43,8 @@ internal sealed partial class EditorWindow : Window
     private BaseImage? _hdr;
     private Task _toneChange = Task.CompletedTask;
     private Task<bool> _copy = Task.FromResult(true);
+    private Task<bool> _copyHdr = Task.FromResult(true);
+    private Task<bool> _save = Task.FromResult(true);
     private bool _copyAgain;
     private bool _keepCopy;
     private bool _updating;
@@ -101,6 +105,7 @@ internal sealed partial class EditorWindow : Window
         SettingsButton.Click += (_, _) => _host.OpenSettings();
         UndoButton.Click += (_, _) => _controller.Undo();
         RedoButton.Click += (_, _) => _controller.Redo();
+        DeleteButton.Click += async (_, _) => await DeleteAsync();
         SaveButton.Click += async (_, _) => await SaveAsync();
 
         foreach (ColorPicker picker in new[] { Colors, PaletteColors })
@@ -138,7 +143,7 @@ internal sealed partial class EditorWindow : Window
         ExposureSlider.MouseDoubleClick += (_, _) => ExposureSlider.Value = 0;
         HdrPreview.Checked += (_, _) => UpdateCanvasImage();
         HdrPreview.Unchecked += (_, _) => UpdateCanvasImage();
-        CopyHdrButton.Click += async (_, _) => await RunAsync(() => _host.CopyHdrAsync(Handle, _renderer.Render(_document.Current, Hdr)));
+        CopyHdrButton.Click += (_, _) => _copyHdr = RunAsync(() => _host.CopyHdrAsync(Handle, _renderer.Render(_document.Current, Hdr)));
     }
 
     /// <summary>Keeps the tools in the middle and the options bar below them.</summary>
@@ -307,7 +312,10 @@ internal sealed partial class EditorWindow : Window
         CropSize.Text = $"{state.Crop.Width} × {state.Crop.Height}";
         UndoButton.IsEnabled = _document.CanUndo || _controller.HasPendingCrop;
         RedoButton.IsEnabled = _document.CanRedo;
-        SaveButton.IsEnabled = _document.IsDirty || _controller.HasPendingCrop;
+        SaveButton.IsEnabled = !_host.IsSaved || _document.IsDirty || _controller.HasPendingCrop;
+        SaveButton.ToolTip = _host.IsSaved ? Strings.SaveImageHint : Strings.SaveNewImageHint;
+        DeleteButton.IsEnabled = _host.IsSaved;
+        FolderButton.IsEnabled = _host.IsSaved;
         CurveBox.SelectedIndex = (int)state.Tone.Curve;
         ExposureSlider.Value = Math.Log2(state.Tone.Exposure);
         Status.Text = _canvas.IsSampling
@@ -402,7 +410,7 @@ internal sealed partial class EditorWindow : Window
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         bool control = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         bool shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
-        e.Handled = control ? RunShortcut(key, shift) : _controller.TextEntry is not null ? RunTextKey(key) : RunKey(key, shift);
+        e.Handled = control ? RunShortcut(key, shift) : _controller.TextEntry is not null ? RunTextKey(key) : RunKey(key, shift, e.IsRepeat);
     }
 
     /// <summary>Receives finished characters, including those from input methods for other languages.</summary>
@@ -491,7 +499,7 @@ internal sealed partial class EditorWindow : Window
         return true;
     }
 
-    private bool RunKey(Key key, bool shift)
+    private bool RunKey(Key key, bool shift, bool isRepeat)
     {
         float distance = shift ? 10 : 1;
         switch (key)
@@ -539,7 +547,9 @@ internal sealed partial class EditorWindow : Window
                 _canvas.StopSampling();
                 break;
             case Key.Escape:
-                _controller.Escape();
+                // A key that is held down must not close the window right after it ended something else.
+                if (!_controller.Escape() && !isRepeat)
+                    Dispatcher.BeginInvoke(TryCloseAsync);
                 break;
             case Key.Left:
                 _controller.MoveSelected(new Vector2(-distance, 0));
@@ -610,9 +620,14 @@ internal sealed partial class EditorWindow : Window
     {
         base.OnActivated(e);
 
+        if (!IsLoaded)
+            return;
+
         // The brightness of SDR white can be changed in Windows settings at any time.
-        if (IsLoaded)
-            UpdateMonitor();
+        UpdateMonitor();
+
+        // The notification can delete the capture, too.
+        UpdateControls();
     }
 
     protected override void OnLocationChanged(EventArgs e)
@@ -635,6 +650,9 @@ internal sealed partial class EditorWindow : Window
     #region Output
 
     private nint Handle => new WindowInteropHelper(this).EnsureHandle();
+
+    /// <summary>Saving and copying, which need the window because it owns the clipboard.</summary>
+    private Task RunningOutput => Task.WhenAll(_save, _copy, _copyHdr);
 
     private void OnCommitted()
     {
@@ -659,9 +677,9 @@ internal sealed partial class EditorWindow : Window
         if (!await _copy)
             return;
 
-        CopyButton.Content = Strings.Copied;
+        CopyButton.Content = DoneGlyph;
         await Task.Delay(1500);
-        CopyButton.Content = Strings.Copy;
+        CopyButton.Content = CopyGlyph;
     }
 
     /// <summary>Copies the current result. Edits made while a copy runs are covered by one more copy.</summary>
@@ -690,12 +708,16 @@ internal sealed partial class EditorWindow : Window
         }
     }
 
-    /// <summary>Overwrites the files with the current result.</summary>
+    /// <summary>Writes the current result, unless the files already have it.</summary>
     /// <returns>Whether saving worked.</returns>
-    private async Task<bool> SaveAsync()
+    private Task<bool> SaveAsync() => _save = SaveAsync(_save);
+
+    /// <param name="previous">The save before this one. Two at once would write the same files.</param>
+    private async Task<bool> SaveAsync(Task previous)
     {
         _controller.Finish();
-        if (!_document.IsDirty)
+        await previous;
+        if (_host.IsSaved && !_document.IsDirty)
             return true;
 
         // Saving copies the result as well.
@@ -711,6 +733,29 @@ internal sealed partial class EditorWindow : Window
             await _host.CopyAsync(Handle, image.Width, image.Height, sdr, keepInHistory: true);
             _document.MarkSaved(state);
         });
+    }
+
+    private async Task DeleteAsync()
+    {
+        _controller.Finish();
+        int answer = ChoiceDialog.Ask(
+            this,
+            Strings.DeleteCaptureQuestion,
+            _document.IsDirty ? Strings.DeleteEditedCaptureDetail : Strings.DeleteCaptureDetail,
+            preferred: ChoiceDialog.Cancelled,
+            Strings.Delete);
+        if (answer == ChoiceDialog.Cancelled)
+            return;
+
+        // It would bring the files back.
+        await _save;
+        bool deleted = await RunAsync(() =>
+        {
+            _host.Delete();
+            return Task.CompletedTask;
+        });
+        if (deleted)
+            await CloseNowAsync();
     }
 
     private async Task<(LinearImage Image, byte[] Sdr)> RenderSdrAsync(EditorState state)
@@ -743,28 +788,38 @@ internal sealed partial class EditorWindow : Window
     internal async Task<bool> TryCloseAsync()
     {
         _controller.Finish();
-        if (_document.IsDirty)
+        await _save;
+        if (_document.IsDirty && !_closeConfirmed)
         {
-            int answer = ChoiceDialog.Ask(this, Strings.SaveChangesQuestion, null, preferred: 0, Strings.Save, Strings.DoNotSave);
+            string question = _host.IsSaved ? Strings.SaveChangesQuestion : Strings.SaveCaptureQuestion;
+            int answer = ChoiceDialog.Ask(this, question, null, preferred: 0, Strings.Save, Strings.DoNotSave);
             if (answer == ChoiceDialog.Cancelled)
                 return false;
             if (answer == 0 && !await SaveAsync())
                 return false;
         }
 
-        _closeConfirmed = true;
-        Close();
+        await CloseNowAsync();
         return true;
+    }
+
+    /// <summary>Hides the window at once, and closes it when nothing needs it anymore.</summary>
+    private async Task CloseNowAsync()
+    {
+        _closeConfirmed = true;
+        Hide();
+        await RunningOutput;
+        Close();
     }
 
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
         _controller.Finish();
-        if (_closeConfirmed || !_document.IsDirty)
+        if (_closeConfirmed || (!_document.IsDirty && RunningOutput.IsCompleted))
             return;
 
-        // Saving is asynchronous, so the window stays open now and closes itself afterwards.
+        // Saving and copying are asynchronous, so the window stays open now and closes itself afterwards.
         e.Cancel = true;
         Dispatcher.BeginInvoke(TryCloseAsync);
     }

@@ -15,6 +15,9 @@ internal sealed record AppSettings
     /// <summary>A .NET date format. Literal text needs single quotes, for example <c>'shot'_yyyy-MM-dd</c>.</summary>
     public string FileNamePattern { get; init; } = "yyyy-MM-dd_HH-mm-ss";
 
+    /// <summary>Writes each screenshot to <see cref="Folder"/>. Otherwise only the editor saves it, on request.</summary>
+    public bool SaveAutomatically { get; init; } = true;
+
     public SdrFormat SdrFormat { get; init; } = SdrFormat.NearLosslessPng;
 
     public PqMode PqFiles { get; init; } = PqMode.Auto;

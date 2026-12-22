@@ -66,9 +66,6 @@
   <data name="CodecHevc" xml:space="preserve">
     <value>HEVC, kleinere Dateien</value>
   </data>
-  <data name="Copied" xml:space="preserve">
-    <value>Kopiert</value>
-  </data>
   <data name="CopiedSize" xml:space="preserve">
     <value>{size} kopiert</value>
   </data>
@@ -98,6 +95,21 @@
   </data>
   <data name="CroppedTo" xml:space="preserve">
     <value>zugeschnitten auf {width} × {height}</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="DeleteCaptureDetail" xml:space="preserve">
+    <value>Er kommt in den Papierkorb, falls Windows für dieses Laufwerk einen verwendet.</value>
+  </data>
+  <data name="DeleteCaptureHint" xml:space="preserve">
+    <value>Diesen Screenshot löschen</value>
+  </data>
+  <data name="DeleteCaptureQuestion" xml:space="preserve">
+    <value>Diesen Screenshot löschen?</value>
+  </data>
+  <data name="DeleteEditedCaptureDetail" xml:space="preserve">
+    <value>Er kommt in den Papierkorb, falls Windows für dieses Laufwerk einen verwendet. Nicht gespeicherte Änderungen gehen verloren.</value>
   </data>
   <data name="DeleteExported" xml:space="preserve">
     <value>Exportierte Clips bleiben erhalten.</value>
@@ -343,6 +355,9 @@ Von hier auf das Bild ziehen, oder hier und dann auf die Farbe klicken</value>
   <data name="Save" xml:space="preserve">
     <value>Speichern</value>
   </data>
+  <data name="SaveCaptureQuestion" xml:space="preserve">
+    <value>Diesen Screenshot speichern?</value>
+  </data>
   <data name="SaveChangesQuestion" xml:space="preserve">
     <value>Änderungen an diesem Screenshot speichern?</value>
   </data>
@@ -351,6 +366,9 @@ Von hier auf das Bild ziehen, oder hier und dann auf die Farbe klicken</value>
   </data>
   <data name="SaveImageHint" xml:space="preserve">
     <value>Screenshot überschreiben (Strg+S)</value>
+  </data>
+  <data name="SaveNewImageHint" xml:space="preserve">
+    <value>Screenshot speichern (Strg+S)</value>
   </data>
   <data name="SavedSize" xml:space="preserve">
     <value>{size} gespeichert</value>

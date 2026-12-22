@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nitpick.Editor;
 using Nitpick.Imaging;
 using NUnit.Framework;
 
@@ -48,6 +49,29 @@ public sealed class FileTests
 
         Assert.That(Path.GetFileName(names.Sdr), Is.EqualTo("2026-12-21_22-40-15_2.jpg"));
         Assert.That(Path.GetFileName(names.Pq), Is.EqualTo("2026-12-21_22-40-15_2_hdr.png"));
+    }
+
+    #endregion
+
+    #region Captures
+
+    [Test]
+    public async Task WriteAsync_UnsavedCapture_PicksFreeNameOnceAndKeepsIt()
+    {
+        var image = new LinearImage(1, 1, 200);
+        var settings = new AppSettings { Folder = _folder, PqFiles = PqMode.Never };
+        var capture = new EditableCapture(null, Time, settings, new EditorSource(image, new ToneMapSettings(ToneCurve.Exact)), () => { });
+        Assert.That(capture.IsSaved, Is.False);
+        Assert.That(Directory.GetFiles(_folder), Is.Empty);
+
+        // Another capture of the same second was saved meanwhile.
+        File.WriteAllText(Path.Combine(_folder, "2026-12-21_22-40-15.png"), "");
+        await capture.SaveAsync(new EditorSource(image, capture.Source.Tone, [255, 0, 0, 255]));
+        await capture.SaveAsync(new EditorSource(image, capture.Source.Tone, [0, 255, 0, 255]));
+
+        Assert.That(capture.IsSaved, Is.True);
+        Assert.That(capture.Title, Is.EqualTo("2026-12-21_22-40-15_2.png"));
+        Assert.That(Directory.GetFiles(_folder), Has.Length.EqualTo(2));
     }
 
     #endregion

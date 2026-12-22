@@ -527,6 +527,25 @@ public sealed class ControllerTests
     }
 
     [Test]
+    public void Escape_SomethingToLeave_LeavesOnlyThatFirst()
+    {
+        _editor.SetTool(EditorTool.Arrow);
+        Drag(new(100, 100), new(300, 200));
+        _editor.PointerDown(new(500, 500), 1, select: false, constrain: false);
+        _editor.PointerMove(new(700, 700), constrain: false);
+
+        Assert.That(_editor.Escape(), Is.True, "drag");
+        Assert.That(_document.Current.Items, Has.Count.EqualTo(1));
+        while (_editor.Selected is not null)
+            Assert.That(_editor.Escape(), Is.True, "selection");
+        _editor.SetTool(EditorTool.Crop);
+        Assert.That(_editor.Escape(), Is.True, "crop");
+
+        Assert.That(_editor.Escape(), Is.False);
+        Assert.That(_document.Current.Items, Has.Count.EqualTo(1));
+    }
+
+    [Test]
     public void Crop_DragInterrupted_KeepsAdjustmentBeforeIt()
     {
         _editor.SetTool(EditorTool.Crop);

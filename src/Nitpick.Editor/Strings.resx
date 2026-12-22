@@ -66,9 +66,6 @@
   <data name="CodecHevc" xml:space="preserve">
     <value>HEVC, smaller files</value>
   </data>
-  <data name="Copied" xml:space="preserve">
-    <value>Copied</value>
-  </data>
   <data name="CopiedSize" xml:space="preserve">
     <value>Copied {size}</value>
   </data>
@@ -98,6 +95,21 @@
   </data>
   <data name="CroppedTo" xml:space="preserve">
     <value>cropped to {width} × {height}</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteCaptureDetail" xml:space="preserve">
+    <value>It goes to the recycle bin, if Windows uses one for this drive.</value>
+  </data>
+  <data name="DeleteCaptureHint" xml:space="preserve">
+    <value>Delete this capture</value>
+  </data>
+  <data name="DeleteCaptureQuestion" xml:space="preserve">
+    <value>Delete this capture?</value>
+  </data>
+  <data name="DeleteEditedCaptureDetail" xml:space="preserve">
+    <value>It goes to the recycle bin, if Windows uses one for this drive. Edits that you have not saved are lost.</value>
   </data>
   <data name="DeleteExported" xml:space="preserve">
     <value>Exported clips stay.</value>
@@ -343,6 +355,9 @@ Drag from here onto the image, or click here and then the color</value>
   <data name="Save" xml:space="preserve">
     <value>Save</value>
   </data>
+  <data name="SaveCaptureQuestion" xml:space="preserve">
+    <value>Save this capture?</value>
+  </data>
   <data name="SaveChangesQuestion" xml:space="preserve">
     <value>Save the changes to this capture?</value>
   </data>
@@ -351,6 +366,9 @@ Drag from here onto the image, or click here and then the color</value>
   </data>
   <data name="SaveImageHint" xml:space="preserve">
     <value>Overwrite the capture (Ctrl+S)</value>
+  </data>
+  <data name="SaveNewImageHint" xml:space="preserve">
+    <value>Save the capture (Ctrl+S)</value>
   </data>
   <data name="SavedSize" xml:space="preserve">
     <value>Saved {size}</value>

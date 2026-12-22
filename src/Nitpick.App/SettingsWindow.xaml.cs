@@ -42,6 +42,7 @@ internal sealed partial class SettingsWindow : Window
             s => s.Recording.Folder, SetRecording<string>((r, value) => r with { Folder = value }));
         ConnectText(PatternBox, s => s.FileNamePattern, (s, value) => s with { FileNamePattern = value });
         PatternBox.TextChanged += (_, _) => ShowPatternExample();
+        ConnectCheck(SaveBox, s => s.SaveAutomatically, (s, value) => s with { SaveAutomatically = value });
         ConnectList(FormatBox, s => s.SdrFormat, (s, value) => s with { SdrFormat = value }, Enum.Parse<SdrFormat>);
         ConnectList(PqBox, s => s.PqFiles, (s, value) => s with { PqFiles = value }, Enum.Parse<PqMode>);
         ConnectList(DesktopCurveBox, s => s.DesktopCurve, (s, value) => s with { DesktopCurve = value }, Enum.Parse<Imaging.ToneCurve>);

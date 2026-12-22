@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Nitpick.App;
 
 /// <summary>Paths of one capture's files. <paramref name="Pq"/> is only written for HDR content.</summary>
-internal readonly record struct CaptureFileNames(string Sdr, string Pq)
+internal sealed record CaptureFileNames(string Sdr, string Pq)
 {
     private static readonly string[] Endings = [".png", ".jpg", "_hdr.png", ".mp4"];
 

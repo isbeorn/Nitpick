@@ -10,6 +10,9 @@ public interface IEditorHost
 
     EditorSource Source { get; }
 
+    /// <summary>Whether the capture has files. This can change while the editor is open.</summary>
+    bool IsSaved { get; }
+
     /// <summary>Shows the app's settings window.</summary>
     void OpenSettings();
 
@@ -25,6 +28,9 @@ public interface IEditorHost
     /// <summary>Copies the HDR version.</summary>
     Task CopyHdrAsync(nint owner, LinearImage image);
 
-    /// <summary>Overwrites the capture's files. The result becomes the new <see cref="Source"/>.</summary>
+    /// <summary>Writes the capture's files, or overwrites them. The result becomes the new <see cref="Source"/>.</summary>
     Task SaveAsync(EditorSource edited);
+
+    /// <summary>Moves the capture's files to the recycle bin, or deletes them if Windows does not use one for the drive.</summary>
+    void Delete();
 }
