@@ -12,6 +12,7 @@ internal static class HotkeyMap
         Add(settings.ActiveWindow, CaptureCommand.ActiveWindow);
         Add(settings.RepeatRegion, CaptureCommand.RepeatRegion);
         Add(settings.EditLast, CaptureCommand.EditLast);
+        Add(settings.Record, CaptureCommand.Record);
 
         // Games use Shift and Ctrl for movement, so holding one must not block the capture key.
         if (settings.Capture.Length > 0 && Hotkey.Parse(settings.Capture) is { Modifiers: HotkeyModifiers.None } capture)

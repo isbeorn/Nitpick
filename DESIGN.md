@@ -22,6 +22,7 @@ Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay
 | PrtScn | Select a region | Capture the game's monitor |
 | Ctrl+Shift+PrtScn | Capture the monitor under the cursor | Select a region |
 | Alt+PrtScn | Capture the active window | Capture the active window |
+| Ctrl+Alt+PrtScn | Record a region, or stop recording | Record the game's monitor, or stop recording |
 
 - All hotkeys can be changed. "Edit last capture" and "Repeat last region" have their own hotkeys, unassigned by default.
 - The swap in fullscreen games can be turned off. PrtScn then selects a region there too, and Ctrl+Shift+PrtScn captures the game's monitor.
@@ -212,15 +213,18 @@ Known limits:
 
 ## Video
 
-The recorder exists as the library `Nitpick.Recording` and has been measured with the prototype. It is not part of the app yet, and there is no clip editor. See [Video results](#video-results).
+Recording works in the app. The clip editor and exports do not exist yet, so finished recordings are saved like screenshots, as MP4 files in the same folders. See [Video results](#video-results).
 
 A recording is first written as a high-quality master and encoded for sharing only on export. Trim, crop, and compression therefore never need decisions before recording, and the export can choose one fixed tone curve for the whole clip. A curve that adapts to each frame would flicker.
 
 ### Recording
 
-- One hotkey starts and stops. Region selection and game detection work as for screenshots.
-- A recording covers one monitor or a region within one monitor, at 30 or 60 fps.
-- A thin frame with a timer and a stop button shows what is recorded. It does not appear in the recording.
+- One hotkey starts and stops. Region selection and game detection work as for screenshots. The tray menu can also record a whole screen, and a click on the tray icon stops.
+- A recording covers one monitor or a region within one monitor, at 30 or 60 fps. Regions smaller than 192 x 128 pixels grow to that size, because encoders need it.
+- On the desktop, a thin frame and a bar with the time and a stop button show what is recorded. They do not appear in recordings or screenshots.
+- Nothing is drawn over a fullscreen game, because that can cost it performance. The capture sound confirms start and stop instead.
+- A recording ends by itself when the recorded game closes or the monitor changes its resolution.
+- The file has the ending `.unfinished.mp4` until it is complete.
 - **Sound**: the game only, all sounds, or none. The microphone is separate and off by default. Recordings of the desktop use all sounds, because they belong to no single app.
 - **Master**: MP4 with HEVC, 10-bit PQ on an HDR monitor and 8-bit on an SDR monitor. 4K at 60 fps uses 80 Mbit/s, about 600 MB per minute. Smaller sizes use proportionally less.
 - **Frame timing**: every screen frame carries the time it was shown, and each video frame takes the one that fits its place best. Taking whatever is on screen at fixed moments would repeat and skip frames.
@@ -275,9 +279,10 @@ Measured on the same PC with an RTX 4090 and a 120 Hz HDR monitor. The `motion` 
 
 Still open:
 
-- Real games, variable refresh rate, and exclusive fullscreen.
+- Variable refresh rate and exclusive fullscreen. One borderless game, Tarkov, was recorded for a minute without dropped frames or noticeable stutter.
 - H.264 and AV1 export, and graphics cards from other manufacturers.
 - Losing a sound device during a recording.
+- If Nitpick crashes while recording, the unfinished file cannot be played. Writing the master as fragmented MP4 would fix that.
 - Starting takes about 0.3 seconds until the first frame is recorded.
 
 ## Distribution

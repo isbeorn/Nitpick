@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Numerics;
+using System.Runtime;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -780,9 +781,12 @@ internal sealed partial class EditorWindow : Window
         _graphics.Dispose();
 
         // The app idles for hours, so nothing would trigger freeing hundreds of megabytes of image buffers.
-        // Delayed until nothing refers to this window anymore.
+        // Delayed until nothing refers to this window anymore. It would stall a running recording.
         _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, static () =>
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
+        {
+            if (GCSettings.LatencyMode != GCLatencyMode.SustainedLowLatency)
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        });
     }
 
     #endregion

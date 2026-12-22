@@ -39,6 +39,7 @@ public sealed class FileTests
     [TestCase("2026-12-21_22-40-15.png")]
     [TestCase("2026-12-21_22-40-15.jpg")]
     [TestCase("2026-12-21_22-40-15_hdr.png")]
+    [TestCase("2026-12-21_22-40-15.mp4")]
     public void Choose_NameTakenInAnyFormat_AddsNumber(string existing)
     {
         File.WriteAllText(Path.Combine(_folder, existing), "");

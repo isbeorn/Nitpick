@@ -12,8 +12,9 @@ internal static class CapturePlan
         CaptureCommand.Alternate => fullScreenInGames ? CaptureTarget.DrawnRegion : CaptureTarget.GameMonitor,
         CaptureCommand.ActiveWindow => CaptureTarget.ActiveWindow,
         CaptureCommand.RepeatRegion => hasLastRegion ? CaptureTarget.LastRegion : CaptureTarget.DrawnRegion,
-        CaptureCommand.Region => CaptureTarget.DrawnRegion,
-        CaptureCommand.Screen => CaptureTarget.CursorMonitor,
+        CaptureCommand.Region or CaptureCommand.RecordRegion => CaptureTarget.DrawnRegion,
+        CaptureCommand.Screen or CaptureCommand.RecordScreen => CaptureTarget.CursorMonitor,
+        CaptureCommand.Record => fullscreenGame ? CaptureTarget.GameMonitor : CaptureTarget.DrawnRegion,
         _ => throw new ArgumentOutOfRangeException(nameof(command), command, null),
     };
 }

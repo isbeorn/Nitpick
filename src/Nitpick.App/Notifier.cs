@@ -13,7 +13,7 @@ namespace Nitpick.App;
 internal sealed class Notifier
 {
     private const string AppId = "Nitpick";
-    private const string EditAction = "edit";
+    private const string OpenAction = "open";
     private const string FolderAction = "folder";
     private const string DeleteAction = "delete";
 
@@ -47,7 +47,7 @@ internal sealed class Notifier
     {
         string hdr = capture.PqFile is null ? "" : " + HDR";
         Show($"""
-            <toast launch="{EditAction}">
+            <toast launch="{OpenAction}">
               <visual><binding template="ToastGeneric">
                 <text>Captured {capture.Width} × {capture.Height}{hdr}</text>
                 <text>{SecurityElement.Escape(capture.SdrFile)}</text>
@@ -62,7 +62,30 @@ internal sealed class Notifier
             """, (_, e) =>
         {
             string action = ((ToastActivatedEventArgs)e).Arguments;
-            _ui.Post(_ => Run(action, capture, edit), null);
+            _ui.Post(_ => Run(action, edit, capture.SdrFile, capture.PqFile), null);
+        });
+    }
+
+    internal void ShowRecording(string file, TimeSpan length)
+    {
+        double megabytes = new FileInfo(file).Length / 1_000_000.0;
+        string size = megabytes < 10 ? $"{megabytes:0.0} MB" : $"{megabytes:0} MB";
+        Show($"""
+            <toast launch="{OpenAction}">
+              <visual><binding template="ToastGeneric">
+                <text>Recorded {RecordingBar.Format(length)}, {size}</text>
+                <text>{SecurityElement.Escape(file)}</text>
+              </binding></visual>
+              <actions>
+                <action content="Show in folder" arguments="{FolderAction}"/>
+                <action content="Delete" arguments="{DeleteAction}"/>
+              </actions>
+              <audio silent="true"/>
+            </toast>
+            """, (_, e) =>
+        {
+            string action = ((ToastActivatedEventArgs)e).Arguments;
+            _ui.Post(_ => Run(action, () => Shell.Open(file), file), null);
         });
     }
 
@@ -112,20 +135,22 @@ internal sealed class Notifier
         _activated = null;
     }
 
-    private void Run(string action, SavedCapture capture, Action edit)
+    /// <param name="open">What a click on the notification itself does.</param>
+    /// <param name="files">The files of the capture. The first one always exists.</param>
+    private void Run(string action, Action open, params string?[] files)
     {
         try
         {
             switch (action)
             {
-                case EditAction:
-                    edit();
+                case OpenAction:
+                    open();
                     break;
                 case FolderAction:
-                    Shell.ShowInFolder(capture.SdrFile);
+                    Shell.ShowInFolder(files[0]!);
                     break;
                 case DeleteAction:
-                    foreach (string? file in new[] { capture.SdrFile, capture.PqFile })
+                    foreach (string? file in files)
                     {
                         if (File.Exists(file))
                             FileSystem.DeleteFile(file, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);

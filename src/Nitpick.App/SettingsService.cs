@@ -85,6 +85,8 @@ internal sealed class SettingsService : IDisposable
         if (string.IsNullOrWhiteSpace(settings.FileNamePattern))
             throw new FormatException("The file name is missing.");
         CaptureFileNames.CreateName(settings.FileNamePattern, DateTime.Now);
+        if (settings.Recording.FramesPerSecond is not (30 or 60))
+            throw new FormatException("Recordings need 30 or 60 frames per second.");
     }
 
     private Task<string?> RunAsync(Func<string?> action)

@@ -7,7 +7,7 @@ namespace Nitpick.App;
 /// <summary>The window the user is working in.</summary>
 /// <param name="Executable">Full path, or null if Windows does not reveal it.</param>
 /// <param name="Bounds">Visible bounds in physical pixels, without the invisible resize border.</param>
-internal sealed record ForegroundApp(string? Executable, PixelRect Bounds, bool IsFullscreen)
+internal sealed record ForegroundApp(string? Executable, int ProcessId, PixelRect Bounds, bool IsFullscreen)
 {
     private const int ExtendedFrameBounds = 9;
     private const int Cloaked = 14;
@@ -34,7 +34,8 @@ internal sealed record ForegroundApp(string? Executable, PixelRect Bounds, bool 
         // With an auto-hiding taskbar a maximized window also covers its monitor, but it keeps its title bar.
         bool maximized = IsZoomed(window) && (GetWindowLongPtr(window, StyleIndex) & CaptionStyle) == CaptionStyle;
         bool covers = monitors.Any(m => bounds.Intersect(m.Bounds) == m.Bounds);
-        return new ForegroundApp(GetExecutable(window), bounds, covers && !maximized);
+        _ = GetWindowThreadProcessId(window, out uint processId);
+        return new ForegroundApp(GetExecutable(window), (int)processId, bounds, covers && !maximized);
     }
 
     private static unsafe string GetClass(nint window)

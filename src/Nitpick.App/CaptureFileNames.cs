@@ -5,21 +5,34 @@ namespace Nitpick.App;
 /// <summary>Paths of one capture's files. <paramref name="Pq"/> is only written for HDR content.</summary>
 internal readonly record struct CaptureFileNames(string Sdr, string Pq)
 {
+    private static readonly string[] Endings = [".png", ".jpg", "_hdr.png", ".mp4"];
+
     /// <summary>Picks names no existing capture uses.</summary>
     /// <param name="game">Name of the captured game, or null.</param>
     internal static CaptureFileNames Choose(AppSettings settings, string? game, DateTime time)
+    {
+        string stem = ChooseStem(settings, game, time);
+        return new CaptureFileNames(stem + (settings.SdrFormat == SdrFormat.Jpg ? ".jpg" : ".png"), stem + "_hdr.png");
+    }
+
+    /// <summary>Picks a name for a recording that no existing capture uses.</summary>
+    /// <param name="game">Name of the recorded game, or null.</param>
+    internal static string ChooseRecording(AppSettings settings, string? game, DateTime time) =>
+        ChooseStem(settings, game, time) + ".mp4";
+
+    /// <summary>Returns a full path without extension.</summary>
+    private static string ChooseStem(AppSettings settings, string? game, DateTime time)
     {
         string folder = Environment.ExpandEnvironmentVariables(settings.Folder);
         if (settings.GameSubfolders && game is not null && Clean(game) is { Length: > 0 } subfolder)
             folder = Path.Combine(folder, subfolder);
 
         string name = CreateName(settings.FileNamePattern, time);
-        string extension = settings.SdrFormat == SdrFormat.Jpg ? ".jpg" : ".png";
         for (int copy = 1; ; copy++)
         {
             string stem = Path.Combine(folder, copy == 1 ? name : $"{name}_{copy}");
-            if (!File.Exists(stem + ".png") && !File.Exists(stem + ".jpg") && !File.Exists(stem + "_hdr.png"))
-                return new CaptureFileNames(stem + extension, stem + "_hdr.png");
+            if (!Endings.Any(ending => File.Exists(stem + ending)))
+                return stem;
         }
     }
 

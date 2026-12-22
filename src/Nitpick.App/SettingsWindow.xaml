@@ -136,6 +136,27 @@
         </DockPanel>
         <StackPanel x:Name="GameRows" />
 
+        <TextBlock Style="{StaticResource Heading}" Text="Recording" />
+        <DockPanel Style="{StaticResource Row}">
+          <ComboBox x:Name="FrameRateBox" DockPanel.Dock="Right" Width="250">
+            <ComboBoxItem Tag="60" Content="60 per second" />
+            <ComboBoxItem Tag="30" Content="30 per second (half the size)" />
+          </ComboBox>
+          <TextBlock Style="{StaticResource Caption}" Text="Frames" />
+        </DockPanel>
+        <DockPanel Style="{StaticResource Row}">
+          <ComboBox x:Name="RecordingSoundBox" DockPanel.Dock="Right" Width="250">
+            <ComboBoxItem Tag="App" Content="The game only (desktop: all sounds)" />
+            <ComboBoxItem Tag="All" Content="All sounds" />
+            <ComboBoxItem Tag="None" Content="No sound" />
+          </ComboBox>
+          <TextBlock Style="{StaticResource Caption}" Text="Sound" />
+        </DockPanel>
+        <WrapPanel Margin="0,3">
+          <CheckBox x:Name="MicrophoneBox" Content="Record the microphone" MinWidth="230" />
+          <CheckBox x:Name="RecordingCursorBox" Content="Include the cursor" />
+        </WrapPanel>
+
         <TextBlock Style="{StaticResource Heading}" Text="Hotkeys" />
         <TextBlock Style="{StaticResource Hint}" Text="Click a hotkey, then press the new keys. Esc cancels." Margin="0,0,0,4" />
         <DockPanel Style="{StaticResource Row}">
@@ -162,6 +183,11 @@
           <Button x:Name="EditClear" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" />
           <app:HotkeyBox x:Name="EditKey" DockPanel.Dock="Right" Width="212" />
           <TextBlock Style="{StaticResource Caption}" Text="Edit the last capture" />
+        </DockPanel>
+        <DockPanel Style="{StaticResource Row}">
+          <Button x:Name="RecordClear" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" />
+          <app:HotkeyBox x:Name="RecordKey" DockPanel.Dock="Right" Width="212" />
+          <TextBlock Style="{StaticResource Caption}" Text="Start or stop recording" />
         </DockPanel>
 
         <TextBlock Style="{StaticResource Heading}" Text="Windows" />

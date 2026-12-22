@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Nitpick.Capture\Nitpick.Capture.csproj" />
     <ProjectReference Include="..\Nitpick.Editor\Nitpick.Editor.csproj" />
+    <ProjectReference Include="..\Nitpick.Recording\Nitpick.Recording.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Nitpick.App.Tests" />

@@ -20,6 +20,10 @@ public sealed class CapturedTexture : IDisposable
     /// <summary>When Windows showed the frame, on the clock of <see cref="System.Diagnostics.Stopwatch"/>.</summary>
     public TimeSpan Time => _frame.SystemRelativeTime;
 
+    /// <summary>Whether the frame still has the size the monitor had when the capture started.</summary>
+    public bool HasSizeOf(MonitorInfo monitor) =>
+        _frame.ContentSize.Width == monitor.Bounds.Width && _frame.ContentSize.Height == monitor.Bounds.Height;
+
     /// <summary>Copies a part of the monitor.</summary>
     /// <param name="target">A half-float texture with the size of <paramref name="area"/>.</param>
     /// <param name="area">In pixels of the monitor.</param>

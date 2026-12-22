@@ -27,14 +27,15 @@ public sealed class ScreenRecorder : IDisposable
     private readonly GraphicsCaptureDevice _device = new(forVideo: true);
     private readonly Thread _thread;
     private readonly TaskCompletionSource<RecordingStatistics> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TimeSpan _requested = Now();
     private volatile bool _stopping;
+    private long _framesWritten;
 
     /// <summary>Starts recording.</summary>
     public ScreenRecorder(RecordingOptions options)
     {
         _options = options;
-        _area = options.Area.Intersect(options.Monitor.Bounds);
-        _area = _area with { Width = _area.Width & ~1, Height = _area.Height & ~1 };
+        _area = RecordingArea.Fit(options.Area, options.Monitor.Bounds);
         double bits = BitsPerPixel * _area.Width * _area.Height * options.FramesPerSecond;
         _video = new VideoSettings(
             VideoCodec.Hevc,
@@ -49,6 +50,9 @@ public sealed class ScreenRecorder : IDisposable
 
     /// <summary>Completes when the file is finished, or fails if recording stopped with an error.</summary>
     public Task<RecordingStatistics> Completion => _result.Task;
+
+    /// <summary>Length of the clip so far. Zero until the first frame is recorded.</summary>
+    public TimeSpan Elapsed => _video.TimeOf(Interlocked.Read(ref _framesWritten));
 
     /// <summary>Asks the recorder to stop. <see cref="Completion"/> tells when the file is ready.</summary>
     public void Stop() => _stopping = true;
@@ -92,7 +96,9 @@ public sealed class ScreenRecorder : IDisposable
         CapturedTexture? pending = null;
         TimeSpan start = TakeFirstFrame();
         var pacer = new FramePacer(_video.FramesPerSecond, start);
-        while (!_stopping)
+
+        // At least one frame, because an empty file cannot be completed.
+        do
         {
             TimeSpan? used = TakeNextFrame(pacer);
             if (used is null)
@@ -100,11 +106,13 @@ public sealed class ScreenRecorder : IDisposable
             if (!writer.WriteFrame(pacer.Next, (texture, slice) => converter.Convert(view, texture, slice)))
                 dropped++;
             pacer.Advance(used);
+            Interlocked.Exchange(ref _framesWritten, pacer.Next);
 
             TimeSpan written = _video.TimeOf(pacer.Next);
             if (sound is not null && written > SoundDelay)
                 writer.WriteSound(sound.Read(start, start + written - SoundDelay));
         }
+        while (!_stopping);
 
         pending?.Dispose();
         if (sound is not null)
@@ -115,7 +123,7 @@ public sealed class ScreenRecorder : IDisposable
 
         string encoder = writer.EncoderName;
         writer.Complete();
-        return new RecordingStatistics(encoder, pacer.Next, repeated, dropped);
+        return new RecordingStatistics(encoder, start - _requested, pacer.Next, repeated, dropped);
 
         TimeSpan TakeFirstFrame()
         {
@@ -136,6 +144,14 @@ public sealed class ScreenRecorder : IDisposable
             {
                 while ((pending ?? session.TryTakeFrame()) is { } frame)
                 {
+                    // A game or the user changed the resolution, but a video cannot change its size.
+                    if (!frame.HasSizeOf(_options.Monitor))
+                    {
+                        pending = frame;
+                        _stopping = true;
+                        return spare;
+                    }
+
                     FrameUse use = pacer.Judge(frame.Time);
                     pending = use == FrameUse.Later ? frame : null;
                     if (use == FrameUse.Later)

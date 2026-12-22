@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
+using Nitpick.Recording;
 using Brush = System.Windows.Media.Brush;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -58,6 +59,11 @@ internal sealed partial class SettingsWindow : Window
         ConnectHotkey(WindowKey, WindowClear, h => h.ActiveWindow, (h, value) => h with { ActiveWindow = value });
         ConnectHotkey(RepeatKey, RepeatClear, h => h.RepeatRegion, (h, value) => h with { RepeatRegion = value });
         ConnectHotkey(EditKey, EditClear, h => h.EditLast, (h, value) => h with { EditLast = value });
+        ConnectHotkey(RecordKey, RecordClear, h => h.Record, (h, value) => h with { Record = value });
+        ConnectList(FrameRateBox, s => s.Recording.FramesPerSecond, SetRecording<int>((r, value) => r with { FramesPerSecond = value }), ParseNumber);
+        ConnectList(RecordingSoundBox, s => s.Recording.Sound, SetRecording<SoundSource>((r, value) => r with { Sound = value }), Enum.Parse<SoundSource>);
+        ConnectCheck(MicrophoneBox, s => s.Recording.Microphone, SetRecording<bool>((r, value) => r with { Microphone = value }));
+        ConnectCheck(RecordingCursorBox, s => s.Recording.IncludeCursor, SetRecording<bool>((r, value) => r with { IncludeCursor = value }));
 
         _refresh.Add(_ => PrintScreenBox.IsChecked = !PrintScreenKey.OpensSnippingTool);
         ConnectClick(PrintScreenBox, value => _service.UsePrintScreenAsync(forNitpick: value));
@@ -104,6 +110,9 @@ internal sealed partial class SettingsWindow : Window
     }
 
     #region Controls
+
+    private static Func<AppSettings, T, AppSettings> SetRecording<T>(Func<RecordingSettings, T, RecordingSettings> set) =>
+        (settings, value) => settings with { Recording = set(settings.Recording, value) };
 
     private static int ParseNumber(string text) => int.Parse(text, CultureInfo.InvariantCulture);
 

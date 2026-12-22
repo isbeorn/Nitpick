@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime;
 using Nitpick.Capture;
 using Nitpick.Editor;
 using Nitpick.Imaging;
@@ -51,14 +52,15 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         await _processing;
 
         // A 4K capture needs hundreds of megabytes, and the next one may be hours away. This runs here because
-        // the images stay referenced until ProcessAsync has completed.
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        // the images stay referenced until ProcessAsync has completed. It would stall a running recording.
+        if (GCSettings.LatencyMode != GCLatencyMode.SustainedLowLatency)
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
     public void Dispose() => _device.Dispose();
 
     /// <summary>A missing sound file must not prevent the capture from being saved.</summary>
-    private static void PlaySound(string file)
+    internal static void PlaySound(string file)
     {
         try
         {
@@ -74,7 +76,35 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
 
     private async Task<Shot?> TakeAsync(CaptureCommand command, AppSettings settings)
     {
-        var watch = Stopwatch.StartNew();
+        if (await ChooseAreaAsync(command, settings) is not { } chosen)
+            return null;
+
+        MonitorFrame[] frames = chosen.Frames ?? await GrabAsync(chosen.Monitors, settings.IncludeCursor);
+        return new Shot(DesktopCapture.Compose(chosen.Monitors, frames, chosen.Area), chosen.Game, chosen.InFullscreenGame, DateTime.Now);
+    }
+
+    /// <summary>
+    /// Finds out what a command captures and lets the user draw a region if needed. Returns null if the user
+    /// cancelled, or if another capture is being taken.
+    /// </summary>
+    internal async Task<ChosenArea?> ChooseRecordingAreaAsync(CaptureCommand command, AppSettings settings)
+    {
+        if (_capturing)
+            return null;
+
+        _capturing = true;
+        try
+        {
+            return await ChooseAreaAsync(command, settings);
+        }
+        finally
+        {
+            _capturing = false;
+        }
+    }
+
+    private async Task<ChosenArea?> ChooseAreaAsync(CaptureCommand command, AppSettings settings)
+    {
         List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
         ForegroundApp? app = ForegroundApp.Inspect(monitors);
         GameIdentity? game = Identify(app, settings);
@@ -93,25 +123,30 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         };
 
         await notifier.HideAsync();
-        List<MonitorInfo> covered = area is { } known ? DesktopCapture.Covered(monitors, known) : monitors;
-        MonitorFrame[] frames = await GrabAsync(covered, settings.IncludeCursor);
-        string decision = $"{command} -> {target}, app {app?.Executable ?? "none"}, fullscreen {app?.IsFullscreen}, " +
-            $"game {game?.Name ?? "none"}, grabbed after {watch.ElapsedMilliseconds} ms";
+        string decision = $"{command} -> {target}, app {app?.Executable ?? "none"}, fullscreen {app?.IsFullscreen}, game {game?.Name ?? "none"}";
+        MonitorFrame[]? frames = null;
         if (area is null)
         {
-            area = await RegionOverlay.SelectAsync(_device.Device, covered, frames);
+            frames = await GrabAsync(monitors, settings.IncludeCursor);
+            area = await RegionOverlay.SelectAsync(_device.Device, monitors, frames);
             if (area is null)
             {
                 Log.Write($"{decision}, canceled");
                 return null;
             }
+
             _lastRegion = area;
         }
+        else
+        {
+            monitors = DesktopCapture.Covered(monitors, area.Value);
+        }
+
+        Log.Write($"{decision}, area {area}");
 
         // A region on the desktop next to a running game does not belong to the game.
         bool showsGame = game is not null && app!.Bounds.Contains(Center(area.Value));
-        Log.Write($"{decision}, area {area}");
-        return new Shot(DesktopCapture.Compose(covered, frames, area.Value), showsGame ? game : null, fullscreenGame, DateTime.Now);
+        return new ChosenArea(area.Value, monitors, frames, showsGame ? game : null, showsGame ? app!.ProcessId : null, fullscreenGame);
     }
 
     /// <summary>Identifies the game. A broken launcher file must not prevent a capture.</summary>

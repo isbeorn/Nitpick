@@ -9,16 +9,21 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly HotkeyWindow _hotkeys = new();
     private readonly Notifier _notifier = new();
     private readonly CaptureService _captures;
+    private readonly RecordingService _recordings;
     private readonly NotifyIcon _icon;
     private readonly SettingsService _settings;
+    private readonly Icon _normalIcon = AppIcon.LoadTrayIcon();
+    private readonly Icon _recordingIcon = AppIcon.CreateRecordingIcon();
 
     internal TrayApplication()
     {
         _captures = new CaptureService(_hotkeys, _notifier, OpenSettings);
+        _recordings = new RecordingService(_captures, _notifier);
+        _recordings.Changed += ShowRecordingState;
         _hotkeys.Pressed += command => Capture(command);
         _icon = new NotifyIcon
         {
-            Icon = AppIcon.LoadTrayIcon(),
+            Icon = _normalIcon,
             Text = "Nitpick",
             ContextMenuStrip = CreateMenu(),
             Visible = true,
@@ -26,7 +31,7 @@ internal sealed class TrayApplication : ApplicationContext
         _icon.MouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left)
-                Capture(CaptureCommand.Region);
+                Capture(_recordings.IsRecording ? CaptureCommand.Record : CaptureCommand.Region);
         };
 
         _settings = new SettingsService(_hotkeys, _notifier);
@@ -40,6 +45,9 @@ internal sealed class TrayApplication : ApplicationContext
         {
             _settings.Dispose();
             _icon.Dispose();
+            _normalIcon.Dispose();
+            _recordingIcon.Dispose();
+            _recordings.Dispose();
             _captures.Dispose();
             _hotkeys.Dispose();
         }
@@ -54,10 +62,18 @@ internal sealed class TrayApplication : ApplicationContext
     {
         try
         {
-            if (command == CaptureCommand.EditLast)
-                _captures.EditLast();
-            else
-                await _captures.RunAsync(command, _settings.Current, delay);
+            switch (command)
+            {
+                case CaptureCommand.EditLast:
+                    _captures.EditLast();
+                    break;
+                case CaptureCommand.Record or CaptureCommand.RecordRegion or CaptureCommand.RecordScreen:
+                    await _recordings.ToggleAsync(command, _settings.Current);
+                    break;
+                default:
+                    await _captures.RunAsync(command, _settings.Current, delay);
+                    break;
+            }
         }
         catch (Exception exception)
         {
@@ -69,8 +85,17 @@ internal sealed class TrayApplication : ApplicationContext
     /// <summary>Exits unless the user wants to keep an editor with unsaved edits open.</summary>
     private async void Exit()
     {
-        if (await EditorLauncher.CloseAllAsync())
-            ExitThread();
+        if (!await EditorLauncher.CloseAllAsync())
+            return;
+
+        await _recordings.StopAsync();
+        ExitThread();
+    }
+
+    private void ShowRecordingState()
+    {
+        _icon.Icon = _recordings.IsRecording ? _recordingIcon : _normalIcon;
+        _icon.Text = _recordings.IsRecording ? "Nitpick is recording. Click to stop." : "Nitpick";
     }
 
     private void Try(Action action)
@@ -91,12 +116,19 @@ internal sealed class TrayApplication : ApplicationContext
         var delayed = new ToolStripMenuItem("Capture region after delay", null, (_, _) =>
             Capture(CaptureCommand.Region, TimeSpan.FromSeconds(_settings.Current.DelaySeconds)));
         var editLast = new ToolStripMenuItem("Edit last capture", null, (_, _) => Capture(CaptureCommand.EditLast));
+        var recordRegion = new ToolStripMenuItem("Record region", null, (_, _) => Capture(CaptureCommand.RecordRegion));
+        var recordScreen = new ToolStripMenuItem("Record screen", null, (_, _) => Capture(CaptureCommand.RecordScreen));
+        var stopRecording = new ToolStripMenuItem("Stop recording", null, (_, _) => Capture(CaptureCommand.Record));
         var menu = new ContextMenuStrip();
         menu.Items.AddRange(
         [
             new ToolStripMenuItem("Capture region", null, (_, _) => Capture(CaptureCommand.Region)),
             new ToolStripMenuItem("Capture screen", null, (_, _) => Capture(CaptureCommand.Screen)),
             delayed,
+            new ToolStripSeparator(),
+            recordRegion,
+            recordScreen,
+            stopRecording,
             new ToolStripSeparator(),
             editLast,
             new ToolStripMenuItem("Open folder", null, (_, _) => Try(() => Shell.OpenCaptures(_settings.Current.Folder))),
@@ -108,6 +140,8 @@ internal sealed class TrayApplication : ApplicationContext
         {
             delayed.Text = $"Capture region in {_settings.Current.DelaySeconds} seconds";
             editLast.Enabled = _captures.Last is not null;
+            recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
+            stopRecording.Visible = _recordings.IsRecording;
         };
         return menu;
     }

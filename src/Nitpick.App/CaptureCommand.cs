@@ -13,6 +13,11 @@ internal enum CaptureCommand
     Region,
     Screen,
 
+    /// <summary>Starts recording a region, or the whole monitor in a fullscreen game. Stops a running recording.</summary>
+    Record,
+    RecordRegion,
+    RecordScreen,
+
     /// <summary>Opens the most recent capture in the editor. Captures nothing.</summary>
     EditLast,
 }

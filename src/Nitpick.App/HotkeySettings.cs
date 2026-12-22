@@ -13,4 +13,7 @@ internal sealed record HotkeySettings
     public string RepeatRegion { get; init; } = "";
 
     public string EditLast { get; init; } = "";
+
+    /// <summary>Starts and stops a recording.</summary>
+    public string Record { get; init; } = "Ctrl+Alt+PrintScreen";
 }

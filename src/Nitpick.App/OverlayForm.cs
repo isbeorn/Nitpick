@@ -55,8 +55,7 @@ internal sealed class OverlayForm : Form
 
         int disabled = 1;
         _ = DwmSetWindowAttribute(Handle, DwmTransitionsForceDisabled, in disabled, sizeof(int));
-        _ = GetDpiForMonitor(monitor.Handle, 0, out uint dpi, out _);
-        _scale = dpi / 96f;
+        _scale = MonitorScale.Get(monitor);
 
         _swapChain = graphics.Dxgi.CreateSwapChainForHwnd(graphics.Device, Handle, new SwapChainDescription1(
             (uint)_bounds.Width,
@@ -258,7 +257,4 @@ internal sealed class OverlayForm : Form
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint window, int attribute, in int value, int size);
-
-    [DllImport("shcore.dll")]
-    private static extern int GetDpiForMonitor(nint monitor, int type, out uint dpiX, out uint dpiY);
 }

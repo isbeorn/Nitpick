@@ -45,6 +45,8 @@ internal sealed record AppSettings
     /// <summary>Delay of the "Capture region after delay" command.</summary>
     public int DelaySeconds { get; init; } = 3;
 
+    public RecordingSettings Recording { get; init; } = new();
+
     public HotkeySettings Hotkeys { get; init; } = new();
 
     /// <summary>Corrections to game detection, matched by full executable path.</summary>
