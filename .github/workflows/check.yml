@@ -25,4 +25,10 @@ jobs:
 
       # Runners have no hardware video encoder, so tests that need one skip themselves.
       - name: Test
-        run: dotnet test Nitpick.slnx -c Release --no-build
+        run: |
+          dotnet test Nitpick.slnx -c Release --no-build | Tee-Object -Variable output
+          $code = $LASTEXITCODE
+
+          # Names the failed tests on the page of the run.
+          $output | Select-String '^\s+Failed ' | ForEach-Object { "::error::$($_.Line.Trim())" }
+          exit $code

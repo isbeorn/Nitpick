@@ -7,9 +7,11 @@ namespace Nitpick.Recording.Tests;
 internal static class SoundTestFiles
 {
     /// <summary>Writes a recording as the app does, with a small empty picture of the same length as the sound.</summary>
+    /// <remarks>Ignores the calling test on a PC without a hardware video encoder.</remarks>
     /// <param name="sound">Interleaved 48 kHz stereo samples, or null for a recording without sound.</param>
     internal static void WriteRecording(string path, float[]? sound, double seconds)
     {
+        _ = Gpu.Device;
         using var device = new GraphicsCaptureDevice(forVideo: true);
         var video = new VideoSettings(VideoCodec.Hevc, 192, 128, 30, IsHdr: false, BitsPerSecond: 2_000_000);
         using var writer = new ClipWriter(path, device.Device, video, sound is null ? 0 : 192_000, ClipPurpose.Master);
