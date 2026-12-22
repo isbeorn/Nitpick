@@ -35,6 +35,18 @@ Press one key to start recording and again to stop. A clip can show a region or 
 - The original recording is kept until you export or delete it.
 - A recording stops by itself after 5 minutes. You can change the limit or turn it off.
 
+## Hindsight
+
+Hindsight saves a moment that is already over. It keeps the last 60 seconds of a fullscreen game in memory. Press `Alt+F10` after something happened, and those seconds become a clip.
+
+Hindsight is off at first. Turn it on in the menu of the tray icon or in **Settings > Games**.
+
+- It runs only while a fullscreen game has the focus. When you switch to another window, it pauses, and your desktop does not become part of the clip.
+- You can keep 15 seconds to 5 minutes. In 4K at 60 frames per second, 60 seconds need about 600 MB of memory. Nothing is written to the drive until you save.
+- Clips have the same quality and sound as other recordings. If you record the microphone, it stays on while Hindsight runs.
+- You can leave out single games in **Settings > Games**.
+- `Alt+F10` is also a hotkey of the NVIDIA overlay. If both are on, change one of them.
+
 ## Default hotkeys
 
 | Key | On the desktop | In a fullscreen game |
@@ -43,8 +55,9 @@ Press one key to start recording and again to stop. A clip can show a region or 
 | `Ctrl+Shift+PrtScn` | Capture the whole screen | Select a region |
 | `Alt+PrtScn` | Capture the active window | Capture the active window |
 | `Ctrl+Alt+PrtScn` | Record a region, or stop | Record the whole screen, or stop |
+| `Alt+F10` | Save the last moments of the previous game | Save the last moments of the game |
 
-You can change every hotkey in the settings. The tray icon offers the same commands, and a click on it selects a region.
+`Alt+F10` only works while Hindsight is on. You can change every hotkey in the settings. The tray icon offers the same commands, and a click on it selects a region.
 
 ![The settings window next to the menu of the tray icon](docs/images/settings-and-tray.png)
 

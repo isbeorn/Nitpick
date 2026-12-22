@@ -18,6 +18,9 @@ internal enum CaptureCommand
     RecordRegion,
     RecordScreen,
 
+    /// <summary>Saves what <see cref="HindsightService"/> kept of a game.</summary>
+    SaveHindsight,
+
     /// <summary>Opens the most recent capture in the editor. Captures nothing.</summary>
     EditLast,
 }

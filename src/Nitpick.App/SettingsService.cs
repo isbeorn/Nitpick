@@ -39,6 +39,9 @@ internal sealed class SettingsService : IDisposable
         _watcher.EnableRaisingEvents = true;
     }
 
+    /// <summary>Other settings are in effect. Raised on the UI thread.</summary>
+    internal event Action? Changed;
+
     /// <summary>The settings in effect. Immutable, so any thread may read them.</summary>
     internal AppSettings Current { get; private set; } = new();
 
@@ -80,7 +83,7 @@ internal sealed class SettingsService : IDisposable
 
     private static void Validate(AppSettings settings)
     {
-        HotkeyMap.Build(settings.Hotkeys);
+        HotkeyMap.Build(settings);
         if (string.IsNullOrWhiteSpace(settings.Folder))
             throw new FormatException("The screenshots folder is missing.");
         if (string.IsNullOrWhiteSpace(settings.Recording.Folder))
@@ -92,6 +95,8 @@ internal sealed class SettingsService : IDisposable
             throw new FormatException("Recordings need 30 or 60 frames per second.");
         if (settings.Recording.MaxMinutes < 0)
             throw new FormatException("The time limit for recordings cannot be negative.");
+        if (settings.Hindsight.Seconds is < 5 or > 600)
+            throw new FormatException("Hindsight can keep 5 to 600 seconds.");
         IReadOnlyList<ExportPreset> presets = settings.Recording.OfferedPresets;
         foreach (ExportPreset preset in presets)
             Validate(preset);
@@ -167,12 +172,13 @@ internal sealed class SettingsService : IDisposable
         Validate(settings);
         Current = settings;
         _appliedText = text;
+        Changed?.Invoke();
         return RegisterHotkeys();
     }
 
     private string? RegisterHotkeys()
     {
-        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current.Hotkeys));
+        List<Hotkey> taken = _hotkeys.Register(_hotkeysPaused ? [] : HotkeyMap.Build(Current));
         if (taken.Count == 0)
             return null;
 

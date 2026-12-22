@@ -30,6 +30,8 @@ internal sealed partial class GameRow : UserControl
         };
         GameBox.Checked += (_, _) => SaveIsGame(true);
         GameBox.Unchecked += (_, _) => SaveIsGame(false);
+        HindsightBox.Checked += (_, _) => SaveHindsight(true);
+        HindsightBox.Unchecked += (_, _) => SaveHindsight(false);
         CurveBox.SelectionChanged += (_, _) =>
         {
             if (_showing || CurveBox.SelectedItem is not ComboBoxItem { Tag: string tag })
@@ -59,6 +61,8 @@ internal sealed partial class GameRow : UserControl
         string tag = game.Curve?.ToString() ?? "";
         CurveBox.SelectedItem = CurveBox.Items.Cast<ComboBoxItem>().First(i => (string)i.Tag == tag);
         GameBox.IsChecked = game.IsGame;
+        HindsightBox.IsChecked = game.Hindsight;
+        HindsightBox.IsEnabled = game.IsGame;
         NameBox.IsEnabled = game.IsGame;
         CurveBox.IsEnabled = game.IsGame;
         _showing = false;
@@ -68,6 +72,12 @@ internal sealed partial class GameRow : UserControl
     {
         if (!_showing)
             Changed?.Invoke(game => game with { IsGame = isGame });
+    }
+
+    private void SaveHindsight(bool isOn)
+    {
+        if (!_showing)
+            Changed?.Invoke(game => game with { Hindsight = isOn });
     }
 
     private void SaveName()

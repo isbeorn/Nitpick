@@ -7,7 +7,7 @@ using Vortice.DXGI;
 
 namespace Nitpick.Recording;
 
-/// <summary>Records a monitor or a part of it into a high-quality MP4 file, on a thread of its own.</summary>
+/// <summary>Records a monitor or a part of it in high quality, on a thread of its own.</summary>
 public sealed class ScreenRecorder : IDisposable
 {
     /// <summary>Bit rate of 4K at 60 fps. Other sizes get the same number of bits per pixel.</summary>
@@ -23,6 +23,7 @@ public sealed class ScreenRecorder : IDisposable
     private static readonly TimeSpan FrameDelay = TimeSpan.FromMilliseconds(40);
 
     private readonly RecordingOptions _options;
+    private readonly Func<ID3D11Device, VideoSettings, bool, IRecordingOutput> _open;
     private readonly PixelRect _area;
     private readonly VideoSettings _video;
     private readonly GraphicsCaptureDevice _device = new(forVideo: true);
@@ -32,10 +33,23 @@ public sealed class ScreenRecorder : IDisposable
     private volatile bool _stopping;
     private long _framesWritten;
 
-    /// <summary>Starts recording.</summary>
-    public ScreenRecorder(RecordingOptions options)
+    /// <summary>Starts recording into an MP4 file.</summary>
+    public ScreenRecorder(RecordingOptions options, string path)
+        : this(options, (device, video, hasSound) => new ClipWriter(path, device, video, hasSound ? SoundBitsPerSecond : 0, ClipPurpose.Master))
+    {
+    }
+
+    /// <summary>Starts recording into memory. Only one recorder may fill the buffer at a time.</summary>
+    public ScreenRecorder(RecordingOptions options, ReplayBuffer buffer)
+        : this(options, (device, video, hasSound) => new ReplayWriter(buffer, device, video, hasSound))
+    {
+    }
+
+    /// <param name="open">Creates the output for a device, a format, and whether there is sound.</param>
+    private ScreenRecorder(RecordingOptions options, Func<ID3D11Device, VideoSettings, bool, IRecordingOutput> open)
     {
         _options = options;
+        _open = open;
         _area = RecordingArea.Fit(options.Area, options.Monitor.Bounds);
         double bits = BitsPerPixel * _area.Width * _area.Height * options.FramesPerSecond;
         _video = new VideoSettings(
@@ -49,7 +63,7 @@ public sealed class ScreenRecorder : IDisposable
         _thread.Start();
     }
 
-    /// <summary>Completes when the file is finished, or fails if recording stopped with an error.</summary>
+    /// <summary>Completes when the output is finished, or fails if recording stopped with an error.</summary>
     public Task<RecordingStatistics> Completion => _result.Task;
 
     /// <summary>Length of the clip so far. Zero until the first frame is recorded.</summary>
@@ -82,7 +96,7 @@ public sealed class ScreenRecorder : IDisposable
         ID3D11Device device = _device.Device;
         bool hasSound = _options.Sound != SoundSource.None || _options.Microphone;
         using SoundRecorder? sound = hasSound ? new SoundRecorder(_options.Sound, _options.ProcessId, _options.Microphone) : null;
-        using var writer = new ClipWriter(_options.Path, device, _video, hasSound ? SoundBitsPerSecond : 0, ClipPurpose.Master);
+        using IRecordingOutput writer = _open(device, _video, hasSound);
         using var converter = new FrameConverter(device, _video.Width, _video.Height, _video.IsHdr);
         using ID3D11Texture2D newest = device.CreateTexture2D(new Texture2DDescription(
             Format.R16G16B16A16_Float, (uint)_video.Width, (uint)_video.Height, mipLevels: 1, bindFlags: BindFlags.ShaderResource));

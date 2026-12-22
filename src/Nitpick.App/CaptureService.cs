@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime;
 using Nitpick.Capture;
 using Nitpick.Editor;
 using Nitpick.Imaging;
@@ -52,9 +51,8 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         await _processing;
 
         // A 4K capture needs hundreds of megabytes, and the next one may be hours away. This runs here because
-        // the images stay referenced until ProcessAsync has completed. It would stall a running recording.
-        if (GCSettings.LatencyMode != GCLatencyMode.SustainedLowLatency)
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        // the images stay referenced until ProcessAsync has completed.
+        MemoryCleaner.Clean();
     }
 
     /// <summary>Saves and copies a frame of a recording like a new capture, and opens it in the editor.</summary>
@@ -116,7 +114,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
     {
         List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
         ForegroundApp? app = ForegroundApp.Inspect(monitors);
-        GameIdentity? game = Identify(app, settings);
+        GameIdentity? game = _games.Identify(app, settings.Games);
         bool fullscreenGame = game is not null && app!.IsFullscreen;
         CaptureTarget target = CapturePlan.Choose(command, fullscreenGame, settings.FullScreenInGames, _lastRegion is not null);
         if (target == CaptureTarget.ActiveWindow && app is null)
@@ -156,23 +154,6 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         // A region on the desktop next to a running game does not belong to the game.
         bool showsGame = game is not null && app!.Bounds.Contains(Center(area.Value));
         return new ChosenArea(area.Value, monitors, frames, showsGame ? game : null, showsGame ? app!.ProcessId : null, fullscreenGame);
-    }
-
-    /// <summary>Identifies the game. A broken launcher file must not prevent a capture.</summary>
-    private GameIdentity? Identify(ForegroundApp? app, AppSettings settings)
-    {
-        if (app?.Executable is not { } executable)
-            return null;
-
-        try
-        {
-            return _games.Identify(executable, settings.Games);
-        }
-        catch (Exception exception)
-        {
-            Log.Write($"Game detection failed for {executable}: {exception}");
-            return null;
-        }
     }
 
     private async Task<MonitorFrame[]> GrabAsync(List<MonitorInfo> monitors, bool includeCursor)

@@ -16,4 +16,7 @@ internal sealed record HotkeySettings
 
     /// <summary>Starts and stops a recording.</summary>
     public string Record { get; init; } = "Ctrl+Alt+PrintScreen";
+
+    /// <summary>Saves the last moments of a game. Only in use while Hindsight is on.</summary>
+    public string SaveHindsight { get; init; } = "Alt+F10";
 }

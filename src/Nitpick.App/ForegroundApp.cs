@@ -18,6 +18,15 @@ internal sealed record ForegroundApp(string? Executable, int ProcessId, PixelRec
     private static readonly string[] ShellClasses =
         ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "XamlExplorerHostIslandWindow"];
 
+    /// <summary>Returns what identifies the foreground window and its place. Much faster than <see cref="Inspect"/>.</summary>
+    internal static (nint Window, PixelRect Bounds) Peek()
+    {
+        nint window = GetForegroundWindow();
+        return GetWindowRect(window, out Rect rect)
+            ? (window, new PixelRect(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top))
+            : (window, default);
+    }
+
     /// <summary>Returns the foreground app, or null if the desktop or another part of the shell is active.</summary>
     internal static ForegroundApp? Inspect(IReadOnlyList<MonitorInfo> monitors)
     {
@@ -79,6 +88,9 @@ internal sealed record ForegroundApp(string? Executable, int ProcessId, PixelRec
 
     [DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(nint window, out Rect rect);
 
     [DllImport("user32.dll")]
     private static extern bool IsZoomed(nint window);

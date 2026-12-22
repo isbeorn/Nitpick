@@ -4,8 +4,9 @@ namespace Nitpick.App;
 internal static class HotkeyMap
 {
     /// <exception cref="FormatException">A setting is not a valid hotkey.</exception>
-    internal static Dictionary<Hotkey, CaptureCommand> Build(HotkeySettings settings)
+    internal static Dictionary<Hotkey, CaptureCommand> Build(AppSettings app)
     {
+        HotkeySettings settings = app.Hotkeys;
         var map = new Dictionary<Hotkey, CaptureCommand>();
         Add(settings.Capture, CaptureCommand.Automatic);
         Add(settings.AlternateCapture, CaptureCommand.Alternate);
@@ -13,6 +14,8 @@ internal static class HotkeyMap
         Add(settings.RepeatRegion, CaptureCommand.RepeatRegion);
         Add(settings.EditLast, CaptureCommand.EditLast);
         Add(settings.Record, CaptureCommand.Record);
+        if (app.Hindsight.IsOn)
+            Add(settings.SaveHindsight, CaptureCommand.SaveHindsight);
 
         // Games use Shift and Ctrl for movement, so holding one must not block the capture key.
         if (settings.Capture.Length > 0 && Hotkey.Parse(settings.Capture) is { Modifiers: HotkeyModifiers.None } capture)

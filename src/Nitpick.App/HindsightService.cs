@@ -1,0 +1,287 @@
+using System.Diagnostics;
+using Microsoft.Win32;
+using Nitpick.Capture;
+using Nitpick.Recording;
+
+namespace Nitpick.App;
+
+/// <summary>
+/// Hindsight: keeps the last moments of the fullscreen game that has the focus in memory, and saves them on request.
+/// All members belong to the UI thread.
+/// </summary>
+internal sealed class HindsightService : IDisposable
+{
+    /// <summary>How long the last moments of a closed game can still be saved, for example after it crashed.</summary>
+    private const int KeepAfterGame = 60_000;
+
+    private const long FreeSpaceToKeep = 1_000_000_000;
+
+    private readonly SettingsService _settings;
+    private readonly RecordingService _recordings;
+    private readonly ClipLibrary _library;
+    private readonly Notifier _notifier;
+    private readonly GameLibrary _games = new();
+    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
+    private ForegroundHook? _hook;
+
+    /// <summary>The window that was inspected last, and the game found there.</summary>
+    private (nint, Imaging.PixelRect)? _inspected;
+    private ActiveGame? _active;
+
+    private ScreenRecorder? _recorder;
+    private AppSettings? _used;
+
+    /// <summary>What the buffer shows, and when that game last had the focus.</summary>
+    private ActiveGame? _kept;
+    private ReplayBuffer? _buffer;
+    private TimeSpan _length;
+    private long _lastSeen;
+
+    /// <summary>A game that cannot be recorded, so it is not tried again every second.</summary>
+    private ActiveGame? _failed;
+    private Task _saving = Task.CompletedTask;
+
+    internal HindsightService(SettingsService settings, RecordingService recordings, ClipLibrary library, Notifier notifier)
+    {
+        _settings = settings;
+        _recordings = recordings;
+        _library = library;
+        _notifier = notifier;
+        _timer.Tick += (_, _) => Check();
+        settings.Changed += ApplySettings;
+        recordings.Changed += Check;
+        SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
+        ApplySettings();
+    }
+
+    /// <summary>A replay was saved. The second argument tells whether a fullscreen game has the focus.</summary>
+    internal event Action<RecordedClip, bool>? Finished;
+
+    /// <summary>How much <see cref="SaveAsync"/> would save now.</summary>
+    internal TimeSpan Available
+    {
+        get
+        {
+            TimeSpan available = _buffer?.Available ?? TimeSpan.Zero;
+            return available < _length ? available : _length;
+        }
+    }
+
+    /// <summary>Saves the last moments of the current game, or of the previous one if no game has the focus.</summary>
+    internal async Task SaveAsync()
+    {
+        if (!_saving.IsCompleted)
+            return;
+
+        if (_buffer is not { } buffer || Available == TimeSpan.Zero)
+        {
+            _notifier.ShowProblem("Nothing to save yet", "Hindsight keeps the last moments of fullscreen games.");
+            return;
+        }
+
+        _saving = SaveAsync(buffer, _kept!, _settings.Current);
+        await _saving;
+    }
+
+    /// <summary>Waits until a replay that is being saved is complete.</summary>
+    internal Task FinishAsync() => _saving.ContinueWith(static _ => { }, TaskScheduler.Default);
+
+    public void Dispose()
+    {
+        SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
+        _timer.Dispose();
+        _hook?.Dispose();
+        _recorder?.Dispose();
+        _buffer?.Dispose();
+    }
+
+    private async Task SaveAsync(ReplayBuffer buffer, ActiveGame game, AppSettings settings)
+    {
+        bool inGame = _active is not null;
+        string folder = settings.Recording.ScratchFolder;
+        RecordedClip clip = _library.Prepare(
+            new RecordedClip
+            {
+                Game = game.Game.Name,
+                Time = DateTime.Now - buffer.Available,
+                SdrWhiteNits = game.Monitor.SdrWhiteNits,
+                Curve = game.Game.Curve ?? settings.GameCurve,
+            },
+            folder);
+        TimeSpan length;
+        try
+        {
+            if (FreeSpace.In(folder) < buffer.Size + FreeSpaceToKeep)
+                throw new InvalidOperationException($"There is not enough free space in {folder}");
+
+            // At once, because it confirms which moment is saved.
+            if (settings.PlaySound)
+                CaptureService.PlaySound(settings.SoundFile);
+            length = await buffer.SaveAsync(clip.File);
+        }
+        catch
+        {
+            _library.Discard(clip);
+            throw;
+        }
+
+        Log.Write($"Hindsight saved {length.TotalSeconds:0.0} s of {game.Game.Name}: {clip.File}");
+        if (inGame)
+            ShowMessage(game.Monitor, $"Saved the last {HindsightSettings.Describe(length < _length ? length : _length)}");
+        Finished?.Invoke(_library.Add(clip, length), inGame);
+    }
+
+    #region Following the game
+
+    private void ApplySettings()
+    {
+        AppSettings settings = _settings.Current;
+        bool isOn = settings.Hindsight.IsOn;
+        _timer.Enabled = isOn;
+        if (!isOn)
+        {
+            _hook?.Dispose();
+            _hook = null;
+            _recorder?.Stop();
+            _active = null;
+            Release();
+            return;
+        }
+
+        _hook ??= new ForegroundHook(Check);
+        if (settings.Recording != _used?.Recording || settings.Hindsight != _used.Hindsight)
+            _recorder?.Stop();
+        Inspect();
+    }
+
+    private void OnDisplaysChanged(object? sender, EventArgs e) => Inspect();
+
+    /// <summary>Checks again even if the window is the same.</summary>
+    private void Inspect()
+    {
+        _inspected = null;
+        _failed = null;
+        Check();
+    }
+
+    /// <summary>Starts or stops recording depending on what has the focus.</summary>
+    private void Check()
+    {
+        if (!_timer.Enabled)
+            return;
+
+        FindGame();
+        if (_active is not null && _active.ProcessId == _kept?.ProcessId)
+            _lastSeen = Environment.TickCount64;
+        else if (_kept is not null && Environment.TickCount64 - _lastSeen > KeepAfterGame && !IsRunning(_kept.ProcessId))
+            Release();
+
+        // The recorder calls this method again when it has ended.
+        if (_recorder is not null)
+        {
+            if (_active != _kept || _recordings.IsRecording)
+                _recorder.Stop();
+        }
+        else if (_active is not null && _active != _failed && !_recordings.IsRecording)
+        {
+            Record(_active, _settings.Current);
+        }
+    }
+
+    private void FindGame()
+    {
+        (nint, Imaging.PixelRect) window = ForegroundApp.Peek();
+        if (window == _inspected)
+            return;
+
+        _inspected = window;
+        _active = null;
+        List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
+        if (ForegroundApp.Inspect(monitors) is not { IsFullscreen: true } app)
+            return;
+
+        if (_games.Identify(app, _settings.Current.Games) is { Hindsight: true } game)
+            _active = new ActiveGame(app.ProcessId, game, monitors.First(m => app.Bounds.Intersect(m.Bounds) == m.Bounds));
+    }
+
+    private async void Record(ActiveGame game, AppSettings settings)
+    {
+        bool isNew = game.ProcessId != _kept?.ProcessId;
+        if (isNew || _length != settings.Hindsight.Length)
+        {
+            _buffer?.Dispose();
+            _length = settings.Hindsight.Length;
+            _buffer = new ReplayBuffer(_length);
+        }
+
+        _kept = game;
+        _used = settings;
+        _lastSeen = Environment.TickCount64;
+        MemoryCleaner.BeginRecording();
+        try
+        {
+            RecordingSettings recording = settings.Recording;
+            var options = new RecordingOptions(
+                game.Monitor, game.Monitor.Bounds, recording.FramesPerSecond, recording.IncludeCursor, recording.Sound, game.ProcessId, recording.Microphone);
+            using var recorder = new ScreenRecorder(options, _buffer!);
+            _recorder = recorder;
+            Log.Write($"Hindsight follows {game.Game.Name}");
+            if (isNew)
+            {
+                string key = settings.Hotkeys.SaveHindsight;
+                ShowMessage(game.Monitor, key.Length == 0
+                    ? "Hindsight is on"
+                    : $"Hindsight is on. {key} saves the last {HindsightSettings.Describe(_length)}.");
+            }
+
+            RecordingStatistics statistics = await recorder.Completion;
+            Log.Write($"Hindsight paused: {statistics}");
+        }
+        catch (Exception exception)
+        {
+            _failed = game;
+            Log.Write($"Hindsight failed for {game.Game.Name}: {exception}");
+            _notifier.ShowProblem("Hindsight stopped working", exception.Message);
+        }
+        finally
+        {
+            _recorder = null;
+            MemoryCleaner.EndRecording();
+        }
+
+        // The recorder also ends by itself when the resolution changes.
+        _inspected = null;
+        Check();
+    }
+
+    private void Release()
+    {
+        _buffer?.Dispose();
+        _buffer = null;
+        _kept = null;
+    }
+
+    private void ShowMessage(MonitorInfo monitor, string text)
+    {
+        if (_settings.Current.Hindsight.Messages)
+            GameMessage.Show(monitor, text);
+    }
+
+    private static bool IsRunning(int processId)
+    {
+        try
+        {
+            using Process process = Process.GetProcessById(processId);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    #endregion
+
+    /// <summary>A fullscreen game with the focus.</summary>
+    private sealed record ActiveGame(int ProcessId, GameIdentity Game, MonitorInfo Monitor);
+}

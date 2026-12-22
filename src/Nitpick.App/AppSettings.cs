@@ -47,6 +47,8 @@ internal sealed record AppSettings
 
     public RecordingSettings Recording { get; init; } = new();
 
+    public HindsightSettings Hindsight { get; init; } = new();
+
     public HotkeySettings Hotkeys { get; init; } = new();
 
     /// <summary>Corrections to game detection, matched by full executable path.</summary>

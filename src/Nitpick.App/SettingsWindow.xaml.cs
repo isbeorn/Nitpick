@@ -66,10 +66,15 @@ internal sealed partial class SettingsWindow : Window
         ConnectHotkey(RepeatKey, RepeatClear, h => h.RepeatRegion, (h, value) => h with { RepeatRegion = value });
         ConnectHotkey(EditKey, EditClear, h => h.EditLast, (h, value) => h with { EditLast = value });
         ConnectHotkey(RecordKey, RecordClear, h => h.Record, (h, value) => h with { Record = value });
+        ConnectHotkey(HindsightKey, HindsightClear, h => h.SaveHindsight, (h, value) => h with { SaveHindsight = value });
         ConnectList(FrameRateBox, s => s.Recording.FramesPerSecond, SetRecording<int>((r, value) => r with { FramesPerSecond = value }), ParseNumber);
         ConnectList(MaxMinutesBox, s => s.Recording.MaxMinutes, SetRecording<int>((r, value) => r with { MaxMinutes = value }), ParseNumber);
         ConnectList(RecordingSoundBox, s => s.Recording.Sound, SetRecording<SoundSource>((r, value) => r with { Sound = value }), Enum.Parse<SoundSource>);
         ConnectCheck(TimerInGamesBox, s => s.Recording.TimerInGames, SetRecording<bool>((r, value) => r with { TimerInGames = value }));
+        ConnectCheck(HindsightBox, s => s.Hindsight.IsOn, SetHindsight<bool>((h, value) => h with { IsOn = value }));
+        ConnectList(HindsightLengthBox, s => s.Hindsight.Seconds, SetHindsight<int>((h, value) => h with { Seconds = value }), ParseNumber);
+        ConnectCheck(HindsightMessagesBox, s => s.Hindsight.Messages, SetHindsight<bool>((h, value) => h with { Messages = value }));
+        _refresh.Add(settings => HindsightLengthRow.IsEnabled = HindsightMessagesRow.IsEnabled = settings.Hindsight.IsOn);
         PresetsButton.Click += (_, _) => EditPresets();
         ConnectCheck(MicrophoneBox, s => s.Recording.Microphone, SetRecording<bool>((r, value) => r with { Microphone = value }));
         ConnectCheck(RecordingCursorBox, s => s.Recording.IncludeCursor, SetRecording<bool>((r, value) => r with { IncludeCursor = value }));
@@ -126,6 +131,9 @@ internal sealed partial class SettingsWindow : Window
 
     private static Func<AppSettings, T, AppSettings> SetRecording<T>(Func<RecordingSettings, T, RecordingSettings> set) =>
         (settings, value) => settings with { Recording = set(settings.Recording, value) };
+
+    private static Func<AppSettings, T, AppSettings> SetHindsight<T>(Func<HindsightSettings, T, HindsightSettings> set) =>
+        (settings, value) => settings with { Hindsight = set(settings.Hindsight, value) };
 
     private static int ParseNumber(string text) => int.Parse(text, CultureInfo.InvariantCulture);
 

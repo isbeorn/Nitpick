@@ -13,6 +13,23 @@ internal sealed partial class GameLibrary
 
     private readonly Dictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Returns the game an app is, or null. A broken launcher file must not prevent a capture.</summary>
+    internal GameIdentity? Identify(ForegroundApp? app, IReadOnlyList<GameOverride> overrides)
+    {
+        if (app?.Executable is not { } executable)
+            return null;
+
+        try
+        {
+            return Identify(executable, overrides);
+        }
+        catch (Exception exception)
+        {
+            Log.Write($"Game detection failed for {executable}: {exception}");
+            return null;
+        }
+    }
+
     /// <summary>Returns the game an executable belongs to, or null for other apps.</summary>
     internal GameIdentity? Identify(string executable, IReadOnlyList<GameOverride> overrides)
     {
@@ -21,7 +38,7 @@ internal sealed partial class GameLibrary
             return null;
 
         string? name = custom is null ? FindName(executable) : custom.Name ?? DetectName(executable);
-        return name is null ? null : new GameIdentity(name, custom?.Curve);
+        return name is null ? null : new GameIdentity(name, custom?.Curve, custom?.Hindsight ?? true);
     }
 
     /// <summary>The name used for an executable that is known to be a game.</summary>

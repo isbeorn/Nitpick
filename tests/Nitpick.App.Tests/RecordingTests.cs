@@ -28,7 +28,7 @@ public sealed class RecordingTests
 
         Assert.That(settings.Hotkeys.Record, Is.EqualTo("Ctrl+Alt+PrintScreen"));
         Assert.That(settings.Recording, Is.EqualTo(new RecordingSettings { FramesPerSecond = 60, Sound = SoundSource.App }));
-        Assert.That(HotkeyMap.Build(settings.Hotkeys)[Hotkey.Parse("Ctrl+Alt+PrintScreen")], Is.EqualTo(CaptureCommand.Record));
+        Assert.That(HotkeyMap.Build(settings)[Hotkey.Parse("Ctrl+Alt+PrintScreen")], Is.EqualTo(CaptureCommand.Record));
     }
 
     [Test]

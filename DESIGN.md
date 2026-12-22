@@ -247,11 +247,24 @@ A recording is first written as a high-quality master and encoded for sharing on
 - Exports use the same names and game subfolders as screenshots, in the videos folder.
 - Masters are temporary and stored in `Scratch` in the videos folder. What Nitpick knows about them stays in its data folder, so they are still found after the videos folder was changed. Closing the editor deletes the master and asks first if the clip was never exported. A master that was never opened, or that the user keeps for later, stays in the tray menu, also after a restart.
 
+### Hindsight
+
+Hindsight is instant replay: it keeps the last moments of a fullscreen game and saves them on request.
+
+- It is off by default, because it needs memory and records without a separate command.
+- It records only while a fullscreen game has the focus. Switching windows pauses it at once, so a replay does not show the desktop. What was kept stays available, and later frames of the same game are joined to it. One minute after the game has closed, it is dropped.
+- A normal recording pauses it, because both would encode the same picture.
+- There is no permanent sign over the game: it could burn into OLED screens and would stay in view for hours. A short message appears when Hindsight starts and after saving. It is not recorded and can be turned off.
+- A replay becomes a master like any other recording. It starts with a key frame, so it can be up to half a second longer than the chosen length.
+- **Memory instead of files**: writing 600 MB per minute all the time would wear out the drive. The encoder's output stays in memory, and saving copies it into an MP4 file without encoding it again. Sound is kept uncompressed and encoded while saving.
+- The buffer uses native memory in chunks that are reused, because .NET's garbage collector would stop the capture for large arrays. Saving keeps its chunks from being reused, so recording continues meanwhile.
+- A file has a single format. When the resolution, HDR, or the frame rate changes, older content is dropped.
+
 ### Formats
 
 - Shared clips are MP4 with AV1 if the graphics card can encode it, because it is the sharpest at the same size and can keep HDR. Without it, clips use H.264, or HEVC to keep HDR. A preset can also ask for one codec. The included H.264 preset is for devices that cannot play AV1.
 - Encoding uses the encoders that Windows provides, on the graphics card that captures. The prototype showed that they store HDR correctly, so ffmpeg is not needed.
-- GIF export and a separate microphone track come later. Instant replay is an open idea.
+- GIF export and a separate microphone track come later.
 
 ## Prototype
 
@@ -284,6 +297,8 @@ Measured on the same PC with an RTX 4090 and a 120 Hz HDR monitor. The `motion` 
 | Are frames dropped in 4K at 60 fps? | No, in every run, including one of 60 seconds |
 | Is motion even? | Yes for games locked to 60 or 120 fps, at 30 and 60 fps. A game with uneven frame times gives repeated frames when it holds a picture longer than one video frame |
 | What does recording cost a game? | About 4% of the frame rate when the GPU is the limit, nothing visible when the game is locked to 60 or 120 fps |
+| What does Hindsight cost a game? | About 7% of the frame rate when the GPU is the limit (68 to 63 fps), nothing visible when the game is locked to 120 fps. Saving causes no slow frames |
+| Does Hindsight keep the desktop out of replays? | Yes. After switching to another window and back, none of the frames showed that window |
 | What does the timer over a game cost? | Nothing measurable. A 120 fps test scene kept its frame times |
 | How fast are exports? | A noisy 60-second 4K HDR clip takes 13 seconds for 20 MB (H.264, 720p60) and 53 seconds in 4K |
 | Do exports respect size limits? | Yes, with noise and with game footage. 30 seconds of Tarkov became 19.8 MB at 900p60, and 17.0 MB at 1080p60 with AV1 |

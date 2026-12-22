@@ -10,6 +10,7 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly Notifier _notifier = new();
     private readonly CaptureService _captures;
     private readonly RecordingService _recordings;
+    private readonly HindsightService _hindsight;
     private readonly ClipService _clips;
     private readonly NotifyIcon _icon;
     private readonly SettingsService _settings;
@@ -40,6 +41,8 @@ internal sealed class TrayApplication : ApplicationContext
         _settings = new SettingsService(_hotkeys, _notifier);
         _clips = new ClipService(library, _captures, _settings, _notifier, OpenSettings);
         _recordings.Finished += _clips.ShowNew;
+        _hindsight = new HindsightService(_settings, _recordings, library, _notifier);
+        _hindsight.Finished += _clips.ShowNew;
         _clips.ShowUnsaved();
         if (_settings.IsFirstStart && PrintScreenKey.OpensSnippingTool)
             _ui.Post(_ => OfferPrintScreen(), null);
@@ -53,6 +56,7 @@ internal sealed class TrayApplication : ApplicationContext
             _icon.Dispose();
             _normalIcon.Dispose();
             _recordingIcon.Dispose();
+            _hindsight.Dispose();
             _recordings.Dispose();
             _captures.Dispose();
             _hotkeys.Dispose();
@@ -76,6 +80,9 @@ internal sealed class TrayApplication : ApplicationContext
                 case CaptureCommand.Record or CaptureCommand.RecordRegion or CaptureCommand.RecordScreen:
                     await _recordings.ToggleAsync(command, _settings.Current);
                     break;
+                case CaptureCommand.SaveHindsight:
+                    await _hindsight.SaveAsync();
+                    break;
                 default:
                     await _captures.RunAsync(command, _settings.Current, delay);
                     break;
@@ -93,8 +100,16 @@ internal sealed class TrayApplication : ApplicationContext
     {
         // This can open one more window, which then asks what to do with the recording.
         await _recordings.StopAsync();
+        await _hindsight.FinishAsync();
         if (await EditorLauncher.CloseAllAsync())
             ExitThread();
+    }
+
+    private async void ToggleHindsight()
+    {
+        string? problem = await _settings.ChangeAsync(s => s with { Hindsight = s.Hindsight with { IsOn = !s.Hindsight.IsOn } });
+        if (problem is not null)
+            _notifier.ShowProblem("Hindsight has a problem", problem);
     }
 
     private void ShowRecordingState()
@@ -124,7 +139,9 @@ internal sealed class TrayApplication : ApplicationContext
         var recordRegion = new TrayMenuItem("Record region", "\uE714", () => Capture(CaptureCommand.RecordRegion));
         var recordScreen = new TrayMenuItem("Record screen", "\uE7F4", () => Capture(CaptureCommand.RecordScreen));
         var stopRecording = new TrayMenuItem("Stop recording", "\uE71A", () => Capture(CaptureCommand.Record), ThemeColors.Red);
-        var unsaved = new TrayMenuItem("Unsaved recordings", "\uE81C") { DropDown = new TrayMenu() };
+        var unsaved = new TrayMenuItem("Unsaved recordings", "\uE8FD") { DropDown = new TrayMenu() };
+        var saveHindsight = new TrayMenuItem("Save the last moments", "\uE74E", () => Capture(CaptureCommand.SaveHindsight));
+        var toggleHindsight = new TrayMenuItem("Turn on Hindsight", "\uE81C", ToggleHindsight);
         var menu = new TrayMenu();
         menu.Items.AddRange(
         [
@@ -136,6 +153,9 @@ internal sealed class TrayApplication : ApplicationContext
             recordScreen,
             stopRecording,
             unsaved,
+            new ToolStripSeparator(),
+            saveHindsight,
+            toggleHindsight,
             new ToolStripSeparator(),
             editLast,
             new TrayMenuItem("Open screenshots folder", "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
@@ -150,6 +170,11 @@ internal sealed class TrayApplication : ApplicationContext
             editLast.Enabled = _captures.Last is not null;
             recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
             stopRecording.Visible = _recordings.IsRecording;
+            TimeSpan available = _hindsight.Available;
+            saveHindsight.Visible = _settings.Current.Hindsight.IsOn;
+            saveHindsight.Enabled = available > TimeSpan.Zero;
+            saveHindsight.Text = $"Save the last {HindsightSettings.Describe(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length)}";
+            toggleHindsight.Text = _settings.Current.Hindsight.IsOn ? "Turn off Hindsight" : "Turn on Hindsight";
             unsaved.Visible = _clips.Unsaved.Count > 0;
             while (unsaved.DropDownItems.Count > 0)
                 unsaved.DropDownItems[0].Dispose();

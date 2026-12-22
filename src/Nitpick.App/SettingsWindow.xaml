@@ -308,10 +308,29 @@
                             Description="A small timer in the corner. It does not appear in the recording.">
               <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
+            <TextBlock Style="{StaticResource Group}" Text="Hindsight" />
+            <app:SettingRow Title="Keep the last moments of fullscreen games"
+                            Description="Press a key after something happened to save it as a clip. Uses the settings of the Recording page.">
+              <CheckBox x:Name="HindsightBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
+            <app:SettingRow x:Name="HindsightLengthRow" Title="Length"
+                            Description="Memory at 4K and 60 frames per second. Smaller resolutions need less.">
+              <ComboBox x:Name="HindsightLengthBox" Width="270">
+                <ComboBoxItem Tag="15" Content="15 seconds (150 MB of memory)" />
+                <ComboBoxItem Tag="30" Content="30 seconds (300 MB of memory)" />
+                <ComboBoxItem Tag="60" Content="60 seconds (600 MB of memory)" />
+                <ComboBoxItem Tag="120" Content="2 minutes (1.2 GB of memory)" />
+                <ComboBoxItem Tag="300" Content="5 minutes (3 GB of memory)" />
+              </ComboBox>
+            </app:SettingRow>
+            <app:SettingRow x:Name="HindsightMessagesRow" Title="Short messages over the game"
+                            Description="When Hindsight starts, and after saving. They do not appear in the clip.">
+              <CheckBox x:Name="HindsightMessagesBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Single games" />
             <DockPanel Margin="0,2,0,12">
               <Button x:Name="AddGameButton" DockPanel.Dock="Right" Content="Add game..." Margin="16,0,0,0" VerticalAlignment="Center" />
-              <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="Most games are detected automatically. Add one to change its name or look, or if the detection is wrong." />
+              <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="Most games are detected automatically. Add one to change its name or look, to leave it out of Hindsight, or if the detection is wrong." />
             </DockPanel>
             <StackPanel x:Name="GameRows" />
           </StackPanel>
@@ -366,6 +385,13 @@
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="RecordKey" Width="212" />
                 <Button x:Name="RecordClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+              </StackPanel>
+            </app:SettingRow>
+            <app:SettingRow Title="Save the last moments of a game"
+                            Description="Only while Hindsight is on">
+              <StackPanel Orientation="Horizontal">
+                <app:HotkeyBox x:Name="HindsightKey" Width="212" />
+                <Button x:Name="HindsightClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
           </StackPanel>

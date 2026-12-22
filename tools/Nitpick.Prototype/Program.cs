@@ -248,8 +248,8 @@ internal static class Program
         };
 
         string path = Path.Combine(CreateOutput(), "recording.mp4");
-        using var recorder = new ScreenRecorder(new RecordingOptions(path, monitor, region ?? monitor.Bounds, framesPerSecond,
-            Sound: source, ProcessId: source == SoundSource.App ? int.Parse(sound) : null, Microphone: microphone));
+        using var recorder = new ScreenRecorder(new RecordingOptions(monitor, region ?? monitor.Bounds, framesPerSecond,
+            Sound: source, ProcessId: source == SoundSource.App ? int.Parse(sound) : null, Microphone: microphone), path);
         var watch = Stopwatch.StartNew();
         recorder.Completion.Wait(time);
         recorder.Stop();

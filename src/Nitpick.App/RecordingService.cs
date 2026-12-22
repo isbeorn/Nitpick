@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime;
 using Nitpick.Capture;
 using Nitpick.Imaging;
 using Nitpick.Recording;
@@ -101,15 +100,13 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
         RecordingSettings recording = settings.Recording;
         SoundSource sound = recording.Sound == SoundSource.App && job.GameProcessId is null ? SoundSource.All : recording.Sound;
         TimeSpan? limit = recording.MaxMinutes == 0 ? null : TimeSpan.FromMinutes(recording.MaxMinutes);
-        GCLatencyMode latency = GCSettings.LatencyMode;
         RecordingStatistics statistics;
         TimeSpan length;
+        MemoryCleaner.BeginRecording();
         try
         {
-            // Garbage collections that stop all threads for long would leave gaps in the recording.
-            GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
             using var recorder = new ScreenRecorder(new RecordingOptions(
-                clip.File, job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone));
+                job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone), clip.File);
             _recorder = recorder;
             Changed?.Invoke();
             using RecordingIndicator? indicator = Show(job, recorder, recording, limit);
@@ -126,7 +123,7 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
         finally
         {
             _recorder = null;
-            GCSettings.LatencyMode = latency;
+            MemoryCleaner.EndRecording();
             Changed?.Invoke();
         }
 

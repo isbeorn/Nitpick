@@ -14,6 +14,7 @@
     <DockPanel>
       <Button x:Name="RemoveButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove these settings. The game is then detected automatically again." />
       <CheckBox x:Name="GameBox" DockPanel.Dock="Right" Content="Is a game" MinWidth="0" Margin="10,0,4,0" ToolTip="Clear this for apps that were mistaken for a game" />
+      <CheckBox x:Name="HindsightBox" DockPanel.Dock="Right" Content="Hindsight" MinWidth="0" Margin="10,0,0,0" ToolTip="Clear this to leave the game out when Hindsight is on" />
       <ComboBox x:Name="CurveBox" DockPanel.Dock="Right" Width="170" Margin="6,0,0,0" ToolTip="HDR to SDR for this game">
         <ComboBoxItem Tag="" Content="Same as other games" />
         <ComboBoxItem Tag="Exact" Content="Exact" />

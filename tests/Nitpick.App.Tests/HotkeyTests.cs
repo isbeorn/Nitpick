@@ -48,7 +48,7 @@ public sealed class HotkeyTests
     [Test]
     public void Build_PlainCaptureKey_AlsoWorksWithMovementKeysHeld()
     {
-        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new HotkeySettings());
+        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new AppSettings());
 
         Assert.That(map[Hotkey.Parse("PrintScreen")], Is.EqualTo(CaptureCommand.Automatic));
         Assert.That(map[Hotkey.Parse("Shift+PrintScreen")], Is.EqualTo(CaptureCommand.Automatic));
@@ -59,7 +59,7 @@ public sealed class HotkeyTests
     [Test]
     public void Build_UserAssignedMovementCombination_IsKept()
     {
-        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new HotkeySettings { RepeatRegion = "Shift+PrintScreen" });
+        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new AppSettings { Hotkeys = new HotkeySettings { RepeatRegion = "Shift+PrintScreen" } });
 
         Assert.That(map[Hotkey.Parse("Shift+PrintScreen")], Is.EqualTo(CaptureCommand.RepeatRegion));
     }
@@ -67,7 +67,7 @@ public sealed class HotkeyTests
     [Test]
     public void Build_SameCombinationTwice_Throws()
     {
-        Assert.That(() => HotkeyMap.Build(new HotkeySettings { RepeatRegion = "PrtScn" }), Throws.TypeOf<FormatException>());
+        Assert.That(() => HotkeyMap.Build(new AppSettings { Hotkeys = new HotkeySettings { RepeatRegion = "PrtScn" } }), Throws.TypeOf<FormatException>());
     }
 
     [TestCase(CaptureCommand.Automatic, false, true, CaptureTarget.DrawnRegion)]
@@ -81,5 +81,14 @@ public sealed class HotkeyTests
         CaptureTarget target = CapturePlan.Choose((CaptureCommand)command, fullscreenGame, fullScreenInGames, hasLastRegion: false);
 
         Assert.That(target, Is.EqualTo((CaptureTarget)expected));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Build_HindsightKey_IsOnlyTakenWhileHindsightIsOn(bool isOn)
+    {
+        Dictionary<Hotkey, CaptureCommand> map = HotkeyMap.Build(new AppSettings { Hindsight = new HindsightSettings { IsOn = isOn } });
+
+        Assert.That(map.ContainsValue(CaptureCommand.SaveHindsight), Is.EqualTo(isOn));
     }
 }

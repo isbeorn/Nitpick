@@ -27,6 +27,8 @@ internal static class EncoderKeys
     internal static readonly Guid TextureBindFlags = new("eacf97ad-065c-4408-bee3-fdcbfd128be2");
     internal static readonly Guid VideoEncoderCategory = new("f79eac7d-e545-4387-bdee-d647d7bde42a");
     internal static readonly Guid FriendlyName = new("314ffbae-5b41-4c95-9c19-4e7d586face3");
+    internal static readonly Guid SequenceHeader = new("3c036de7-3ad0-4c9e-9216-ee6d6ac21cb3");
+    internal static readonly Guid CleanPoint = new("9cdf01d8-a0f0-43ba-b077-eaa06cbd728a");
     internal static readonly Guid EnumAdapterLuid = new("1d39518c-e220-4da8-a07f-ba172552d6b1");
 
     /// <summary><c>MFVideoFormat_AV1</c>.</summary>
