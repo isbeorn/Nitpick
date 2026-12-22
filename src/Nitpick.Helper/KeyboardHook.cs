@@ -13,6 +13,8 @@ internal static unsafe partial class KeyboardHook
     private const int TimeCritical = 15;
     private const nint MessageOnly = -3;
     private const uint WmHotkey = 0x0312;
+    private const uint Alt = 1;
+    private const uint Windows = 8;
     private const nint WmKeyUp = 0x0101;
     private const nint WmSysKeyUp = 0x0105;
 
@@ -65,12 +67,21 @@ internal static unsafe partial class KeyboardHook
         if (id == 0)
             return false;
 
-        // Only the source of the last input may pass on the right to show a window in front. The unassigned key also
-        // keeps the Start menu closed when the Windows key is released.
-        Input* unassigned = stackalloc Input[2];
-        unassigned[0] = new Input { Type = 1, Key = 0xFF };
-        unassigned[1] = new Input { Type = 1, Key = 0xFF, Flags = 2 };
-        SendInput(2, unassigned, sizeof(Input));
+        // Only the source of the last input may pass on the right to show a window in front.
+        Input* input = stackalloc Input[2];
+        if ((modifiers & (Alt | Windows)) != 0)
+        {
+            // The focused app sees this unassigned key. Without it, releasing Alt or the Windows key would open a menu.
+            input[0] = new Input { Type = 1, Key = 0xFF };
+            input[1] = new Input { Type = 1, Key = 0xFF, Flags = 2 };
+            SendInput(2, input, sizeof(Input));
+        }
+        else
+        {
+            // An empty mouse event, because many apps close their tooltip at any key, before it can be captured.
+            input[0] = default;
+            SendInput(1, input, sizeof(Input));
+        }
         GetWindowThreadProcessId(window, out uint process);
         AllowSetForegroundWindow(process);
 
@@ -80,7 +91,7 @@ internal static unsafe partial class KeyboardHook
 
     private static bool IsDown(int key) => GetAsyncKeyState(key) < 0;
 
-    /// <summary><c>INPUT</c> for a key. The size is that of its largest variant.</summary>
+    /// <summary><c>INPUT</c> for a key, or for the mouse if it is empty. The size is that of its largest variant.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 40)]
     private struct Input
     {

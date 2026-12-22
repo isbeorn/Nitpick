@@ -37,6 +37,7 @@ Scrolling capture, OCR, uploads, a gallery, and annotation on the region overlay
 - `Nitpick.Helper.exe` runs a keyboard hook with administrator rights, because such a hook still sees the keys. Nitpick itself stays a normal program. The approach comes from [Mellowcap](https://github.com/isbeorn/mellowcap).
 - A switch in the settings installs it. Windows asks for permission once, and a scheduled task then starts the helper at every sign-in.
 - Nitpick publishes its hotkeys as properties of its hidden window. The helper looks up each pressed combination there and posts `WM_HOTKEY`. It hides the key from everything else, so a press never counts twice.
+- To let Nitpick show its overlay in front, the helper must be the source of the last input. It sends an empty mouse event, because many apps close their tooltip at any key. With Alt or the Windows key it sends an unassigned key instead, which keeps their menus closed.
 - An elevated process must not help other programs gain rights. The helper is therefore installed in Program Files, reads no files or settings while it runs, and is native code, because environment variables can load foreign code into a .NET process. It reports only shortcuts, never keys that are needed for typing.
 
 ### Fullscreen and game detection

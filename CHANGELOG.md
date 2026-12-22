@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- Tooltips stay open when you press PrtScn with **Work over administrator windows** turned on. This needs an update of the helper, which Nitpick offers after it starts.
+
 ## 0.11.0
 
 - Screenshots are saved as nearly lossless PNG by default. Colors look like the original, where the earlier compressed PNG had only 256 of them. Files with photos or games are larger than before, but smaller than lossless PNG. If you used the compressed PNG, Nitpick switches to the new format by itself.

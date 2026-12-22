@@ -7,7 +7,7 @@
     <!-- Native code, because the user's environment variables can load foreign code into an elevated .NET process. -->
     <PublishAot>true</PublishAot>
     <!-- Raise this with every change of the helper. Nitpick then offers to update the installed copy, which needs administrator rights. -->
-    <FileVersion>1.0.0.0</FileVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <InvariantGlobalization>true</InvariantGlobalization>
     <OptimizationPreference>Size</OptimizationPreference>
   </PropertyGroup>
