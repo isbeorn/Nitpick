@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.2
+## 0.10.0
 
 - Nitpick speaks German and Korean. It follows the language of Windows, and you can choose another one under **Settings > General > Language**.
 - The rectangle tool also draws ellipses. The bar below the toolbar switches between them.
