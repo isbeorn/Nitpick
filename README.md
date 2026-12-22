@@ -109,7 +109,8 @@ Nitpick speaks English, German, and Korean. It follows the display language of W
 
 ## Known limits
 
-- Recording has only been tested with an NVIDIA RTX 4090. It needs a graphics card that can encode HEVC video.
+- Recording has only been tested with an NVIDIA RTX 4090. It needs a graphics card that can encode video.
+- Without the "HEVC Video Extensions" from the Microsoft Store, HDR recordings need a graphics card that can encode AV1. Other cards record SDR then. If a monitor is also larger than 4K, its recordings only open after you install the extensions.
 - Games in exclusive fullscreen mode have not been tested. Borderless fullscreen works.
 - If Nitpick or Windows crashes during a recording, that recording is lost.
 

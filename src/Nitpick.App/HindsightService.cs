@@ -284,7 +284,8 @@ internal sealed class HindsightService : IDisposable
         {
             RecordingSettings recording = settings.Recording;
             var options = new RecordingOptions(
-                game.Monitor, game.Monitor.Bounds, recording.FramesPerSecond, recording.IncludeCursor, recording.Sound, game.ProcessId, recording.Microphone);
+                game.Monitor, game.Monitor.Bounds, recording.FramesPerSecond, recording.IncludeCursor, recording.Sound, game.ProcessId, recording.Microphone,
+                game.Game.Curve ?? settings.GameCurve);
             using var recorder = new ScreenRecorder(options, _buffer!);
             _recorder = recorder;
             Log.Write($"Hindsight follows {game.Game.Name}");

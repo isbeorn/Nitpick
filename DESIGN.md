@@ -233,7 +233,7 @@ A recording is first written as a high-quality master and encoded for sharing on
 - A recording ends by itself after 5 minutes, so none is forgotten. The limit can be changed or turned off.
 - It also ends when the recorded game closes, the monitor changes its resolution, or the drive has less than 1 GB left.
 - **Sound**: the game only, all sounds, or none. The microphone is separate and off by default. Recordings of the desktop use all sounds, because they belong to no single app.
-- **Master**: MP4 with HEVC, 10-bit PQ on an HDR monitor and 8-bit on an SDR monitor. 4K at 60 fps uses 80 Mbit/s, about 600 MB per minute. Smaller sizes use proportionally less.
+- **Master**: MP4 with HEVC, 10-bit PQ on an HDR monitor and 8-bit on an SDR monitor. The driver of the graphics card encodes HEVC, but Windows decodes it only with an extension that the Microsoft Store sells and only some PCs come with. Without it, masters use AV1 if the PC can encode and decode it, and otherwise H.264. H.264 cannot store HDR, so the recorder tone maps it with the curve of the game or the desktop. Hardware encoders limit H.264 to 4K at 60 fps. Larger recordings stay HEVC, and the clip editor names the missing extension. 4K at 60 fps uses 80 Mbit/s, about 600 MB per minute. Smaller sizes use proportionally less.
 - **Frame timing**: every screen frame carries the time it was shown, and each video frame takes the one that fits its place best. Taking whatever is on screen at fixed moments would repeat and skip frames.
 
 ### Clip editor

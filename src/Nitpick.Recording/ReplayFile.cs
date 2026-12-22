@@ -15,7 +15,7 @@ internal static class ReplayFile
     internal static void Write(
         string path, VideoSettings settings, byte[] parameterSets, List<ReplayPacket> video, List<ReplayPacket>? sound)
     {
-        using IMFMediaType type = VideoEncoder.CreateEncodedType(settings, ClipPurpose.Master);
+        using IMFMediaType type = VideoEncoder.CreateEncodedType(settings);
         type.SetBlob(EncoderKeys.SequenceHeader, parameterSets);
         using IMFSinkWriter writer = MediaFactory.MFCreateSinkWriterFromURL(path, null!, null!);
         int stream = writer.AddStream(type);

@@ -36,6 +36,9 @@
   <data name="ClipDoesNotFit" xml:space="preserve">
     <value>The clip does not fit into {megabytes} MB. Trim it or raise the limit.</value>
   </data>
+  <data name="DecoderMissing" xml:space="preserve">
+    <value>Windows cannot play {codec} videos yet. To open this recording, install "{extension}" from the Microsoft Store.</value>
+  </data>
   <data name="ExportDamaged" xml:space="preserve">
     <value>The exported file has a damaged index.</value>
   </data>

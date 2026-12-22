@@ -36,7 +36,7 @@ internal sealed class VideoEncoder : IDisposable
 
         // Waiting for the encoder would delay the capture. The limited number of frames bounds memory instead.
         options.Set(SinkWriterAttributeKeys.DisableThrottling, 1u);
-        using (IMFMediaType encoded = CreateEncodedType(settings, purpose))
+        using (IMFMediaType encoded = CreateEncodedType(settings))
             (Writer, _stream) = open(encoded, options);
 
         using IMFMediaType input = CreateType(settings, settings.IsHdr ? VideoFormatGuids.P010 : VideoFormatGuids.NV12);
@@ -130,7 +130,7 @@ internal sealed class VideoEncoder : IDisposable
     }
 
     /// <summary>Describes the encoded video.</summary>
-    internal static IMFMediaType CreateEncodedType(VideoSettings settings, ClipPurpose purpose)
+    internal static IMFMediaType CreateEncodedType(VideoSettings settings)
     {
         IMFMediaType type = CreateType(settings, FormatOf(settings.Codec));
         type.Set(MediaTypeAttributeKeys.AvgBitrate, (uint)settings.BitsPerSecond);
@@ -138,12 +138,13 @@ internal sealed class VideoEncoder : IDisposable
             type.Set(MediaTypeAttributeKeys.Mpeg2Profile, settings.IsHdr ? 2u : 1u);
         else if (settings.Codec == VideoCodec.Av1)
             type.Set(MediaTypeAttributeKeys.Mpeg2Profile, settings.IsHdr ? EncoderKeys.Av1Main10Bit : EncoderKeys.Av1Main8Bit);
-        else if (settings.Codec == VideoCodec.H264 && purpose == ClipPurpose.Sharing)
+        else if (settings.Codec == VideoCodec.H264)
             type.Set(MediaTypeAttributeKeys.Mpeg2Profile, EncoderKeys.H264HighProfile);
         return type;
     }
 
-    private static Guid FormatOf(VideoCodec codec) => codec switch
+    /// <summary>The Media Foundation identifier of a format.</summary>
+    internal static Guid FormatOf(VideoCodec codec) => codec switch
     {
         VideoCodec.H264 => VideoFormatGuids.H264,
         VideoCodec.Hevc => VideoFormatGuids.Hevc,

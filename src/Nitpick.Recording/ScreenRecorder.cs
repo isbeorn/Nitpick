@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Nitpick.Capture;
 using Nitpick.Imaging;
+using Nitpick.Recording.Clips;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
@@ -12,6 +13,9 @@ public sealed class ScreenRecorder : IDisposable
 {
     /// <summary>Bit rate of 4K at 60 fps. Other sizes get the same number of bits per pixel.</summary>
     private const double BitsPerPixel = 80_000_000.0 / (3840 * 2160 * 60.0);
+
+    /// <summary>H.264 needs this many times the bits of the other formats for the same quality.</summary>
+    private const double H264Factor = 1.5;
 
     private const int LowestBitRate = 8_000_000;
     private const int SoundBitsPerSecond = 192_000;
@@ -26,6 +30,10 @@ public sealed class ScreenRecorder : IDisposable
     private readonly Func<ID3D11Device, VideoSettings, bool, IRecordingOutput> _open;
     private readonly PixelRect _area;
     private readonly VideoSettings _video;
+
+    /// <summary>Whether the monitor shows HDR but the video cannot store it.</summary>
+    private readonly bool _toneMaps;
+
     private readonly GraphicsCaptureDevice _device = new(forVideo: true);
     private readonly Thread _thread;
     private readonly TaskCompletionSource<RecordingStatistics> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -51,13 +59,16 @@ public sealed class ScreenRecorder : IDisposable
         _options = options;
         _open = open;
         _area = RecordingArea.Fit(options.Area, options.Monitor.Bounds);
-        double bits = BitsPerPixel * _area.Width * _area.Height * options.FramesPerSecond;
+        VideoCodec codec = MasterFormat.Choose(_area.Width, _area.Height, options.FramesPerSecond);
+        bool isHdr = options.Monitor.ColorMode == MonitorColorMode.Hdr;
+        _toneMaps = isHdr && codec == VideoCodec.H264;
+        double bits = BitsPerPixel * _area.Width * _area.Height * options.FramesPerSecond * (codec == VideoCodec.H264 ? H264Factor : 1);
         _video = new VideoSettings(
-            VideoCodec.Hevc,
+            codec,
             _area.Width,
             _area.Height,
             options.FramesPerSecond,
-            options.Monitor.ColorMode == MonitorColorMode.Hdr,
+            isHdr && !_toneMaps,
             (int)Math.Max(bits, LowestBitRate));
         _thread = new Thread(Run) { Name = "Nitpick recorder", IsBackground = true, Priority = ThreadPriority.AboveNormal };
         _thread.Start();
@@ -100,7 +111,13 @@ public sealed class ScreenRecorder : IDisposable
         using var converter = new FrameConverter(device, _video.Width, _video.Height, _video.IsHdr);
         using ID3D11Texture2D newest = device.CreateTexture2D(new Texture2DDescription(
             Format.R16G16B16A16_Float, (uint)_video.Width, (uint)_video.Height, mipLevels: 1, bindFlags: BindFlags.ShaderResource));
-        using ID3D11ShaderResourceView view = device.CreateShaderResourceView(newest);
+        using FrameToneMapper? toneMapper = _toneMaps ? new FrameToneMapper(device, _options.Monitor.SdrWhiteNits) : null;
+        using ID3D11Texture2D? mapped = _toneMaps ? device.CreateTexture2D(new Texture2DDescription(
+            Format.R16G16B16A16_Float, (uint)_video.Width, (uint)_video.Height, mipLevels: 1,
+            bindFlags: BindFlags.ShaderResource | BindFlags.RenderTarget)) : null;
+        using ID3D11ShaderResourceView view = device.CreateShaderResourceView(mapped ?? newest);
+        var toneMapping = new ToneMapSettings(
+            _options.Curve, _options.Monitor.MaxNits / _options.Monitor.SdrWhiteNits, 1 / _options.Monitor.SdrWhite);
         using GraphicsCaptureMonitorSession session = _device.Open(_options.Monitor, includeCursor: _options.IncludeCursor, everyFrame: true);
         using var timer = new PreciseTimer();
 
@@ -118,7 +135,7 @@ public sealed class ScreenRecorder : IDisposable
             TimeSpan? used = TakeNextFrame(pacer);
             if (used is null)
                 repeated++;
-            if (!writer.WriteFrame(pacer.Next, (texture, slice) => converter.Convert(view, texture, slice)))
+            if (!writer.WriteFrame(pacer.Next, Draw))
                 dropped++;
             pacer.Advance(used);
             Interlocked.Exchange(ref _framesWritten, pacer.Next);
@@ -139,6 +156,12 @@ public sealed class ScreenRecorder : IDisposable
         string encoder = writer.EncoderName;
         writer.Complete();
         return new RecordingStatistics(encoder, start - _requested, pacer.Next, repeated, dropped);
+
+        void Draw(ID3D11Texture2D texture, uint slice)
+        {
+            toneMapper?.Apply(newest, mapped!, toneMapping);
+            converter.Convert(view, texture, slice);
+        }
 
         TimeSpan TakeFirstFrame()
         {

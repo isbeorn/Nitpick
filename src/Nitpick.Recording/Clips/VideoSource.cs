@@ -1,4 +1,5 @@
 using Nitpick.Imaging;
+using SharpGen.Runtime;
 using Vortice.Direct3D11;
 using Vortice.MediaFoundation;
 
@@ -18,6 +19,8 @@ internal sealed class VideoSource : IDisposable
     /// much as decoding this far.
     /// </summary>
     private static readonly TimeSpan ForwardRange = TimeSpan.FromMilliseconds(500);
+
+    private const int NoDecoder = unchecked((int)0xC00D5212);
 
     private readonly IMFDXGIDeviceManager _manager;
     private readonly IMFSourceReader _reader;
@@ -48,6 +51,12 @@ internal sealed class VideoSource : IDisposable
             output.Set(MediaTypeAttributeKeys.MajorType, MediaTypeGuids.Video);
             output.Set(MediaTypeAttributeKeys.Subtype, File.IsHdr ? VideoFormatGuids.P010 : VideoFormatGuids.NV12);
             _reader.SetCurrentMediaType(SourceReaderIndex.FirstVideoStream, output);
+        }
+        catch (SharpGenException exception) when (exception.HResult == NoDecoder)
+        {
+            string message = DescribeMissingDecoder();
+            Dispose();
+            throw new NotSupportedException(message, exception);
         }
         catch
         {
@@ -165,6 +174,16 @@ internal sealed class VideoSource : IDisposable
         Release(ref _later);
         _reader?.Dispose();
         _manager.Dispose();
+    }
+
+    /// <summary>Names the free or paid extension that Windows needs for the video.</summary>
+    private string DescribeMissingDecoder()
+    {
+        using IMFMediaType type = _reader!.GetNativeMediaType(SourceReaderIndex.FirstVideoStream, 0);
+        Guid format = type.GetGUID(MediaTypeAttributeKeys.Subtype);
+        if (format == VideoEncoder.FormatOf(VideoCodec.Hevc))
+            return Strings.FormatDecoderMissing("HEVC", "HEVC Video Extensions");
+        return format == VideoEncoder.FormatOf(VideoCodec.Av1) ? Strings.FormatDecoderMissing("AV1", "AV1 Video Extension") : Strings.CannotDecode;
     }
 
     private static void Release(ref Frame? frame)

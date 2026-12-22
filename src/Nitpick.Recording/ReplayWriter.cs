@@ -13,7 +13,6 @@ internal sealed class ReplayWriter : IRecordingOutput
     private IMFActivate _activate = null!;
     private short[] _samples = [];
 
-    /// <param name="settings">The codec must be HEVC.</param>
     /// <inheritdoc cref="ClipWriter(string, ID3D11Device, VideoSettings, int, ClipPurpose)"/>
     internal ReplayWriter(ReplayBuffer buffer, ID3D11Device device, VideoSettings settings, bool hasSound)
     {

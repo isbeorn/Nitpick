@@ -135,7 +135,7 @@ public sealed class ReplayBuffer(TimeSpan length) : IDisposable
     /// <param name="time">Since the last call of <see cref="Begin"/>, in units of 100 ns.</param>
     internal void AddFrame(long time, long duration, ReadOnlySpan<byte> data)
     {
-        bool isKey = HevcFrame.IsKeyFrame(data, out byte[] parameterSets);
+        bool isKey = EncodedFrame.IsKeyFrame(_settings!.Codec, data, out byte[] parameterSets);
         lock (_lock)
         {
             if (_disposed)

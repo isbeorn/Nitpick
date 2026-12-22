@@ -26,6 +26,7 @@ internal static class EncoderKeys
     internal static readonly Guid GopSize = new("95f31b26-95a4-41aa-9303-246a7fc6eef1");
     internal static readonly Guid TextureBindFlags = new("eacf97ad-065c-4408-bee3-fdcbfd128be2");
     internal static readonly Guid VideoEncoderCategory = new("f79eac7d-e545-4387-bdee-d647d7bde42a");
+    internal static readonly Guid VideoDecoderCategory = new("d6c02d4b-6833-45b4-971a-05a4b04bab91");
     internal static readonly Guid FriendlyName = new("314ffbae-5b41-4c95-9c19-4e7d586face3");
     internal static readonly Guid SequenceHeader = new("3c036de7-3ad0-4c9e-9216-ee6d6ac21cb3");
     internal static readonly Guid CleanPoint = new("9cdf01d8-a0f0-43ba-b077-eaa06cbd728a");

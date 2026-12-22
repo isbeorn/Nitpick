@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1
+
+- Recordings open on PCs without the "HEVC Video Extensions" from the Microsoft Store. Nitpick then records in AV1, or in H.264 if the graphics card cannot encode AV1. H.264 recordings do not keep HDR.
+- If Windows cannot play a recording, the clip editor names the extension that is missing.
+
 ## 0.10.0
 
 - Nitpick speaks German and Korean. It follows the language of Windows, and you can choose another one under **Settings > General > Language**.

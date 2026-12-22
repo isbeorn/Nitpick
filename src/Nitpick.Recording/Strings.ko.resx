@@ -36,6 +36,9 @@
   <data name="ClipDoesNotFit" xml:space="preserve">
     <value>클립이 {megabytes}MB에 맞지 않습니다. 구간을 줄이거나 제한을 늘리세요.</value>
   </data>
+  <data name="DecoderMissing" xml:space="preserve">
+    <value>Windows에서 아직 {codec} 동영상을 재생할 수 없습니다. 이 녹화를 열려면 Microsoft Store에서 "{extension}"을(를) 설치하세요.</value>
+  </data>
   <data name="ExportDamaged" xml:space="preserve">
     <value>내보낸 파일의 인덱스가 손상되었습니다.</value>
   </data>

@@ -106,7 +106,7 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
         try
         {
             using var recorder = new ScreenRecorder(new RecordingOptions(
-                job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone), clip.File);
+                job.Monitor, job.Area, recording.FramesPerSecond, recording.IncludeCursor, sound, job.GameProcessId, recording.Microphone, clip.Curve), clip.File);
             _recorder = recorder;
             Changed?.Invoke();
             using RecordingIndicator? indicator = Show(job, recorder, recording, limit);

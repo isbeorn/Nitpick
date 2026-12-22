@@ -16,16 +16,21 @@ public sealed class ReplayBufferTests
     [OneTimeTearDown]
     public void DeleteFiles() => _clips.Dispose();
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task SaveAsync_LongRecording_KeepsItsEnd(bool hdr)
+    [TestCase(VideoCodec.Hevc, false)]
+    [TestCase(VideoCodec.Hevc, true)]
+    [TestCase(VideoCodec.Av1, false)]
+    [TestCase(VideoCodec.Av1, true)]
+    [TestCase(VideoCodec.H264, false)]
+    public async Task SaveAsync_LongRecording_KeepsItsEnd(VideoCodec codec, bool hdr)
     {
         using var buffer = new ReplayBuffer(TimeSpan.FromSeconds(1));
-        Record(buffer, 0, 200, hdr);
+        if (codec == VideoCodec.Av1 && !VideoDevice.CanEncodeAv1)
+            Assert.Ignore("No AV1 encoder.");
+        Record(buffer, 0, 200, hdr, codec: codec);
 
-        TimeSpan length = await buffer.SaveAsync(_clips.File($"end-{hdr}.mp4"));
+        TimeSpan length = await buffer.SaveAsync(_clips.File($"end-{codec}-{hdr}.mp4"));
 
-        List<int> numbers = ReadNumbers($"end-{hdr}.mp4", out ClipInfo info);
+        List<int> numbers = ReadNumbers($"end-{codec}-{hdr}.mp4", out ClipInfo info);
         Assert.That(info.IsHdr, Is.EqualTo(hdr));
         Assert.That(numbers, Is.EqualTo(Enumerable.Range(200 - numbers.Count, numbers.Count)));
         Assert.That(numbers, Has.Count.InRange(Rate, Rate * 3 / 2));
@@ -135,10 +140,10 @@ public sealed class ReplayBufferTests
 
     private static void Record(
         ReplayBuffer buffer, int first, int count, bool hdr = false, bool hasSound = false, int? soundFrames = null, float level = 0,
-        Action<int>? frameDone = null)
+        VideoCodec codec = VideoCodec.Hevc, Action<int>? frameDone = null)
     {
         ID3D11Device device = Gpu.Device;
-        var settings = new VideoSettings(VideoCodec.Hevc, TestClip.Width, TestClip.Height, Rate, hdr, 10_000_000);
+        var settings = new VideoSettings(codec, TestClip.Width, TestClip.Height, Rate, hdr, 10_000_000);
         using var writer = new ReplayWriter(buffer, device, settings, hasSound);
         using var converter = new FrameConverter(device, settings.Width, settings.Height, hdr, hdr ? TestClip.White / ColorMath.ScRgbWhiteNits : 1);
         using ID3D11Texture2D picture = Gpu.CreatePicture(settings.Width, settings.Height);

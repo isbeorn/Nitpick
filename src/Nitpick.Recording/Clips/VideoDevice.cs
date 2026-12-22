@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using Vortice;
 using Vortice.Direct3D;
@@ -10,10 +11,10 @@ namespace Nitpick.Recording.Clips;
 /// <summary>Creates GPU devices that can decode and encode video and be used from several threads.</summary>
 public static class VideoDevice
 {
-    private static readonly Lazy<bool> Av1 = new(FindAv1Encoder);
+    private static readonly ConcurrentDictionary<VideoCodec, bool> Encoders = new();
 
     /// <summary>Whether the graphics card that <see cref="Create"/> uses can encode AV1.</summary>
-    public static bool CanEncodeAv1 => Av1.Value;
+    public static bool CanEncodeAv1 => CanEncode(VideoCodec.Av1);
 
     public static ID3D11Device Create()
     {
@@ -28,7 +29,21 @@ public static class VideoDevice
         return device;
     }
 
-    private static unsafe bool FindAv1Encoder()
+    /// <summary>Whether the graphics card that <see cref="Create"/> uses can encode a format.</summary>
+    internal static bool CanEncode(VideoCodec codec) => Encoders.GetOrAdd(codec, FindEncoder);
+
+    /// <summary>
+    /// Whether Windows can decode a format. Not remembered, because the user can install a decoder at any time.
+    /// </summary>
+    internal static bool CanDecode(VideoCodec codec)
+    {
+        MediaFactory.MFStartup(useLightVersion: true).CheckError();
+        var input = new RegisterTypeInfo { GuidMajorType = MediaTypeGuids.Video, GuidSubtype = VideoEncoder.FormatOf(codec) };
+        const EnumFlag kinds = EnumFlag.EnumFlagSyncmft | EnumFlag.EnumFlagAsyncmft | EnumFlag.EnumFlagHardware | EnumFlag.EnumFlagSortandfilter;
+        return Exists(EncoderKeys.VideoDecoderCategory, kinds, input, null, null);
+    }
+
+    private static unsafe bool FindEncoder(VideoCodec codec)
     {
         MediaFactory.MFStartup(useLightVersion: true).CheckError();
         using IDXGIFactory1 factory = DXGI.CreateDXGIFactory1<IDXGIFactory1>();
@@ -43,13 +58,16 @@ public static class VideoDevice
             options.SetBlob(EncoderKeys.EnumAdapterLuid, new Span<byte>(&id, sizeof(Luid)));
         }
 
-        var output = new RegisterTypeInfo { GuidMajorType = MediaTypeGuids.Video, GuidSubtype = EncoderKeys.Av1 };
-        MediaFactory.MFTEnum2(
-            EncoderKeys.VideoEncoderCategory, (uint)(EnumFlag.EnumFlagHardware | EnumFlag.EnumFlagSortandfilter),
-            null, output, options, out nint encoders, out uint count);
+        var output = new RegisterTypeInfo { GuidMajorType = MediaTypeGuids.Video, GuidSubtype = VideoEncoder.FormatOf(codec) };
+        return Exists(EncoderKeys.VideoEncoderCategory, EnumFlag.EnumFlagHardware | EnumFlag.EnumFlagSortandfilter, null, output, options);
+    }
+
+    private static unsafe bool Exists(Guid category, EnumFlag kinds, RegisterTypeInfo? input, RegisterTypeInfo? output, IMFAttributes? options)
+    {
+        MediaFactory.MFTEnum2(category, (uint)kinds, input, output, options, out nint transforms, out uint count);
         for (int i = 0; i < count; i++)
-            Marshal.Release(((nint*)encoders)[i]);
-        Marshal.FreeCoTaskMem(encoders);
+            Marshal.Release(((nint*)transforms)[i]);
+        Marshal.FreeCoTaskMem(transforms);
         return count > 0;
     }
 }
