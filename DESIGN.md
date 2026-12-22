@@ -1,6 +1,6 @@
 # Nitpick design
 
-Nitpick is a Windows 11 screenshot tool for PCs that mix HDR and SDR monitors. This document records the agreed behavior, the proposed architecture, and what the prototype must prove. Items marked **(prototype)** are unverified and can still change. Version 1 works, but it has no installer yet.
+Nitpick is a Windows 11 screenshot tool for PCs that mix HDR and SDR monitors. This document records its behavior, architecture, and measurements. The [README](README.md) explains how to install and use it. Items marked **(prototype)** are unverified and can still change.
 
 ## Scope
 
@@ -101,7 +101,7 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 - A toast shows the thumbnail. Clicking it opens the editor. Buttons offer "Show in folder" and "Delete".
 - A sound confirms the capture, because Windows can hide toasts during games. Nitpick ships its own sound, because Windows system sounds are silent when the sound scheme is "No Sounds". Any other WAV file can be chosen. `Assets\CREDITS.txt` names the author of the default sound.
 - A previous toast is dismissed before the next capture, so it does not appear in the image.
-- The tray menu also has "Edit last capture" and opens the folders for screenshots and videos.
+- The tray menu is drawn in the colors of the editor. It uses Windows Forms, so it opens without starting the editor thread. It also has "Edit last capture" and opens the folders for screenshots and videos.
 
 ## Settings
 

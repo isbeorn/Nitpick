@@ -22,8 +22,8 @@ internal sealed class RecordingBar : IndicatorForm
     {
         _scale = scale;
         Text = "Nitpick recording";
-        BackColor = RecordingColors.Bar;
-        ForeColor = RecordingColors.Text;
+        BackColor = ThemeColors.Bar;
+        ForeColor = ThemeColors.Text;
         DoubleBuffered = true;
         Font = new Font("Segoe UI", 14 * scale, FontStyle.Regular, GraphicsUnit.Pixel);
 
@@ -31,12 +31,12 @@ internal sealed class RecordingBar : IndicatorForm
         {
             Text = "Stop",
             FlatStyle = FlatStyle.Flat,
-            BackColor = RecordingColors.BarHover,
+            BackColor = ThemeColors.BarHover,
             TabStop = false,
             Bounds = Scale(136, 6, 62, 28),
         };
         stop.FlatAppearance.BorderSize = 0;
-        stop.FlatAppearance.MouseOverBackColor = RecordingColors.Red;
+        stop.FlatAppearance.MouseOverBackColor = ThemeColors.Red;
         stop.Click += (_, _) => StopClicked?.Invoke();
 
         _time = new Label
@@ -75,7 +75,7 @@ internal sealed class RecordingBar : IndicatorForm
     {
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using var brush = new SolidBrush(RecordingColors.Red);
+        using var brush = new SolidBrush(ThemeColors.Red);
         e.Graphics.FillEllipse(brush, Scale(12, 14, 12, 12));
     }
 

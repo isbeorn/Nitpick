@@ -17,7 +17,7 @@ internal static class AppIcon
         using Icon icon = LoadTrayIcon();
         using Bitmap bitmap = icon.ToBitmap();
         using (Graphics graphics = Graphics.FromImage(bitmap))
-        using (var brush = new SolidBrush(RecordingColors.Red))
+        using (var brush = new SolidBrush(ThemeColors.Red))
         {
             graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             float size = bitmap.Width * 0.6f;

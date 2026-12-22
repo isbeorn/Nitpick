@@ -14,7 +14,7 @@ internal sealed class RecordingFrame : IndicatorForm
     private RecordingFrame(PixelRect outer, int width)
         : base(new Rectangle(outer.X, outer.Y, outer.Width, outer.Height), clickThrough: true, rounded: false)
     {
-        BackColor = RecordingColors.Red;
+        BackColor = ThemeColors.Red;
         var ring = new Region(new Rectangle(0, 0, outer.Width, outer.Height));
         ring.Exclude(new Rectangle(width, width, outer.Width - 2 * width, outer.Height - 2 * width));
         Region = ring;

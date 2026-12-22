@@ -116,20 +116,20 @@ internal sealed class TrayApplication : ApplicationContext
         }
     }
 
-    private ContextMenuStrip CreateMenu()
+    private TrayMenu CreateMenu()
     {
-        var delayed = new ToolStripMenuItem("Capture region after delay", null, (_, _) =>
+        var delayed = new TrayMenuItem("Capture region after delay", "\uE916", () =>
             Capture(CaptureCommand.Region, TimeSpan.FromSeconds(_settings.Current.DelaySeconds)));
-        var editLast = new ToolStripMenuItem("Edit last capture", null, (_, _) => Capture(CaptureCommand.EditLast));
-        var recordRegion = new ToolStripMenuItem("Record region", null, (_, _) => Capture(CaptureCommand.RecordRegion));
-        var recordScreen = new ToolStripMenuItem("Record screen", null, (_, _) => Capture(CaptureCommand.RecordScreen));
-        var stopRecording = new ToolStripMenuItem("Stop recording", null, (_, _) => Capture(CaptureCommand.Record));
-        var unsaved = new ToolStripMenuItem("Unsaved recordings");
-        var menu = new ContextMenuStrip();
+        var editLast = new TrayMenuItem("Edit last capture", "\uE70F", () => Capture(CaptureCommand.EditLast));
+        var recordRegion = new TrayMenuItem("Record region", "\uE714", () => Capture(CaptureCommand.RecordRegion));
+        var recordScreen = new TrayMenuItem("Record screen", "\uE7F4", () => Capture(CaptureCommand.RecordScreen));
+        var stopRecording = new TrayMenuItem("Stop recording", "\uE71A", () => Capture(CaptureCommand.Record), ThemeColors.Red);
+        var unsaved = new TrayMenuItem("Unsaved recordings", "\uE81C") { DropDown = new TrayMenu() };
+        var menu = new TrayMenu();
         menu.Items.AddRange(
         [
-            new ToolStripMenuItem("Capture region", null, (_, _) => Capture(CaptureCommand.Region)),
-            new ToolStripMenuItem("Capture screen", null, (_, _) => Capture(CaptureCommand.Screen)),
+            new TrayMenuItem("Capture region", "\uF407", () => Capture(CaptureCommand.Region)),
+            new TrayMenuItem("Capture screen", "\uE740", () => Capture(CaptureCommand.Screen)),
             delayed,
             new ToolStripSeparator(),
             recordRegion,
@@ -138,11 +138,11 @@ internal sealed class TrayApplication : ApplicationContext
             unsaved,
             new ToolStripSeparator(),
             editLast,
-            new ToolStripMenuItem("Open screenshots folder", null, (_, _) => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
-            new ToolStripMenuItem("Open videos folder", null, (_, _) => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
+            new TrayMenuItem("Open screenshots folder", "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
+            new TrayMenuItem("Open videos folder", "\uE8B2", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
             new ToolStripSeparator(),
-            new ToolStripMenuItem("Settings", null, (_, _) => OpenSettings()),
-            new ToolStripMenuItem("Exit", null, (_, _) => Exit()),
+            new TrayMenuItem("Settings", "\uE713", OpenSettings),
+            new TrayMenuItem("Exit", "\uE7E8", Exit),
         ]);
         menu.Opening += (_, _) =>
         {
@@ -154,7 +154,7 @@ internal sealed class TrayApplication : ApplicationContext
             while (unsaved.DropDownItems.Count > 0)
                 unsaved.DropDownItems[0].Dispose();
             foreach (RecordedClip clip in _clips.Unsaved)
-                unsaved.DropDownItems.Add(clip.Title.Replace("&", "&&"), null, (_, _) => Try(() => _clips.Open(clip)));
+                unsaved.DropDownItems.Add(new TrayMenuItem(clip.Title.Replace("&", "&&"), "\uE714", () => Try(() => _clips.Open(clip))));
         };
         return menu;
     }

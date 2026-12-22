@@ -26,8 +26,8 @@ internal sealed class RecordingTimer : IndicatorForm
     {
         _scale = scale;
         Text = "Nitpick recording";
-        BackColor = RecordingColors.Bar;
-        ForeColor = RecordingColors.Text;
+        BackColor = ThemeColors.Bar;
+        ForeColor = ThemeColors.Text;
         DoubleBuffered = true;
         Font = CreateFont(scale);
     }
@@ -58,7 +58,7 @@ internal sealed class RecordingTimer : IndicatorForm
     {
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using var brush = new SolidBrush(RecordingColors.Red);
+        using var brush = new SolidBrush(ThemeColors.Red);
         float dot = 10 * _scale;
         e.Graphics.FillEllipse(brush, 10 * _scale, (Height - dot) / 2, dot, dot);
         var text = new Rectangle((int)(DotSpace * _scale), 0, Width - (int)(DotSpace * _scale), Height);
