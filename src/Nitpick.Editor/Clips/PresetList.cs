@@ -12,7 +12,7 @@ internal sealed class PresetList(IEnumerable<ExportPreset> presets)
     /// <returns>The position of the new preset.</returns>
     internal int Add()
     {
-        _items.Add(new PresetDraft { Name = FreeName("New preset"), HasLimit = true });
+        _items.Add(new PresetDraft { Name = FreeName(Strings.NewPreset), HasLimit = true });
         return _items.Count - 1;
     }
 
@@ -20,7 +20,7 @@ internal sealed class PresetList(IEnumerable<ExportPreset> presets)
     internal int Duplicate(int index)
     {
         PresetDraft copy = _items[index].Copy();
-        copy.Name = FreeName($"{copy.Name.Trim()} copy");
+        copy.Name = FreeName(Strings.FormatCopyOfPreset(copy.Name.Trim()));
         _items.Insert(index + 1, copy);
         return index + 1;
     }
@@ -60,14 +60,11 @@ internal sealed class PresetList(IEnumerable<ExportPreset> presets)
             PresetDraft item = _items[i];
             string name = item.Name.Trim();
             if (name.Length == 0)
-                return (i, "Every preset needs a name.");
+                return (i, Strings.PresetNeedsName);
             if (!names.Add(name))
-                return (i, $"Two presets are called \"{name}\". Names must be different.");
+                return (i, Strings.FormatPresetNameTwice(name));
             if (item.HasLimit && !item.TryGetMegabytes(out _))
-            {
-                return (i, $"The size limit of \"{name}\" must be a number from {PresetDraft.MinimumMegabytes} to " +
-                    $"{PresetDraft.MaximumMegabytes} MB.");
-            }
+                return (i, Strings.FormatInvalidSizeLimit(name, PresetDraft.MinimumMegabytes, PresetDraft.MaximumMegabytes));
         }
 
         return null;

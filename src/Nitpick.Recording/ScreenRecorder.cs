@@ -143,7 +143,7 @@ public sealed class ScreenRecorder : IDisposable
         TimeSpan TakeFirstFrame()
         {
             if (!session.FrameArrived.WaitOne(TimeSpan.FromSeconds(2)) || session.TryTakeFrame() is not { } frame)
-                throw new TimeoutException($"No frame from {_options.Monitor.DeviceName}.");
+                throw new TimeoutException(Strings.FormatNoFrameFrom(_options.Monitor.DeviceName));
             using (frame)
             {
                 frame.CopyTo(newest, source);

@@ -102,7 +102,7 @@ internal sealed class TrayApplication : ApplicationContext
         catch (Exception exception)
         {
             Log.Write($"{command} failed: {exception}");
-            _notifier.ShowProblem("Capture failed", exception.Message);
+            _notifier.ShowProblem(Strings.CaptureFailed, exception.Message);
         }
     }
 
@@ -137,20 +137,20 @@ internal sealed class TrayApplication : ApplicationContext
         catch (Exception exception)
         {
             Log.Write($"Updating failed: {exception}");
-            _notifier.ShowProblem("The update failed", exception.Message);
+            _notifier.ShowProblem(Strings.UpdateFailed, exception.Message);
         }
     }
 
     private async Task UpdateHelperAsync()
     {
         if (await HotkeyHelper.InstallAsync(install: true) is { } problem)
-            _notifier.ShowProblem("The helper was not updated", problem);
+            _notifier.ShowProblem(Strings.HelperNotUpdated, problem);
     }
 
     private void ShowRecordingState()
     {
         _icon.Icon = _recordings.IsRecording ? _recordingIcon : _normalIcon;
-        _icon.Text = _recordings.IsRecording ? "Nitpick is recording. Click to stop." : "Nitpick";
+        _icon.Text = _recordings.IsRecording ? Strings.IsRecording : "Nitpick";
     }
 
     private void Try(Action action)
@@ -162,27 +162,27 @@ internal sealed class TrayApplication : ApplicationContext
         catch (Exception exception)
         {
             Log.Write($"Menu command failed: {exception}");
-            _notifier.ShowProblem("That did not work", exception.Message);
+            _notifier.ShowProblem(Strings.DidNotWork, exception.Message);
         }
     }
 
     private TrayMenu CreateMenu()
     {
-        var delayed = new TrayMenuItem("Capture region after delay", "\uE916", () =>
+        var delayed = new TrayMenuItem("", "\uE916", () =>
             Capture(CaptureCommand.Region, TimeSpan.FromSeconds(_settings.Current.DelaySeconds)));
-        var editLast = new TrayMenuItem("Edit last capture", "\uE70F", () => Capture(CaptureCommand.EditLast));
-        var recordRegion = new TrayMenuItem("Record region", "\uE714", () => Capture(CaptureCommand.RecordRegion));
-        var recordScreen = new TrayMenuItem("Record screen", "\uE7F4", () => Capture(CaptureCommand.RecordScreen));
-        var stopRecording = new TrayMenuItem("Stop recording", "\uE71A", () => Capture(CaptureCommand.Record), ThemeColors.Red);
-        var openClips = new TrayMenuItem("Open clip editor", "\uE8B2", () => Try(() => _clips.Open()));
-        var saveHindsight = new TrayMenuItem("Save the last moments", "\uE74E", () => Capture(CaptureCommand.SaveHindsight));
-        var toggleHindsight = new TrayMenuItem("Turn on Hindsight", "\uE81C", () => Try(_hindsight.Toggle));
-        var update = new TrayMenuItem("Update", "\uE896", Update);
+        var editLast = new TrayMenuItem(Strings.EditLastCapture, "\uE70F", () => Capture(CaptureCommand.EditLast));
+        var recordRegion = new TrayMenuItem(Strings.RecordRegion, "\uE714", () => Capture(CaptureCommand.RecordRegion));
+        var recordScreen = new TrayMenuItem(Strings.RecordScreen, "\uE7F4", () => Capture(CaptureCommand.RecordScreen));
+        var stopRecording = new TrayMenuItem(Strings.StopRecording, "\uE71A", () => Capture(CaptureCommand.Record), ThemeColors.Red);
+        var openClips = new TrayMenuItem(Strings.OpenClipEditor, "\uE8B2", () => Try(() => _clips.Open()));
+        var saveHindsight = new TrayMenuItem("", "\uE74E", () => Capture(CaptureCommand.SaveHindsight));
+        var toggleHindsight = new TrayMenuItem("", "\uE81C", () => Try(_hindsight.Toggle));
+        var update = new TrayMenuItem("", "\uE896", Update);
         var menu = new TrayMenu();
         menu.Items.AddRange(
         [
-            new TrayMenuItem("Capture region", "\uF407", () => Capture(CaptureCommand.Region)),
-            new TrayMenuItem("Capture screen", "\uE740", () => Capture(CaptureCommand.Screen)),
+            new TrayMenuItem(Strings.CaptureRegion, "\uF407", () => Capture(CaptureCommand.Region)),
+            new TrayMenuItem(Strings.CaptureScreen, "\uE740", () => Capture(CaptureCommand.Screen)),
             delayed,
             new ToolStripSeparator(),
             recordRegion,
@@ -194,18 +194,20 @@ internal sealed class TrayApplication : ApplicationContext
             toggleHindsight,
             new ToolStripSeparator(),
             editLast,
-            new TrayMenuItem("Open screenshots folder", "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
-            new TrayMenuItem("Open videos folder", "\uE8B7", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
+            new TrayMenuItem(Strings.OpenScreenshotsFolder, "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
+            new TrayMenuItem(Strings.OpenVideosFolder, "\uE8B7", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
             new ToolStripSeparator(),
             update,
-            new TrayMenuItem("Settings", "\uE713", OpenSettings),
-            new TrayMenuItem("Exit", "\uE7E8", Exit),
+            new TrayMenuItem(Strings.Settings, "\uE713", OpenSettings),
+            new TrayMenuItem(Strings.Exit, "\uE7E8", Exit),
         ]);
         menu.Opening += (_, _) =>
         {
             update.Visible = _updates.NewVersion is not null;
-            update.Text = $"Update to {_updates.NewVersion}";
-            delayed.Text = $"Capture region in {_settings.Current.DelaySeconds} seconds";
+            update.Text = Strings.FormatUpdateTo(_updates.NewVersion);
+            delayed.Text = _settings.Current.DelaySeconds == 1
+                ? Strings.CaptureRegionInOneSecond
+                : Strings.FormatCaptureRegionDelayed(_settings.Current.DelaySeconds);
             editLast.Enabled = _captures.Last is not null;
             recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
             stopRecording.Visible = _recordings.IsRecording;
@@ -213,17 +215,17 @@ internal sealed class TrayApplication : ApplicationContext
             saveHindsight.Visible = _hindsight.IsOn;
             saveHindsight.Enabled = available > TimeSpan.Zero;
             saveHindsight.Text = _hindsight.Blocker is { } blocker
-                ? $"Paused while {blocker} is on"
-                : $"Save the last {HindsightSettings.Describe(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length)}";
+                ? Strings.FormatPausedWhile(blocker)
+                : HindsightText.Save(saveHindsight.Enabled ? available : _settings.Current.Hindsight.Length);
             toggleHindsight.Text = (_hindsight.IsOn, _settings.Current.Hindsight.Automatic) switch
             {
-                (true, true) => "Turn off Hindsight for one game",
-                (false, false) => "Turn on Hindsight for one game",
-                (true, false) => "Turn off Hindsight",
-                (false, true) => "Turn on Hindsight",
+                (true, true) => Strings.HindsightOffOnce,
+                (false, false) => Strings.HindsightOnOnce,
+                (true, false) => Strings.HindsightOff,
+                (false, true) => Strings.HindsightOn,
             };
             openClips.Enabled = _clips.Count > 0;
-            openClips.Text = _clips.Count > 0 ? $"Open clip editor ({_clips.Count})" : "Open clip editor";
+            openClips.Text = _clips.Count > 0 ? Strings.FormatOpenClipEditorCount(_clips.Count) : Strings.OpenClipEditor;
         };
         return menu;
     }
@@ -232,22 +234,21 @@ internal sealed class TrayApplication : ApplicationContext
     private void OpenSettings() => EditorLauncher.Post(() => SettingsWindow.Open(_settings, _updates), exception =>
     {
         Log.Write($"Settings window: {exception}");
-        _ui.Post(_ => _notifier.ShowProblem("The settings window had a problem", exception.Message), null);
+        _ui.Post(_ => _notifier.ShowProblem(Strings.SettingsWindowProblem, exception.Message), null);
     });
 
     private async void OfferPrintScreen()
     {
-        var useKey = new TaskDialogButton("Use PrtScn for Nitpick");
+        var useKey = new TaskDialogButton(Strings.UsePrintScreen);
         var page = new TaskDialogPage
         {
             Caption = "Nitpick",
-            Heading = "Use the PrtScn key for Nitpick?",
-            Text = "Windows currently opens Snipping Tool with this key. Win+Shift+S will still open Snipping Tool. "
-                + "You can change this at any time in Nitpick's settings.",
-            Buttons = { useKey, new TaskDialogButton("Not now") },
+            Heading = Strings.OfferPrintScreen,
+            Text = Strings.OfferPrintScreenDetail,
+            Buttons = { useKey, new TaskDialogButton(Strings.NotNow) },
         };
         if (TaskDialog.ShowDialog(page) == useKey && await _settings.UsePrintScreenAsync(forNitpick: true) is { } problem)
-            _notifier.ShowProblem("Some hotkeys are taken", problem);
+            _notifier.ShowProblem(Strings.HotkeysTaken, problem);
     }
 
     #endregion

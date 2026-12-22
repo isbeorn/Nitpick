@@ -17,7 +17,7 @@ internal sealed class ForegroundHook : IDisposable
         _handler = (_, _, _, _, _, _, _) => changed();
         _hook = SetWinEventHook(ForegroundChanged, ForegroundChanged, 0, _handler, 0, 0, 0);
         if (_hook == 0)
-            throw new Win32Exception("Windows does not tell when the active window changes.");
+            throw new Win32Exception(Strings.NoForegroundEvents);
     }
 
     public void Dispose() => UnhookWinEvent(_hook);

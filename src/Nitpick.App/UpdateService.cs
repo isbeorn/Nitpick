@@ -65,27 +65,12 @@ internal sealed class UpdateService : IDisposable
     internal static void ShowNotes(string version) => Shell.OpenWebsite($"{Repository}/releases/tag/v{version}");
 
     /// <summary>Checks at once. Can be called from any thread.</summary>
-    /// <returns>The result as a sentence for the user.</returns>
-    internal Task<string> CheckNowAsync()
-    {
-        var result = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _ui.Post(async _ =>
-        {
-            try
-            {
-                await CheckAsync();
-                result.SetResult(NewVersion is { } version
-                    ? $"Nitpick {version} is available. The menu of the tray icon installs it."
-                    : $"Nitpick {Version} is the newest version.");
-            }
-            catch (Exception exception)
-            {
-                Log.Write($"Checking for updates failed: {exception}");
-                result.SetResult($"Nitpick could not check for updates. {exception.Message}");
-            }
-        }, null);
-        return result.Task;
-    }
+    /// <returns>A problem to show to the user, or null. <see cref="NewVersion"/> has the result.</returns>
+    internal Task<string?> CheckNowAsync() => RunAsync(CheckAsync, Strings.FormatCheckFailed);
+
+    /// <summary>Like <see cref="InstallAsync"/>, but can be called from any thread.</summary>
+    /// <returns>A problem to show to the user, or null if the app exits or the user cancelled that.</returns>
+    internal Task<string?> InstallNowAsync() => RunAsync(InstallAsync, Strings.FormatUpdateFailedBecause);
 
     /// <summary>Downloads the new version, exits, and starts it. The user can cancel that if there is unsaved work.</summary>
     internal async Task InstallAsync()
@@ -107,6 +92,26 @@ internal sealed class UpdateService : IDisposable
         {
             _busy = false;
         }
+    }
+
+    /// <summary>Runs an action on the UI thread.</summary>
+    private Task<string?> RunAsync(Func<Task> action, Func<object?, string> describeFailure)
+    {
+        var result = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ui.Post(async _ =>
+        {
+            try
+            {
+                await action();
+                result.SetResult(null);
+            }
+            catch (Exception exception)
+            {
+                Log.Write($"Updating failed: {exception}");
+                result.SetResult(describeFailure(exception.Message));
+            }
+        }, null);
+        return result.Task;
     }
 
     /// <summary>Runs every minute.</summary>

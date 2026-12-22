@@ -29,7 +29,7 @@ internal static class ClipboardImage
         for (int attempt = 1; !OpenClipboard(owner); attempt++)
         {
             if (attempt == OpenAttempts)
-                throw new Win32Exception(Marshal.GetLastPInvokeError(), "Another app is blocking the clipboard.");
+                throw new Win32Exception(Marshal.GetLastPInvokeError(), Strings.ClipboardBlocked);
             await Task.Delay(30);
         }
 

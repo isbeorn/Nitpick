@@ -1,0 +1,841 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActiveWindow" xml:space="preserve">
+    <value>Active window</value>
+  </data>
+  <data name="AddGameMore" xml:space="preserve">
+    <value>Add game...</value>
+  </data>
+  <data name="AllSounds" xml:space="preserve">
+    <value>All sounds</value>
+  </data>
+  <data name="AlreadyInList" xml:space="preserve">
+    <value>{file} is already in the list.</value>
+  </data>
+  <data name="Always" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="Balanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="BalancedExplained" xml:space="preserve">
+    <value>Balanced: keeps more highlights</value>
+  </data>
+  <data name="Behavior" xml:space="preserve">
+    <value>Behavior</value>
+  </data>
+  <data name="BlackScreen" xml:space="preserve">
+    <value>The screen came out black. The game may use exclusive fullscreen; try borderless mode.</value>
+  </data>
+  <data name="BrowseMore" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="CaptureFailed" xml:space="preserve">
+    <value>Capture failed</value>
+  </data>
+  <data name="CaptureRegion" xml:space="preserve">
+    <value>Capture region</value>
+  </data>
+  <data name="CaptureRegionDelayed" xml:space="preserve">
+    <value>Capture region in {seconds} seconds</value>
+    <comment>2 or more seconds</comment>
+  </data>
+  <data name="CaptureRegionInOneSecond" xml:space="preserve">
+    <value>Capture region in 1 second</value>
+  </data>
+  <data name="CaptureScreen" xml:space="preserve">
+    <value>Capture screen</value>
+  </data>
+  <data name="Captured" xml:space="preserve">
+    <value>Captured {width} × {height}</value>
+  </data>
+  <data name="CapturedHdr" xml:space="preserve">
+    <value>Captured {width} × {height} + HDR</value>
+  </data>
+  <data name="ChangesAreSaved" xml:space="preserve">
+    <value>Changes are saved immediately.</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Nitpick could not check for updates. {reason}</value>
+  </data>
+  <data name="CheckFoundNothing" xml:space="preserve">
+    <value>Nitpick {version} is the newest version.</value>
+  </data>
+  <data name="CheckFoundVersion" xml:space="preserve">
+    <value>Nitpick {version} is available. Installing it takes a few seconds and restarts Nitpick.</value>
+  </data>
+  <data name="CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>Choose where files are saved</value>
+  </data>
+  <data name="ChooseGame" xml:space="preserve">
+    <value>Choose the game's executable</value>
+  </data>
+  <data name="ChooseSound" xml:space="preserve">
+    <value>Choose the capture sound</value>
+  </data>
+  <data name="ClipEditorProblem" xml:space="preserve">
+    <value>The clip editor had a problem</value>
+  </data>
+  <data name="ClipWindow" xml:space="preserve">
+    <value>Clip window</value>
+  </data>
+  <data name="ClipboardBlocked" xml:space="preserve">
+    <value>Another app is blocking the clipboard.</value>
+  </data>
+  <data name="Colors" xml:space="preserve">
+    <value>Colors</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>You have Nitpick {version}.</value>
+  </data>
+  <data name="CurrentVersionCannotUpdate" xml:space="preserve">
+    <value>You have Nitpick {version}. Only an installed Nitpick can update itself.</value>
+  </data>
+  <data name="DelayedCapture" xml:space="preserve">
+    <value>Delayed capture</value>
+  </data>
+  <data name="DelayedCaptureHint" xml:space="preserve">
+    <value>Time to open a menu first. Start it from the tray icon.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Desktop" xml:space="preserve">
+    <value>Desktop</value>
+    <comment>Name of a recording that shows no game</comment>
+  </data>
+  <data name="DesktopCurve" xml:space="preserve">
+    <value>HDR to SDR on the desktop</value>
+  </data>
+  <data name="DidNotWork" xml:space="preserve">
+    <value>That did not work</value>
+  </data>
+  <data name="EditLastCapture" xml:space="preserve">
+    <value>Edit last capture</value>
+  </data>
+  <data name="EditMore" xml:space="preserve">
+    <value>Edit...</value>
+  </data>
+  <data name="EditTheLastCapture" xml:space="preserve">
+    <value>Edit the last capture</value>
+  </data>
+  <data name="EditorProblem" xml:space="preserve">
+    <value>The editor had a problem</value>
+  </data>
+  <data name="Exact" xml:space="preserve">
+    <value>Exact</value>
+  </data>
+  <data name="ExactExplained" xml:space="preserve">
+    <value>Exact: normal colors unchanged</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="ExportPresets" xml:space="preserve">
+    <value>Export presets</value>
+  </data>
+  <data name="ExportPresetsHint" xml:space="preserve">
+    <value>Size limits and quality that the clip window offers</value>
+  </data>
+  <data name="ExtraHdrFile" xml:space="preserve">
+    <value>Extra HDR file</value>
+  </data>
+  <data name="ExtraHdrFileHint" xml:space="preserve">
+    <value>A second PNG that keeps the full brightness</value>
+  </data>
+  <data name="Feedback" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="FileDoesNotExist" xml:space="preserve">
+    <value>{file} does not exist.</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="FileNameHint" xml:space="preserve">
+    <value>y year, M month, d day, H hour, m minute, s second. Put other text in 'single quotes'.</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="FiveSeconds" xml:space="preserve">
+    <value>5 seconds</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="FormatCompressedPng" xml:space="preserve">
+    <value>Compressed PNG (256 colors)</value>
+  </data>
+  <data name="FormatPng" xml:space="preserve">
+    <value>PNG (lossless, larger)</value>
+  </data>
+  <data name="FrameRate" xml:space="preserve">
+    <value>Frame rate</value>
+  </data>
+  <data name="GameCurve" xml:space="preserve">
+    <value>HDR to SDR in games</value>
+  </data>
+  <data name="GameCurveHint" xml:space="preserve">
+    <value>HDR to SDR for this game</value>
+  </data>
+  <data name="GameCurveRowHint" xml:space="preserve">
+    <value>Can be changed for single games below</value>
+  </data>
+  <data name="GameHindsightHint" xml:space="preserve">
+    <value>Clear this to leave the game out when Hindsight is on</value>
+  </data>
+  <data name="GameKey" xml:space="preserve">
+    <value>Capture key in fullscreen games</value>
+  </data>
+  <data name="GameKeyRegion" xml:space="preserve">
+    <value>Selects a region, as on the desktop</value>
+  </data>
+  <data name="GameKeyScreen" xml:space="preserve">
+    <value>Captures the whole screen</value>
+  </data>
+  <data name="GameNameHint" xml:space="preserve">
+    <value>Name of the game's subfolder. Clear the box to use the detected name.</value>
+  </data>
+  <data name="Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="HelperHint" xml:space="preserve">
+    <value>Installs a small helper that starts with Windows. Asks for permission.</value>
+  </data>
+  <data name="HelperNeedsAdministrator" xml:space="preserve">
+    <value>The helper needs administrator rights for your own account.</value>
+  </data>
+  <data name="HelperNotInstalled" xml:space="preserve">
+    <value>The helper could not be installed: {reason} ({code})</value>
+  </data>
+  <data name="HelperNotRemoved" xml:space="preserve">
+    <value>The helper could not be removed: {reason} ({code})</value>
+  </data>
+  <data name="HelperNotUpdated" xml:space="preserve">
+    <value>The helper was not updated</value>
+  </data>
+  <data name="HelperOutdated" xml:space="preserve">
+    <value>The helper for administrator windows is outdated</value>
+  </data>
+  <data name="HelperOutdatedDetail" xml:space="preserve">
+    <value>Click to update it. Windows asks for permission.</value>
+  </data>
+  <data name="HelperOutdatedHint" xml:space="preserve">
+    <value>The installed helper is outdated. Turn this off and on again to update it.</value>
+  </data>
+  <data name="HelperUnavailableHint" xml:space="preserve">
+    <value>Only in an installed Nitpick</value>
+  </data>
+  <data name="HindsightAutomatic" xml:space="preserve">
+    <value>Turn on automatically when a game runs</value>
+  </data>
+  <data name="HindsightAutomaticHint" xml:space="preserve">
+    <value>Keeps the last moments of fullscreen games, so a key can save them as a clip. If this is off, the tray menu turns on Hindsight for one game.</value>
+  </data>
+  <data name="HindsightAutomaticPaused" xml:space="preserve">
+    <value>Paused, because {app} is on. Turn it off to use Hindsight.</value>
+  </data>
+  <data name="HindsightIsOn" xml:space="preserve">
+    <value>Hindsight is on</value>
+  </data>
+  <data name="HindsightIsOnMinutes" xml:space="preserve">
+    <value>Hindsight is on. {hotkey} saves the last {minutes} minutes.</value>
+    <comment>2 or more minutes</comment>
+  </data>
+  <data name="HindsightIsOnSeconds" xml:space="preserve">
+    <value>Hindsight is on. {hotkey} saves the last {seconds} seconds.</value>
+    <comment>2 or more seconds</comment>
+  </data>
+  <data name="HindsightLength120" xml:space="preserve">
+    <value>2 minutes (1.2 GB of memory)</value>
+  </data>
+  <data name="HindsightLength15" xml:space="preserve">
+    <value>15 seconds (150 MB of memory)</value>
+  </data>
+  <data name="HindsightLength30" xml:space="preserve">
+    <value>30 seconds (300 MB of memory)</value>
+  </data>
+  <data name="HindsightLength300" xml:space="preserve">
+    <value>5 minutes (3 GB of memory)</value>
+  </data>
+  <data name="HindsightLength60" xml:space="preserve">
+    <value>60 seconds (600 MB of memory)</value>
+  </data>
+  <data name="HindsightLengthHint" xml:space="preserve">
+    <value>Memory at 4K and 60 frames per second. Smaller resolutions need less.</value>
+  </data>
+  <data name="HindsightMessages" xml:space="preserve">
+    <value>Short messages over the game</value>
+  </data>
+  <data name="HindsightMessagesHint" xml:space="preserve">
+    <value>When Hindsight starts, and after saving. They do not appear in the clip.</value>
+  </data>
+  <data name="HindsightOff" xml:space="preserve">
+    <value>Turn off Hindsight</value>
+  </data>
+  <data name="HindsightOffOnce" xml:space="preserve">
+    <value>Turn off Hindsight for one game</value>
+  </data>
+  <data name="HindsightOn" xml:space="preserve">
+    <value>Turn on Hindsight</value>
+  </data>
+  <data name="HindsightOnOnce" xml:space="preserve">
+    <value>Turn on Hindsight for one game</value>
+  </data>
+  <data name="HindsightPaused" xml:space="preserve">
+    <value>Hindsight is paused</value>
+  </data>
+  <data name="HindsightPausedDetail" xml:space="preserve">
+    <value>{app} is on. Hindsight continues when you turn it off there.</value>
+  </data>
+  <data name="HindsightStopped" xml:space="preserve">
+    <value>Hindsight stopped working</value>
+  </data>
+  <data name="HotkeyAssignedTwice" xml:space="preserve">
+    <value>"{hotkey}" is assigned twice.</value>
+  </data>
+  <data name="HotkeyBlocksTyping" xml:space="preserve">
+    <value>{hotkey} alone would stop working in every other app. Add Ctrl, Alt, or Win.</value>
+  </data>
+  <data name="HotkeyNotSet" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="Hotkeys" xml:space="preserve">
+    <value>Hotkeys</value>
+  </data>
+  <data name="HotkeysHint" xml:space="preserve">
+    <value>Click a hotkey, then press the new keys. Esc cancels.</value>
+  </data>
+  <data name="HotkeysTaken" xml:space="preserve">
+    <value>Some hotkeys are taken</value>
+  </data>
+  <data name="HotkeysTakenDetail" xml:space="preserve">
+    <value>Another app already uses {hotkeys}.</value>
+    <comment>One or more hotkeys, separated by commas</comment>
+  </data>
+  <data name="InGamesRegion" xml:space="preserve">
+    <value>In fullscreen games: select a region</value>
+  </data>
+  <data name="InGamesScreen" xml:space="preserve">
+    <value>In fullscreen games: the whole screen</value>
+  </data>
+  <data name="IncludeTheCursor" xml:space="preserve">
+    <value>Include the cursor</value>
+  </data>
+  <data name="InvalidFileNamePattern" xml:space="preserve">
+    <value>"{pattern}" is not a valid file name pattern.</value>
+  </data>
+  <data name="InvalidFrameRate" xml:space="preserve">
+    <value>Recordings need 30 or 60 frames per second.</value>
+  </data>
+  <data name="InvalidHindsightLength" xml:space="preserve">
+    <value>Hindsight can keep 5 to 600 seconds.</value>
+  </data>
+  <data name="InvalidHotkey" xml:space="preserve">
+    <value>"{hotkey}" is not a valid hotkey.</value>
+  </data>
+  <data name="InvalidPattern" xml:space="preserve">
+    <value>Not a valid pattern</value>
+  </data>
+  <data name="InvalidTimeLimit" xml:space="preserve">
+    <value>The time limit for recordings cannot be negative.</value>
+  </data>
+  <data name="IsAGame" xml:space="preserve">
+    <value>Is a game</value>
+  </data>
+  <data name="IsAGameHint" xml:space="preserve">
+    <value>Clear this for apps that were mistaken for a game</value>
+  </data>
+  <data name="IsRecording" xml:space="preserve">
+    <value>Nitpick is recording. Click to stop.</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyCapsLock" xml:space="preserve">
+    <value>CapsLock</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Down</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>Insert</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Left</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>PageDown</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>PageUp</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyPrintScreen" xml:space="preserve">
+    <value>PrintScreen</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Right</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Up</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+    <comment>Key on the keyboard</comment>
+  </data>
+  <data name="Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="MicrophoneHint" xml:space="preserve">
+    <value>Mixed into the same sound track</value>
+  </data>
+  <data name="Minutes1" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Minutes10" xml:space="preserve">
+    <value>10 minutes</value>
+  </data>
+  <data name="Minutes15" xml:space="preserve">
+    <value>15 minutes</value>
+  </data>
+  <data name="Minutes2" xml:space="preserve">
+    <value>2 minutes</value>
+  </data>
+  <data name="Minutes30" xml:space="preserve">
+    <value>30 minutes</value>
+  </data>
+  <data name="Minutes5" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="Minutes60" xml:space="preserve">
+    <value>60 minutes</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="NewVersions" xml:space="preserve">
+    <value>New versions</value>
+  </data>
+  <data name="NitpickSettings" xml:space="preserve">
+    <value>Nitpick settings</value>
+  </data>
+  <data name="NoFileName" xml:space="preserve">
+    <value>The file name is missing.</value>
+  </data>
+  <data name="NoForegroundEvents" xml:space="preserve">
+    <value>Windows does not tell when the active window changes.</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="NoLongerExists" xml:space="preserve">
+    <value>{file} no longer exists.</value>
+  </data>
+  <data name="NoPresets" xml:space="preserve">
+    <value>At least one export preset is needed.</value>
+  </data>
+  <data name="NoScreenshotsFolder" xml:space="preserve">
+    <value>The screenshots folder is missing.</value>
+  </data>
+  <data name="NoSound" xml:space="preserve">
+    <value>No sound</value>
+  </data>
+  <data name="NoVideosFolder" xml:space="preserve">
+    <value>The videos folder is missing.</value>
+  </data>
+  <data name="NotEnoughSpace" xml:space="preserve">
+    <value>There is not enough free space in {folder}</value>
+  </data>
+  <data name="NotInFullscreenGames" xml:space="preserve">
+    <value>Not in fullscreen games</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="NothingToSaveYet" xml:space="preserve">
+    <value>Nothing to save yet</value>
+  </data>
+  <data name="NothingToSaveYetDetail" xml:space="preserve">
+    <value>Hindsight keeps the last moments of fullscreen games.</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="NotificationsHint" xml:space="preserve">
+    <value>Show a notification after a capture</value>
+  </data>
+  <data name="OfferPrintScreen" xml:space="preserve">
+    <value>Use the PrtScn key for Nitpick?</value>
+  </data>
+  <data name="OfferPrintScreenDetail" xml:space="preserve">
+    <value>Windows currently opens Snipping Tool with this key. Win+Shift+S will still open Snipping Tool. You can change this at any time in Nitpick's settings.</value>
+  </data>
+  <data name="OneSecond" xml:space="preserve">
+    <value>1 second</value>
+  </data>
+  <data name="OneUnsavedRecording" xml:space="preserve">
+    <value>1 unsaved recording, {size}</value>
+  </data>
+  <data name="OnlyTheGame" xml:space="preserve">
+    <value>Only the game</value>
+  </data>
+  <data name="OpenClipEditor" xml:space="preserve">
+    <value>Open clip editor</value>
+  </data>
+  <data name="OpenClipEditorCount" xml:space="preserve">
+    <value>Open clip editor ({count})</value>
+  </data>
+  <data name="OpenEditorAfterCapture" xml:space="preserve">
+    <value>Open the editor after each screenshot</value>
+  </data>
+  <data name="OpenScreenshotsFolder" xml:space="preserve">
+    <value>Open screenshots folder</value>
+  </data>
+  <data name="OpenSettingsJson" xml:space="preserve">
+    <value>Open settings.json</value>
+  </data>
+  <data name="OpenSettingsJsonHint" xml:space="preserve">
+    <value>Edit the settings as text</value>
+  </data>
+  <data name="OpenThisFolder" xml:space="preserve">
+    <value>Open this folder</value>
+  </data>
+  <data name="OpenVideosFolder" xml:space="preserve">
+    <value>Open videos folder</value>
+  </data>
+  <data name="PausedWhile" xml:space="preserve">
+    <value>Paused while {app} is on</value>
+    <comment>In the tray menu. The app is, for example, NVIDIA Instant Replay.</comment>
+  </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>Windows did not get your permission.</value>
+  </data>
+  <data name="PlayTheSound" xml:space="preserve">
+    <value>Play the sound</value>
+  </data>
+  <data name="PresetFrameRate" xml:space="preserve">
+    <value>The export preset "{preset}" needs 30 or 60 frames per second.</value>
+  </data>
+  <data name="PresetNameTwice" xml:space="preserve">
+    <value>There are two export presets named "{preset}".</value>
+  </data>
+  <data name="PresetResolution" xml:space="preserve">
+    <value>The export preset "{preset}" needs a resolution of at least 128 pixels.</value>
+  </data>
+  <data name="PresetSize" xml:space="preserve">
+    <value>The export preset "{preset}" needs a size of at least 1 MB.</value>
+  </data>
+  <data name="PresetWithoutName" xml:space="preserve">
+    <value>An export preset has no name.</value>
+  </data>
+  <data name="PresetsNotSaved" xml:space="preserve">
+    <value>The presets were not saved</value>
+  </data>
+  <data name="PressKeys" xml:space="preserve">
+    <value>Press keys...</value>
+  </data>
+  <data name="Programs" xml:space="preserve">
+    <value>Programs</value>
+    <comment>Names a file type in the file dialog</comment>
+  </data>
+  <data name="RecordRegion" xml:space="preserve">
+    <value>Record region</value>
+  </data>
+  <data name="RecordScreen" xml:space="preserve">
+    <value>Record screen</value>
+  </data>
+  <data name="RecordSound" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="RecordSoundHint" xml:space="preserve">
+    <value>Desktop recordings always include all sounds unless this is off</value>
+  </data>
+  <data name="Recorded" xml:space="preserve">
+    <value>Recorded {length}, {size}</value>
+  </data>
+  <data name="RecordedDetail" xml:space="preserve">
+    <value>Click to trim and export the clip.</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="RecordingAlreadyDeleted" xml:space="preserve">
+    <value>The recording was already deleted.</value>
+  </data>
+  <data name="RecordingNeedsSpace" xml:space="preserve">
+    <value>Recording needs at least 2 GB of free space in {folder}</value>
+  </data>
+  <data name="RemoveGameHint" xml:space="preserve">
+    <value>Remove these settings. The game is then detected automatically again.</value>
+  </data>
+  <data name="RemoveThisHotkey" xml:space="preserve">
+    <value>Remove this hotkey</value>
+  </data>
+  <data name="RepeatTheLastRegion" xml:space="preserve">
+    <value>Repeat the last region</value>
+  </data>
+  <data name="SameAsOtherGames" xml:space="preserve">
+    <value>Same as other games</value>
+  </data>
+  <data name="SaveHindsightKey" xml:space="preserve">
+    <value>Save the last moments of a game</value>
+  </data>
+  <data name="SaveHindsightKeyHint" xml:space="preserve">
+    <value>Only while Hindsight is on</value>
+  </data>
+  <data name="SaveLastMinutes" xml:space="preserve">
+    <value>Save the last {minutes} minutes</value>
+    <comment>2 or more minutes</comment>
+  </data>
+  <data name="SaveLastSecond" xml:space="preserve">
+    <value>Save the last second</value>
+  </data>
+  <data name="SaveLastSeconds" xml:space="preserve">
+    <value>Save the last {seconds} seconds</value>
+    <comment>2 or more seconds</comment>
+  </data>
+  <data name="SavedLastMinutes" xml:space="preserve">
+    <value>Saved the last {minutes} minutes</value>
+    <comment>2 or more minutes</comment>
+  </data>
+  <data name="SavedLastSecond" xml:space="preserve">
+    <value>Saved the last second</value>
+  </data>
+  <data name="SavedLastSeconds" xml:space="preserve">
+    <value>Saved the last {seconds} seconds</value>
+    <comment>2 or more seconds</comment>
+  </data>
+  <data name="SavedNotCopied" xml:space="preserve">
+    <value>Saved, but not copied</value>
+  </data>
+  <data name="Screenshots" xml:space="preserve">
+    <value>Screenshots</value>
+  </data>
+  <data name="ScreenshotsFolder" xml:space="preserve">
+    <value>Screenshots folder</value>
+  </data>
+  <data name="SelectARegion" xml:space="preserve">
+    <value>Select a region</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsNotApplied" xml:space="preserve">
+    <value>Settings were not applied</value>
+  </data>
+  <data name="SettingsWindowProblem" xml:space="preserve">
+    <value>The settings window had a problem</value>
+  </data>
+  <data name="ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="SingleGames" xml:space="preserve">
+    <value>Single games</value>
+  </data>
+  <data name="SingleGamesHint" xml:space="preserve">
+    <value>Most games are detected automatically. Add one to change its name or look, to leave it out of Hindsight, or if the detection is wrong.</value>
+  </data>
+  <data name="SixtyFrames" xml:space="preserve">
+    <value>60 frames per second</value>
+  </data>
+  <data name="Soft" xml:space="preserve">
+    <value>Soft</value>
+  </data>
+  <data name="SoftExplained" xml:space="preserve">
+    <value>Soft: keeps most, dims whites</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="SoundFile" xml:space="preserve">
+    <value>Sound file</value>
+  </data>
+  <data name="SoundFileHint" xml:space="preserve">
+    <value>A WAV file. Clear the box to restore Nitpick's own sound.</value>
+  </data>
+  <data name="SoundHint" xml:space="preserve">
+    <value>Play a sound after a capture, and when a recording starts or stops</value>
+  </data>
+  <data name="StartOrStopRecording" xml:space="preserve">
+    <value>Start or stop recording</value>
+  </data>
+  <data name="StartOrStopRecordingHint" xml:space="preserve">
+    <value>Select a region, or record the whole screen in fullscreen games</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="StopAutomaticallyAfter" xml:space="preserve">
+    <value>Stop automatically after</value>
+  </data>
+  <data name="StopAutomaticallyAfterHint" xml:space="preserve">
+    <value>Ends a recording you forgot about</value>
+  </data>
+  <data name="StopRecording" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="SubfolderForEachGame" xml:space="preserve">
+    <value>Subfolder for each game</value>
+  </data>
+  <data name="TenSeconds" xml:space="preserve">
+    <value>10 seconds</value>
+  </data>
+  <data name="ThirtyFrames" xml:space="preserve">
+    <value>30 frames per second</value>
+  </data>
+  <data name="ThreeSeconds" xml:space="preserve">
+    <value>3 seconds</value>
+  </data>
+  <data name="TimerInGames" xml:space="preserve">
+    <value>Show the recording time over fullscreen games</value>
+  </data>
+  <data name="TimerInGamesHint" xml:space="preserve">
+    <value>A small timer in the corner. It does not appear in the recording.</value>
+  </data>
+  <data name="UnsavedRecordings" xml:space="preserve">
+    <value>{count} unsaved recordings, {size}</value>
+    <comment>2 or more recordings</comment>
+  </data>
+  <data name="UnsavedRecordingsDetail" xml:space="preserve">
+    <value>Click to open the clip editor.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update failed</value>
+  </data>
+  <data name="UpdateFailedBecause" xml:space="preserve">
+    <value>The update failed. {reason}</value>
+  </data>
+  <data name="UpdateTo" xml:space="preserve">
+    <value>Update to {version}</value>
+  </data>
+  <data name="UpdatedTo" xml:space="preserve">
+    <value>Nitpick was updated to {version}</value>
+  </data>
+  <data name="UpdatedToDetail" xml:space="preserve">
+    <value>Click to see what is new.</value>
+  </data>
+  <data name="UpdatesInstall" xml:space="preserve">
+    <value>Install when I am away</value>
+  </data>
+  <data name="UpdatesNotify" xml:space="preserve">
+    <value>Show a notification</value>
+  </data>
+  <data name="UpdatesOff" xml:space="preserve">
+    <value>Do not check</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Updating...</value>
+  </data>
+  <data name="UsePrintScreen" xml:space="preserve">
+    <value>Use PrtScn for Nitpick</value>
+  </data>
+  <data name="UsePrintScreenHint" xml:space="preserve">
+    <value>Otherwise Windows opens Snipping Tool with this key</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>Nitpick {version} is available</value>
+  </data>
+  <data name="VersionAvailableDetail" xml:space="preserve">
+    <value>Installing it takes a few seconds and restarts Nitpick.</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="VideosFolder" xml:space="preserve">
+    <value>Videos folder</value>
+  </data>
+  <data name="VideosFolderHint" xml:space="preserve">
+    <value>Original recordings wait in its Scratch folder</value>
+  </data>
+  <data name="WavFiles" xml:space="preserve">
+    <value>WAV files</value>
+    <comment>Names a file type in the file dialog</comment>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="WhenHdrContent" xml:space="preserve">
+    <value>When the capture has HDR content</value>
+  </data>
+  <data name="WholeScreen" xml:space="preserve">
+    <value>Whole screen</value>
+  </data>
+  <data name="Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="WorkOverAdministratorWindows" xml:space="preserve">
+    <value>Work over administrator windows</value>
+  </data>
+</root>

@@ -50,8 +50,8 @@ internal sealed partial class SettingsWindow : Window
         ConnectList(GameKeyBox, s => s.FullScreenInGames, (s, value) => s with { FullScreenInGames = value }, bool.Parse);
         _refresh.Add(settings =>
         {
-            CaptureRow.Description = settings.FullScreenInGames ? "In fullscreen games: the whole screen" : null;
-            AlternateRow.Description = settings.FullScreenInGames ? "In fullscreen games: select a region" : null;
+            CaptureRow.Description = settings.FullScreenInGames ? Strings.InGamesScreen : null;
+            AlternateRow.Description = settings.FullScreenInGames ? Strings.InGamesRegion : null;
         });
         ConnectCheck(SubfoldersBox, s => s.GameSubfolders, (s, value) => s with { GameSubfolders = value });
         ConnectCheck(SoundBox, s => s.PlaySound, (s, value) => s with { PlaySound = value });
@@ -75,8 +75,8 @@ internal sealed partial class SettingsWindow : Window
         ConnectList(HindsightLengthBox, s => s.Hindsight.Seconds, SetHindsight<int>((h, value) => h with { Seconds = value }), ParseNumber);
         ConnectCheck(HindsightMessagesBox, s => s.Hindsight.Messages, SetHindsight<bool>((h, value) => h with { Messages = value }));
         _refresh.Add(_ => HindsightRow.Description = OtherReplay.Find() is { } other
-            ? $"Paused, because {other} is on. Turn it off to use Hindsight."
-            : "Keeps the last moments of fullscreen games, so a key can save them as a clip. If this is off, the tray menu turns on Hindsight for one game.");
+            ? Strings.FormatHindsightAutomaticPaused(other)
+            : Strings.HindsightAutomaticHint);
         PresetsButton.Click += (_, _) => EditPresets();
         ConnectCheck(MicrophoneBox, s => s.Recording.Microphone, SetRecording<bool>((r, value) => r with { Microphone = value }));
         ConnectCheck(RecordingCursorBox, s => s.Recording.IncludeCursor, SetRecording<bool>((r, value) => r with { IncludeCursor = value }));
@@ -86,9 +86,9 @@ internal sealed partial class SettingsWindow : Window
         HelperRow.IsEnabled = HotkeyHelper.IsAvailable;
         HelperRow.Description = HotkeyHelper.IsAvailable
             ? HotkeyHelper.IsOutdated
-                ? "The installed helper is outdated. Turn this off and on again to update it."
-                : "Installs a small helper that starts with Windows. Asks for permission."
-            : "Only in an installed Nitpick";
+                ? Strings.HelperOutdatedHint
+                : Strings.HelperHint
+            : Strings.HelperUnavailableHint;
         _refresh.Add(_ => HelperBox.IsChecked = HotkeyHelper.IsInstalled);
         ConnectClick(HelperBox, HotkeyHelper.InstallAsync);
         _refresh.Add(_ => AutostartBox.IsChecked = Autostart.IsOn);
@@ -101,15 +101,10 @@ internal sealed partial class SettingsWindow : Window
         ConnectList(UpdateBox, s => s.Updates, (s, value) => s with { Updates = value }, Enum.Parse<UpdateMode>);
         UpdateRow.IsEnabled = updates.IsAvailable;
         UpdateRow.Description = updates.IsAvailable
-            ? $"You have Nitpick {UpdateService.Version}."
-            : $"You have Nitpick {UpdateService.Version}. Only an installed Nitpick can update itself.";
-        UpdateButton.Click += async (_, _) =>
-        {
-            UpdateButton.IsEnabled = false;
-            UpdateRow.Description = "Checking...";
-            UpdateRow.Description = await updates.CheckNowAsync();
-            UpdateButton.IsEnabled = true;
-        };
+            ? Strings.FormatCurrentVersion(UpdateService.Version)
+            : Strings.FormatCurrentVersionCannotUpdate(UpdateService.Version);
+        _refresh.Add(_ => ShowNewVersion(updates));
+        UpdateButton.Click += async (_, _) => await UpdateAsync(updates);
 
         ConnectText(SoundPathBox, s => s.SoundFile, SetSound);
         _refresh.Add(settings => SoundRow.IsEnabled = settings.PlaySound);
@@ -143,6 +138,36 @@ internal sealed partial class SettingsWindow : Window
         // Text is saved when its box loses focus, which closing alone does not cause.
         Keyboard.ClearFocus();
     }
+
+    #region Updates
+
+    /// <summary>Looks for a new version, or installs it if one is known.</summary>
+    private async Task UpdateAsync(UpdateService updates)
+    {
+        bool install = updates.NewVersion is not null;
+        UpdateButton.IsEnabled = false;
+        UpdateRow.Description = install ? Strings.Updating : Strings.Checking;
+        string? problem = await (install ? updates.InstallNowAsync() : updates.CheckNowAsync());
+        UpdateButton.IsEnabled = true;
+
+        UpdateRow.Description = Strings.FormatCheckFoundNothing(UpdateService.Version);
+        ShowNewVersion(updates);
+        if (problem is not null)
+            UpdateRow.Description = problem;
+    }
+
+    /// <summary>Offers a version that was found here or in the background.</summary>
+    private void ShowNewVersion(UpdateService updates)
+    {
+        // While the button is disabled, the row shows what is going on.
+        if (!UpdateButton.IsEnabled || updates.NewVersion is not { } version)
+            return;
+
+        UpdateButton.Content = Strings.FormatUpdateTo(version);
+        UpdateRow.Description = Strings.FormatCheckFoundVersion(version);
+    }
+
+    #endregion
 
     #region Controls
 
@@ -182,7 +207,7 @@ internal sealed partial class SettingsWindow : Window
         browse.Click += (_, _) =>
         {
             string folder = Environment.ExpandEnvironmentVariables(get(_service.Current));
-            var dialog = new OpenFolderDialog { Title = "Choose where files are saved" };
+            var dialog = new OpenFolderDialog { Title = Strings.ChooseFolder };
             if (Directory.Exists(folder))
                 dialog.InitialDirectory = folder;
             if (dialog.ShowDialog(this) != true)
@@ -274,15 +299,15 @@ internal sealed partial class SettingsWindow : Window
             file = new AppSettings().SoundFile;
         return File.Exists(AppPaths.Resolve(file))
             ? settings with { SoundFile = file }
-            : throw new FormatException($"{file} does not exist.");
+            : throw new FormatException(Strings.FormatFileDoesNotExist(file));
     }
 
     private void BrowseSound()
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose the capture sound",
-            Filter = "WAV files|*.wav",
+            Title = Strings.ChooseSound,
+            Filter = $"{Strings.WavFiles}|*.wav",
             InitialDirectory = Path.GetDirectoryName(AppPaths.Resolve(_service.Current.SoundFile)),
         };
         if (dialog.ShowDialog(this) != true)
@@ -314,7 +339,7 @@ internal sealed partial class SettingsWindow : Window
         }
         catch (FormatException)
         {
-            PatternExample.Text = "Not a valid pattern";
+            PatternExample.Text = Strings.InvalidPattern;
         }
     }
 
@@ -365,7 +390,7 @@ internal sealed partial class SettingsWindow : Window
             Add(app.Title, Path.GetFileName(app.Executable), () => Change(settings => settings.AddGame(app.Executable)));
         if (menu.Items.Count > 0)
             menu.Items.Add(new Separator());
-        Add("Browse...", "", BrowseGame);
+        Add(Strings.BrowseMore, "", BrowseGame);
         menu.IsOpen = true;
 
         void Add(string text, string detail, Action action)
@@ -380,7 +405,7 @@ internal sealed partial class SettingsWindow : Window
 
     private void BrowseGame()
     {
-        var dialog = new OpenFileDialog { Title = "Choose the game's executable", Filter = "Programs|*.exe" };
+        var dialog = new OpenFileDialog { Title = Strings.ChooseGame, Filter = $"{Strings.Programs}|*.exe" };
         if (dialog.ShowDialog(this) != true)
             return;
 
@@ -425,7 +450,7 @@ internal sealed partial class SettingsWindow : Window
 
     private void ShowStatus(string? problem)
     {
-        Status.Text = problem ?? "Changes are saved immediately.";
+        Status.Text = problem ?? Strings.ChangesAreSaved;
         Status.Foreground = problem is null ? (Brush)FindResource("MutedBrush") : System.Windows.Media.Brushes.Orange;
     }
 

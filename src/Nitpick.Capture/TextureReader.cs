@@ -25,7 +25,7 @@ internal static class TextureReader
         if (description.Width < sourceWidth || description.Height < sourceHeight)
         {
             throw new InvalidOperationException(
-                $"Captured frame is {description.Width}x{description.Height}, expected {sourceWidth}x{sourceHeight}. The display mode changed.");
+                Strings.FormatDisplayModeChanged(description.Width, description.Height, sourceWidth, sourceHeight));
         }
 
         description.BindFlags = BindFlags.None;

@@ -2,6 +2,7 @@
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:Nitpick.Editor"
              xmlns:clips="clr-namespace:Nitpick.Editor.Clips">
   <UserControl.Resources>
     <ResourceDictionary>
@@ -24,21 +25,21 @@
       <!-- As wide as the commands on the right when there is room, so the tools sit in the middle of the window. -->
       <Border x:Name="Balance" DockPanel.Dock="Left" />
       <StackPanel x:Name="Commands" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-        <Button x:Name="UndoButton" Style="{StaticResource FlatButton}" Content="&#xE7A7;" ToolTip="Undo (Ctrl+Z)" />
-        <Button x:Name="RedoButton" Style="{StaticResource FlatButton}" Content="&#xE7A6;" ToolTip="Redo (Ctrl+Y)" />
+        <Button x:Name="UndoButton" Style="{StaticResource FlatButton}" Content="&#xE7A7;" ToolTip="{x:Static text:Strings.UndoHint}" />
+        <Button x:Name="RedoButton" Style="{StaticResource FlatButton}" Content="&#xE7A6;" ToolTip="{x:Static text:Strings.RedoHint}" />
         <Border Style="{StaticResource Separator}" />
-        <Button x:Name="DeleteButton" Style="{StaticResource FlatButton}" Content="&#xE74D;" ToolTip="Delete recording" />
-        <Button x:Name="SettingsButton" Style="{StaticResource FlatButton}" Content="&#xE713;" ToolTip="Settings" />
+        <Button x:Name="DeleteButton" Style="{StaticResource FlatButton}" Content="&#xE74D;" ToolTip="{x:Static text:Strings.DeleteRecording}" />
+        <Button x:Name="SettingsButton" Style="{StaticResource FlatButton}" Content="&#xE713;" ToolTip="{x:Static text:Strings.Settings}" />
       </StackPanel>
 
       <StackPanel x:Name="Tools" Orientation="Horizontal" HorizontalAlignment="Center">
-        <ToggleButton x:Name="CropButton" Style="{StaticResource FlatButton}" Content="&#xE7A8;" ToolTip="Crop (C)" />
+        <ToggleButton x:Name="CropButton" Style="{StaticResource FlatButton}" Content="&#xE7A8;" ToolTip="{x:Static text:Strings.CropHint}" />
         <Button x:Name="SoundButton" Style="{StaticResource FlatButton}" Content="&#xE767;" />
         <Border Style="{StaticResource Separator}" />
-        <Button x:Name="FrameButton" Style="{StaticResource TextButton}" ToolTip="Open the current frame in the screenshot editor">
+        <Button x:Name="FrameButton" Style="{StaticResource TextButton}" ToolTip="{x:Static text:Strings.EditThisFrameHint}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="&#xE91B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="0,0,7,0" VerticalAlignment="Center" />
-            <TextBlock Text="Edit this frame" VerticalAlignment="Center" />
+            <TextBlock Text="{x:Static text:Strings.EditThisFrame}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
       </StackPanel>
@@ -51,25 +52,25 @@
       <Border Background="{StaticResource BarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3">
         <StackPanel Orientation="Horizontal">
           <StackPanel x:Name="Aspects" Orientation="Horizontal">
-            <RadioButton Tag="Free" Style="{StaticResource TextButton}" Content="Free" ToolTip="Any shape. Shift draws a square" />
+            <RadioButton Tag="Free" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Free}" ToolTip="{x:Static text:Strings.FreeHint}" />
             <RadioButton Tag="Wide" Style="{StaticResource TextButton}" Content="16:9" />
             <RadioButton Tag="Tall" Style="{StaticResource TextButton}" Content="9:16" />
             <RadioButton Tag="Square" Style="{StaticResource TextButton}" Content="1:1" />
-            <RadioButton Tag="Original" Style="{StaticResource TextButton}" Content="Original" ToolTip="The shape of the recording" />
+            <RadioButton Tag="Original" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Original}" ToolTip="{x:Static text:Strings.OriginalHint}" />
           </StackPanel>
           <Border Style="{StaticResource Separator}" />
           <TextBlock x:Name="CropSize" MinWidth="90" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource MutedBrush}" FontSize="13" />
-          <Button x:Name="ResetCropButton" Style="{StaticResource TextButton}" Content="Full picture" ToolTip="Select everything again (double-click)" />
-          <Button x:Name="CancelCropButton" Style="{StaticResource TextButton}" Content="Cancel" ToolTip="Leave the crop as it was (Esc)" />
-          <Button x:Name="ApplyCropButton" Style="{StaticResource TextButton}" Content="Apply crop" ToolTip="Enter" Background="{StaticResource AccentBrush}" Margin="4,0,1,0" />
+          <Button x:Name="ResetCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.FullPicture}" ToolTip="{x:Static text:Strings.SelectEverythingHint}" />
+          <Button x:Name="CancelCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Cancel}" ToolTip="{x:Static text:Strings.CancelCropHint}" />
+          <Button x:Name="ApplyCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ApplyCrop}" ToolTip="{x:Static text:Strings.EnterKey}" Background="{StaticResource AccentBrush}" Margin="4,0,1,0" />
         </StackPanel>
       </Border>
     </Popup>
 
     <DockPanel x:Name="TimelineBar" Grid.Row="2" Margin="8,6,8,4" LastChildFill="True">
-      <Button x:Name="PlayButton" DockPanel.Dock="Left" Style="{StaticResource FlatButton}" Content="&#xE768;" ToolTip="Play (Space)" />
-      <TextBlock x:Name="CurrentTime" DockPanel.Dock="Left" MinWidth="58" Margin="6,0,8,0" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource IconBrush}" FontSize="13" Typography.NumeralAlignment="Tabular" ToolTip="Left and Right step one frame, with Shift one second. Home and End jump to the trim handles." />
-      <TextBlock x:Name="Length" DockPanel.Dock="Right" MinWidth="58" Margin="8,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="13" Typography.NumeralAlignment="Tabular" ToolTip="Length after trimming. I and O set start and end at the current frame." />
+      <Button x:Name="PlayButton" DockPanel.Dock="Left" Style="{StaticResource FlatButton}" Content="&#xE768;" ToolTip="{x:Static text:Strings.PlayHint}" />
+      <TextBlock x:Name="CurrentTime" DockPanel.Dock="Left" MinWidth="58" Margin="6,0,8,0" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource IconBrush}" FontSize="13" Typography.NumeralAlignment="Tabular" ToolTip="{x:Static text:Strings.PositionHint}" />
+      <TextBlock x:Name="Length" DockPanel.Dock="Right" MinWidth="58" Margin="8,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="13" Typography.NumeralAlignment="Tabular" ToolTip="{x:Static text:Strings.TrimmedLengthHint}" />
       <clips:Timeline x:Name="Strip" Height="60" />
     </DockPanel>
 
@@ -78,23 +79,23 @@
         <DockPanel x:Name="ExportChoice" LastChildFill="True">
           <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
-              <ComboBox x:Name="PresetBox" Width="270" VerticalAlignment="Center" Focusable="False" ToolTip="How to export" />
-              <Button x:Name="PresetsButton" Style="{StaticResource FlatButton}" Content="&#xE70F;" ToolTip="Edit presets" Margin="6,0,0,0" Height="32" />
+              <ComboBox x:Name="PresetBox" Width="270" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.PresetHint}" />
+              <Button x:Name="PresetsButton" Style="{StaticResource FlatButton}" Content="&#xE70F;" ToolTip="{x:Static text:Strings.EditPresets}" Margin="6,0,0,0" Height="32" />
             </StackPanel>
             <TextBlock x:Name="Outcome" Margin="2,5,0,0" Foreground="{StaticResource MutedBrush}" FontSize="12" />
           </StackPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-            <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="Copy" ToolTip="Export and copy the file, ready to paste (Ctrl+C)" MinWidth="80" Background="{StaticResource HoverBrush}" />
-            <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="Save" ToolTip="Export the clip (Ctrl+S)" Background="{StaticResource AccentBrush}" MinWidth="80" />
+            <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Copy}" ToolTip="{x:Static text:Strings.CopyClipHint}" MinWidth="80" Background="{StaticResource HoverBrush}" />
+            <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Save}" ToolTip="{x:Static text:Strings.SaveClipHint}" Background="{StaticResource AccentBrush}" MinWidth="80" />
           </StackPanel>
           <DockPanel Margin="16,0,12,0" VerticalAlignment="Center">
-            <Button x:Name="ShowFileButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Show in folder" Margin="10,0,0,0" Visibility="Collapsed" />
+            <Button x:Name="ShowFileButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ShowInFolder}" Margin="10,0,0,0" Visibility="Collapsed" />
             <TextBlock x:Name="Message" Foreground="{StaticResource IconBrush}" FontSize="13" VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="52" />
           </DockPanel>
         </DockPanel>
 
         <DockPanel x:Name="ExportRunning" LastChildFill="True" Visibility="Collapsed">
-          <Button x:Name="CancelExportButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Cancel" Background="{StaticResource HoverBrush}" MinWidth="80" Margin="16,0,0,0" />
+          <Button x:Name="CancelExportButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Cancel}" Background="{StaticResource HoverBrush}" MinWidth="80" Margin="16,0,0,0" />
           <StackPanel VerticalAlignment="Center">
             <TextBlock x:Name="ProgressText" Foreground="{StaticResource IconBrush}" FontSize="13" Margin="0,0,0,8" />
             <ProgressBar x:Name="Progress" Height="6" Maximum="1" Foreground="{StaticResource AccentBrush}" />
@@ -104,12 +105,12 @@
     </Border>
 
     <DockPanel Grid.Row="4" Margin="8,2,8,4" LastChildFill="True">
-      <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="Zoom (wheel, Ctrl+0 fits, Ctrl+1 is 100%)" />
+      <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="{x:Static text:Strings.ZoomClipHint}" />
       <StackPanel x:Name="HdrOptions" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
-        <TextBlock Text="SDR look" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="How highlights are fitted into the SDR version" />
+        <TextBlock Text="{x:Static text:Strings.SdrLook}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
         <Border Style="{StaticResource Separator}" />
-        <ToggleButton x:Name="HdrPreview" Style="{StaticResource TextButton}" Content="Show HDR" ToolTip="Preview the HDR original instead of the SDR version" />
+        <ToggleButton x:Name="HdrPreview" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ShowHdr}" ToolTip="{x:Static text:Strings.ShowHdrClipHint}" />
       </StackPanel>
       <TextBlock x:Name="Status" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
     </DockPanel>

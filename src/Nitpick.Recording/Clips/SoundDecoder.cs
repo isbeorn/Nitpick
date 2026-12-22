@@ -43,7 +43,7 @@ internal sealed class SoundDecoder : IDisposable
             }
             catch (SharpGenException exception) when (exception.HResult == InvalidStreamNumber)
             {
-                throw new InvalidOperationException($"{Path.GetFileName(file)} has no sound.", exception);
+                throw new InvalidOperationException(Strings.FormatFileHasNoSound(Path.GetFileName(file)), exception);
             }
 
             (SampleRate, _channels) = SetFloatOutput();

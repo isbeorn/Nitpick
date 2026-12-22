@@ -94,7 +94,7 @@ internal sealed class HindsightService : IDisposable
 
         if (_buffer is not { } buffer || Available == TimeSpan.Zero)
         {
-            _notifier.ShowProblem("Nothing to save yet", "Hindsight keeps the last moments of fullscreen games.");
+            _notifier.ShowProblem(Strings.NothingToSaveYet, Strings.NothingToSaveYetDetail);
             return;
         }
 
@@ -131,7 +131,7 @@ internal sealed class HindsightService : IDisposable
         try
         {
             if (FreeSpace.In(folder) < buffer.Size + FreeSpaceToKeep)
-                throw new InvalidOperationException($"There is not enough free space in {folder}");
+                throw new InvalidOperationException(Strings.FormatNotEnoughSpace(folder));
 
             // At once, because it confirms which moment is saved.
             if (settings.PlaySound)
@@ -146,7 +146,7 @@ internal sealed class HindsightService : IDisposable
 
         Log.Write($"Hindsight saved {length.TotalSeconds:0.0} s of {game.Game.Name}: {clip.File}");
         if (inGame)
-            ShowMessage(game.Monitor, $"Saved the last {HindsightSettings.Describe(length < _length ? length : _length)}");
+            ShowMessage(game.Monitor, HindsightText.Saved(length < _length ? length : _length));
         Finished?.Invoke(_library.Add(clip, length));
     }
 
@@ -246,7 +246,7 @@ internal sealed class HindsightService : IDisposable
         // Not over the game, because NVIDIA may stop its replay when a window is excluded from capture.
         Release();
         if (blocker != _announced)
-            _notifier.ShowProblem("Hindsight is paused", $"{blocker} is on. Hindsight continues when you turn it off there.");
+            _notifier.ShowProblem(Strings.HindsightPaused, Strings.FormatHindsightPausedDetail(blocker));
         _announced = blocker;
     }
 
@@ -292,8 +292,8 @@ internal sealed class HindsightService : IDisposable
             {
                 string key = settings.Hotkeys.SaveHindsight;
                 ShowMessage(game.Monitor, key.Length == 0
-                    ? "Hindsight is on"
-                    : $"Hindsight is on. {key} saves the last {HindsightSettings.Describe(_length)}.");
+                    ? Strings.HindsightIsOn
+                    : HindsightText.Started(Hotkey.Parse(key), _length));
             }
 
             RecordingStatistics statistics = await recorder.Completion;
@@ -303,7 +303,7 @@ internal sealed class HindsightService : IDisposable
         {
             _failed = game;
             Log.Write($"Hindsight failed for {game.Game.Name}: {exception}");
-            _notifier.ShowProblem("Hindsight stopped working", exception.Message);
+            _notifier.ShowProblem(Strings.HindsightStopped, exception.Message);
         }
         finally
         {

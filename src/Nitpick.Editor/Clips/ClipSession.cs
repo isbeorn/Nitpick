@@ -216,7 +216,7 @@ internal sealed class ClipSession : IDisposable
             }
             catch (InvalidOperationException exception)
             {
-                _video.ReportFailure(new InvalidOperationException($"Playing without sound. {exception.Message}", exception));
+                _video.ReportFailure(new InvalidOperationException(Strings.FormatPlayingWithoutSound(exception.Message), exception));
             }
         }
 

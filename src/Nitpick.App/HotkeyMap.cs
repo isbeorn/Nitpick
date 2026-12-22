@@ -30,7 +30,7 @@ internal static class HotkeyMap
         void Add(string text, CaptureCommand command)
         {
             if (text.Length > 0 && !map.TryAdd(Hotkey.Parse(text), command))
-                throw new FormatException($"\"{text}\" is assigned twice.");
+                throw new FormatException(Strings.FormatHotkeyAssignedTwice(text));
         }
     }
 }

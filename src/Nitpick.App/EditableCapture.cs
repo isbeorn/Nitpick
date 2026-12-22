@@ -19,7 +19,7 @@ internal sealed class EditableCapture(SavedCapture saved, AppSettings settings, 
         EditorLauncher.Open(this, AppPaths.EditorPreferences, exception =>
         {
             Log.Write($"Editor: {exception}");
-            ui.Post(_ => notifier.ShowProblem("The editor had a problem", exception.Message), null);
+            ui.Post(_ => notifier.ShowProblem(Strings.EditorProblem, exception.Message), null);
         });
     }
 

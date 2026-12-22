@@ -93,7 +93,7 @@ internal sealed partial class ColorPicker : UserControl
             // Unused places are visible, so the toolbar does not shift when the first custom color is picked.
             Button button = i < preferences.Swatches.Count
                 ? CreateSwatch(i)
-                : CreateButton(colors[i], colors[i] is { } color ? $"{color} (recent)" : "Your last custom colors appear here");
+                : CreateButton(colors[i], colors[i] is { } color ? Strings.FormatRecentColor(color) : Strings.RecentColorsHint);
             _buttons.Add(button);
             (i < preferences.Swatches.Count ? Swatches : Recent).Children.Add(button);
         }
@@ -104,7 +104,7 @@ internal sealed partial class ColorPicker : UserControl
     private Button CreateSwatch(int index)
     {
         RgbColor color = _colors[index]!.Value;
-        Button button = CreateButton(color, $"{color} ({index + 1})\nRight-click to store the current color here");
+        Button button = CreateButton(color, Strings.FormatSwatchHint(color, index + 1));
         button.MouseRightButtonUp += (_, e) =>
         {
             SwatchReplaced?.Invoke(index);

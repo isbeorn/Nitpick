@@ -82,7 +82,7 @@ internal sealed class SettingsService : IDisposable
         // Applying settings registers all keys at its end and reports problems itself.
         _useHindsightKey = use;
         if (!_isApplying && RegisterHotkeys() is { } problem)
-            _notifier.ShowProblem("Some hotkeys are taken", problem);
+            _notifier.ShowProblem(Strings.HotkeysTaken, problem);
     }
 
     /// <inheritdoc cref="PrintScreenKey.OpensSnippingTool"/>
@@ -99,37 +99,37 @@ internal sealed class SettingsService : IDisposable
     {
         HotkeyMap.Build(settings);
         if (string.IsNullOrWhiteSpace(settings.Folder))
-            throw new FormatException("The screenshots folder is missing.");
+            throw new FormatException(Strings.NoScreenshotsFolder);
         if (string.IsNullOrWhiteSpace(settings.Recording.Folder))
-            throw new FormatException("The videos folder is missing.");
+            throw new FormatException(Strings.NoVideosFolder);
         if (string.IsNullOrWhiteSpace(settings.FileNamePattern))
-            throw new FormatException("The file name is missing.");
+            throw new FormatException(Strings.NoFileName);
         CaptureFileNames.CreateName(settings.FileNamePattern, DateTime.Now);
         if (settings.Recording.FramesPerSecond is not (30 or 60))
-            throw new FormatException("Recordings need 30 or 60 frames per second.");
+            throw new FormatException(Strings.InvalidFrameRate);
         if (settings.Recording.MaxMinutes < 0)
-            throw new FormatException("The time limit for recordings cannot be negative.");
+            throw new FormatException(Strings.InvalidTimeLimit);
         if (settings.Hindsight.Seconds is < 5 or > 600)
-            throw new FormatException("Hindsight can keep 5 to 600 seconds.");
+            throw new FormatException(Strings.InvalidHindsightLength);
         IReadOnlyList<ExportPreset> presets = settings.Recording.OfferedPresets;
         foreach (ExportPreset preset in presets)
             Validate(preset);
         if (presets.Count == 0)
-            throw new FormatException("At least one export preset is needed.");
+            throw new FormatException(Strings.NoPresets);
         if (presets.CountBy(preset => preset.Name).FirstOrDefault(name => name.Value > 1).Key is { } twice)
-            throw new FormatException($"There are two export presets named \"{twice}\".");
+            throw new FormatException(Strings.FormatPresetNameTwice(twice));
     }
 
     private static void Validate(ExportPreset preset)
     {
         if (string.IsNullOrWhiteSpace(preset.Name))
-            throw new FormatException("An export preset has no name.");
+            throw new FormatException(Strings.PresetWithoutName);
         if (preset.MaxFramesPerSecond is not (30 or 60))
-            throw new FormatException($"The export preset \"{preset.Name}\" needs 30 or 60 frames per second.");
+            throw new FormatException(Strings.FormatPresetFrameRate(preset.Name));
         if (preset.MaxMegabytes is < 1 or double.NaN)
-            throw new FormatException($"The export preset \"{preset.Name}\" needs a size of at least 1 MB.");
+            throw new FormatException(Strings.FormatPresetSize(preset.Name));
         if (preset.MaxShortSide is < 128)
-            throw new FormatException($"The export preset \"{preset.Name}\" needs a resolution of at least 128 pixels.");
+            throw new FormatException(Strings.FormatPresetResolution(preset.Name));
     }
 
     private Task<string?> RunAsync(Func<string?> action)
@@ -167,12 +167,12 @@ internal sealed class SettingsService : IDisposable
         {
             string text = File.ReadAllText(AppPaths.Settings);
             if (text != _appliedText && Apply(text) is { } problem)
-                _notifier.ShowProblem("Some hotkeys are taken", problem);
+                _notifier.ShowProblem(Strings.HotkeysTaken, problem);
         }
         catch (Exception exception) when (exception is JsonException or FormatException or IOException)
         {
             Log.Write($"Settings not applied: {exception}");
-            _notifier.ShowProblem("Settings were not applied", exception.Message);
+            _notifier.ShowProblem(Strings.SettingsNotApplied, exception.Message);
 
             // A mistake at startup must not leave the app without any hotkeys.
             if (_appliedText is null)
@@ -205,8 +205,7 @@ internal sealed class SettingsService : IDisposable
         if (taken.Count == 0)
             return null;
 
-        string names = string.Join(", ", taken);
-        Log.Write($"Hotkeys in use by another app: {names}");
-        return $"Another app already uses {names}.";
+        Log.Write($"Hotkeys in use by another app: {string.Join(", ", taken)}");
+        return Strings.FormatHotkeysTakenDetail(string.Join(", ", taken.Select(hotkey => hotkey.DisplayText)));
     }
 }

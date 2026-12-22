@@ -319,6 +319,14 @@ Still open:
 - If Nitpick crashes while recording, the unfinished file cannot be played. Fragmented MP4 would fix that, but the Windows writer for it does not accept HEVC.
 - Starting takes about 0.3 seconds until the first frame is recorded.
 
+## Texts
+
+All visible texts are in one `Strings.resx` per project. A source generator turns them into members, so a missing text or placeholder does not compile. A translation is one more file, such as `Strings.de.resx`. There are none yet.
+
+- Settings store identifiers, never visible texts. The built-in export presets are the exception: they are stored under their English names, and `PresetNames` translates them for display.
+- Hotkeys are stored as `Ctrl+PrintScreen` in every language. Only `Hotkey.DisplayText` is translated.
+- Dates and numbers follow the region set in Windows, not the language of the texts.
+
 ## Distribution
 
 Nothing may depend on one PC's paths or monitors. Packaging as MSIX is not required for capture.

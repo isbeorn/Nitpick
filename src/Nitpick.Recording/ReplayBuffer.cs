@@ -66,7 +66,7 @@ public sealed class ReplayBuffer(TimeSpan length) : IDisposable
             lock (_lock)
             {
                 if (_video.Count == 0)
-                    throw new InvalidOperationException("Nothing was recorded yet.");
+                    throw new InvalidOperationException(Strings.NothingRecorded);
 
                 settings = _settings!;
                 parameterSets = _parameterSets;

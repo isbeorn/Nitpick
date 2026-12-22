@@ -72,7 +72,7 @@ internal sealed class ClipService : IDisposable
     {
         // The notification can outlive the recording.
         if (selected is not null && _library.Find(selected.File) is null)
-            throw new FileNotFoundException("The recording was already deleted.");
+            throw new FileNotFoundException(Strings.RecordingAlreadyDeleted);
 
         if (Count > 0)
             EditorLauncher.OpenClips([.. _library.Unsaved.Select(GetHost)], selected is null ? null : GetHost(selected), OnError);
@@ -129,6 +129,6 @@ internal sealed class ClipService : IDisposable
     private void OnError(Exception exception)
     {
         Log.Write($"Clip editor: {exception}");
-        _ui.Post(_ => ShowProblem("The clip editor had a problem", exception.Message), null);
+        _ui.Post(_ => ShowProblem(Strings.ClipEditorProblem, exception.Message), null);
     }
 }

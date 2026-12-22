@@ -13,8 +13,8 @@ internal sealed class ClipTab(IClipHost host) : INotifyPropertyChanged
     /// <summary>Second line of the tab.</summary>
     public string Detail => View switch
     {
-        { IsExporting: true } => $"Exporting… {View.ExportProgress:P0}",
-        _ when IsExported => $"{host.Detail} · saved",
+        { IsExporting: true } => Strings.FormatExporting($"{View.ExportProgress:P0}"),
+        _ when IsExported => Strings.FormatTabSaved(host.Detail),
         _ => host.Detail,
     };
 

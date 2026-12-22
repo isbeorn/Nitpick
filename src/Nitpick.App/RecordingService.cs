@@ -90,7 +90,7 @@ internal sealed class RecordingService(CaptureService captures, ClipLibrary libr
         if (FreeSpace.In(folder) < FreeSpaceToStart)
         {
             library.Discard(clip);
-            throw new InvalidOperationException($"Recording needs at least 2 GB of free space in {folder}");
+            throw new InvalidOperationException(Strings.FormatRecordingNeedsSpace(folder));
         }
 
         // Confirms the start even if the game hides the timer.

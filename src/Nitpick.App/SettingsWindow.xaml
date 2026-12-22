@@ -2,8 +2,9 @@
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:Nitpick.App"
         xmlns:app="clr-namespace:Nitpick.App"
-        Title="Nitpick settings"
+        Title="{x:Static text:Strings.NitpickSettings}"
         Width="880" Height="764" MinWidth="760" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True">
@@ -131,276 +132,276 @@
   <DockPanel Background="{StaticResource BarBrush}">
     <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,10">
       <DockPanel>
-        <Button x:Name="FileButton" DockPanel.Dock="Right" Content="Open settings.json" ToolTip="Edit the settings as text" />
+        <Button x:Name="FileButton" DockPanel.Dock="Right" Content="{x:Static text:Strings.OpenSettingsJson}" ToolTip="{x:Static text:Strings.OpenSettingsJsonHint}" />
         <TextBlock x:Name="Status" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0" />
       </DockPanel>
     </Border>
 
     <TabControl x:Name="Pages">
-      <TabItem Header="General" Tag="&#xE713;">
+      <TabItem Header="{x:Static text:Strings.General}" Tag="&#xE713;">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
-            <TextBlock Style="{StaticResource PageTitle}" Text="General" />
-            <TextBlock Style="{StaticResource Group}" Text="Files" />
-            <app:SettingRow Title="Screenshots folder">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.General}" />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Files}" />
+            <app:SettingRow Title="{x:Static text:Strings.ScreenshotsFolder}">
               <DockPanel Width="360">
-                <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
-                <Button x:Name="FolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="Open this folder" Margin="4,0,0,0" />
+                <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="{x:Static text:Strings.BrowseMore}" Margin="6,0,0,0" />
+                <Button x:Name="FolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="{x:Static text:Strings.OpenThisFolder}" Margin="4,0,0,0" />
                 <TextBox x:Name="FolderBox" />
               </DockPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Videos folder"
-                            Description="Original recordings wait in its Scratch folder">
+            <app:SettingRow Title="{x:Static text:Strings.VideosFolder}"
+                            Description="{x:Static text:Strings.VideosFolderHint}">
               <DockPanel Width="360">
-                <Button x:Name="VideoBrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
-                <Button x:Name="VideoFolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="Open this folder" Margin="4,0,0,0" />
+                <Button x:Name="VideoBrowseButton" DockPanel.Dock="Right" Content="{x:Static text:Strings.BrowseMore}" Margin="6,0,0,0" />
+                <Button x:Name="VideoFolderOpenButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="{x:Static text:Strings.OpenThisFolder}" Margin="4,0,0,0" />
                 <TextBox x:Name="VideoFolderBox" />
               </DockPanel>
             </app:SettingRow>
-            <app:SettingRow Title="File name">
+            <app:SettingRow Title="{x:Static text:Strings.FileName}">
               <StackPanel Width="270">
-                <TextBox x:Name="PatternBox" ToolTip="y year, M month, d day, H hour, m minute, s second. Put other text in 'single quotes'." />
+                <TextBox x:Name="PatternBox" ToolTip="{x:Static text:Strings.FileNameHint}" />
                 <TextBlock x:Name="PatternExample" Style="{StaticResource Hint}" Margin="2,3,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Feedback" />
-            <app:SettingRow Title="Notifications"
-                            Description="Show a notification after a capture">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Feedback}" />
+            <app:SettingRow Title="{x:Static text:Strings.Notifications}"
+                            Description="{x:Static text:Strings.NotificationsHint}">
               <CheckBox x:Name="NotificationBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow Title="Sound"
-                            Description="Play a sound after a capture, and when a recording starts or stops">
+            <app:SettingRow Title="{x:Static text:Strings.Sound}"
+                            Description="{x:Static text:Strings.SoundHint}">
               <CheckBox x:Name="SoundBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow x:Name="SoundRow" Title="Sound file">
+            <app:SettingRow x:Name="SoundRow" Title="{x:Static text:Strings.SoundFile}">
               <DockPanel Width="360">
-                <Button x:Name="SoundBrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
-                <Button x:Name="SoundPlayButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE768;" ToolTip="Play the sound" Margin="4,0,0,0" />
-                <TextBox x:Name="SoundPathBox" ToolTip="A WAV file. Clear the box to restore Nitpick's own sound." />
+                <Button x:Name="SoundBrowseButton" DockPanel.Dock="Right" Content="{x:Static text:Strings.BrowseMore}" Margin="6,0,0,0" />
+                <Button x:Name="SoundPlayButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE768;" ToolTip="{x:Static text:Strings.PlayTheSound}" Margin="4,0,0,0" />
+                <TextBox x:Name="SoundPathBox" ToolTip="{x:Static text:Strings.SoundFileHint}" />
               </DockPanel>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Windows" />
-            <app:SettingRow Title="Start with Windows">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Windows}" />
+            <app:SettingRow Title="{x:Static text:Strings.StartWithWindows}">
               <CheckBox x:Name="AutostartBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow x:Name="UpdateRow" Title="New versions">
+            <app:SettingRow x:Name="UpdateRow" Title="{x:Static text:Strings.NewVersions}">
               <StackPanel Orientation="Horizontal">
-                <Button x:Name="UpdateButton" Content="Check now" Margin="0,0,6,0" />
+                <Button x:Name="UpdateButton" Content="{x:Static text:Strings.CheckNow}" Margin="0,0,6,0" />
                 <ComboBox x:Name="UpdateBox" Width="200">
-                  <ComboBoxItem Tag="Notify" Content="Show a notification" />
-                  <ComboBoxItem Tag="Automatic" Content="Install when I am away" />
-                  <ComboBoxItem Tag="Off" Content="Do not check" />
+                  <ComboBoxItem Tag="Notify" Content="{x:Static text:Strings.UpdatesNotify}" />
+                  <ComboBoxItem Tag="Automatic" Content="{x:Static text:Strings.UpdatesInstall}" />
+                  <ComboBoxItem Tag="Off" Content="{x:Static text:Strings.UpdatesOff}" />
                 </ComboBox>
               </StackPanel>
             </app:SettingRow>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Screenshots" Tag="&#xE722;">
+      <TabItem Header="{x:Static text:Strings.Screenshots}" Tag="&#xE722;">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Screenshots" />
-            <TextBlock Style="{StaticResource Group}" Text="Files" />
-            <app:SettingRow Title="Format">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.Screenshots}" />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Files}" />
+            <app:SettingRow Title="{x:Static text:Strings.Format}">
               <ComboBox x:Name="FormatBox" Width="270">
-                <ComboBoxItem Tag="CompressedPng" Content="Compressed PNG (256 colors)" />
-                <ComboBoxItem Tag="Png" Content="PNG (lossless, larger)" />
+                <ComboBoxItem Tag="CompressedPng" Content="{x:Static text:Strings.FormatCompressedPng}" />
+                <ComboBoxItem Tag="Png" Content="{x:Static text:Strings.FormatPng}" />
                 <ComboBoxItem Tag="Jpg" Content="JPG" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Extra HDR file"
-                            Description="A second PNG that keeps the full brightness">
+            <app:SettingRow Title="{x:Static text:Strings.ExtraHdrFile}"
+                            Description="{x:Static text:Strings.ExtraHdrFileHint}">
               <ComboBox x:Name="PqBox" Width="270">
-                <ComboBoxItem Tag="Auto" Content="When the capture has HDR content" />
-                <ComboBoxItem Tag="Always" Content="Always" />
-                <ComboBoxItem Tag="Never" Content="Never" />
+                <ComboBoxItem Tag="Auto" Content="{x:Static text:Strings.WhenHdrContent}" />
+                <ComboBoxItem Tag="Always" Content="{x:Static text:Strings.Always}" />
+                <ComboBoxItem Tag="Never" Content="{x:Static text:Strings.Never}" />
               </ComboBox>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Colors" />
-            <app:SettingRow Title="HDR to SDR on the desktop">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Colors}" />
+            <app:SettingRow Title="{x:Static text:Strings.DesktopCurve}">
               <ComboBox x:Name="DesktopCurveBox" Width="270">
-                <ComboBoxItem Tag="Exact" Content="Exact: normal colors unchanged" />
-                <ComboBoxItem Tag="Balanced" Content="Balanced: keeps more highlights" />
-                <ComboBoxItem Tag="Soft" Content="Soft: keeps most, dims whites" />
+                <ComboBoxItem Tag="Exact" Content="{x:Static text:Strings.ExactExplained}" />
+                <ComboBoxItem Tag="Balanced" Content="{x:Static text:Strings.BalancedExplained}" />
+                <ComboBoxItem Tag="Soft" Content="{x:Static text:Strings.SoftExplained}" />
               </ComboBox>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Behavior" />
-            <app:SettingRow Title="Open the editor after each screenshot"
-                            Description="Not in fullscreen games">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Behavior}" />
+            <app:SettingRow Title="{x:Static text:Strings.OpenEditorAfterCapture}"
+                            Description="{x:Static text:Strings.NotInFullscreenGames}">
               <CheckBox x:Name="OpenEditorBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow Title="Include the cursor">
+            <app:SettingRow Title="{x:Static text:Strings.IncludeTheCursor}">
               <CheckBox x:Name="CursorBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow Title="Delayed capture"
-                            Description="Time to open a menu first. Start it from the tray icon.">
+            <app:SettingRow Title="{x:Static text:Strings.DelayedCapture}"
+                            Description="{x:Static text:Strings.DelayedCaptureHint}">
               <ComboBox x:Name="DelayBox" Width="270">
-                <ComboBoxItem Tag="1" Content="1 second" />
-                <ComboBoxItem Tag="3" Content="3 seconds" />
-                <ComboBoxItem Tag="5" Content="5 seconds" />
-                <ComboBoxItem Tag="10" Content="10 seconds" />
+                <ComboBoxItem Tag="1" Content="{x:Static text:Strings.OneSecond}" />
+                <ComboBoxItem Tag="3" Content="{x:Static text:Strings.ThreeSeconds}" />
+                <ComboBoxItem Tag="5" Content="{x:Static text:Strings.FiveSeconds}" />
+                <ComboBoxItem Tag="10" Content="{x:Static text:Strings.TenSeconds}" />
               </ComboBox>
             </app:SettingRow>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Recording" Tag="&#xE714;">
+      <TabItem Header="{x:Static text:Strings.Recording}" Tag="&#xE714;">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Recording" />
-            <TextBlock Style="{StaticResource Group}" Text="Video" />
-            <app:SettingRow Title="Frame rate">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.Recording}" />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Video}" />
+            <app:SettingRow Title="{x:Static text:Strings.FrameRate}">
               <ComboBox x:Name="FrameRateBox" Width="270">
-                <ComboBoxItem Tag="60" Content="60 frames per second" />
-                <ComboBoxItem Tag="30" Content="30 frames per second" />
+                <ComboBoxItem Tag="60" Content="{x:Static text:Strings.SixtyFrames}" />
+                <ComboBoxItem Tag="30" Content="{x:Static text:Strings.ThirtyFrames}" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Include the cursor">
+            <app:SettingRow Title="{x:Static text:Strings.IncludeTheCursor}">
               <CheckBox x:Name="RecordingCursorBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Sound" />
-            <app:SettingRow Title="Record"
-                            Description="Desktop recordings always include all sounds unless this is off">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Sound}" />
+            <app:SettingRow Title="{x:Static text:Strings.RecordSound}"
+                            Description="{x:Static text:Strings.RecordSoundHint}">
               <ComboBox x:Name="RecordingSoundBox" Width="270">
-                <ComboBoxItem Tag="App" Content="Only the game" />
-                <ComboBoxItem Tag="All" Content="All sounds" />
-                <ComboBoxItem Tag="None" Content="No sound" />
+                <ComboBoxItem Tag="App" Content="{x:Static text:Strings.OnlyTheGame}" />
+                <ComboBoxItem Tag="All" Content="{x:Static text:Strings.AllSounds}" />
+                <ComboBoxItem Tag="None" Content="{x:Static text:Strings.NoSound}" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Microphone"
-                            Description="Mixed into the same sound track">
+            <app:SettingRow Title="{x:Static text:Strings.Microphone}"
+                            Description="{x:Static text:Strings.MicrophoneHint}">
               <CheckBox x:Name="MicrophoneBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Behavior" />
-            <app:SettingRow Title="Stop automatically after"
-                            Description="Ends a recording you forgot about">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Behavior}" />
+            <app:SettingRow Title="{x:Static text:Strings.StopAutomaticallyAfter}"
+                            Description="{x:Static text:Strings.StopAutomaticallyAfterHint}">
               <ComboBox x:Name="MaxMinutesBox" Width="270">
-                <ComboBoxItem Tag="1" Content="1 minute" />
-                <ComboBoxItem Tag="2" Content="2 minutes" />
-                <ComboBoxItem Tag="5" Content="5 minutes" />
-                <ComboBoxItem Tag="10" Content="10 minutes" />
-                <ComboBoxItem Tag="15" Content="15 minutes" />
-                <ComboBoxItem Tag="30" Content="30 minutes" />
-                <ComboBoxItem Tag="60" Content="60 minutes" />
-                <ComboBoxItem Tag="0" Content="No limit" />
+                <ComboBoxItem Tag="1" Content="{x:Static text:Strings.Minutes1}" />
+                <ComboBoxItem Tag="2" Content="{x:Static text:Strings.Minutes2}" />
+                <ComboBoxItem Tag="5" Content="{x:Static text:Strings.Minutes5}" />
+                <ComboBoxItem Tag="10" Content="{x:Static text:Strings.Minutes10}" />
+                <ComboBoxItem Tag="15" Content="{x:Static text:Strings.Minutes15}" />
+                <ComboBoxItem Tag="30" Content="{x:Static text:Strings.Minutes30}" />
+                <ComboBoxItem Tag="60" Content="{x:Static text:Strings.Minutes60}" />
+                <ComboBoxItem Tag="0" Content="{x:Static text:Strings.NoLimit}" />
               </ComboBox>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Clip window" />
-            <app:SettingRow Title="Export presets"
-                            Description="Size limits and quality that the clip window offers">
-              <Button x:Name="PresetsButton" Content="Edit..." />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.ClipWindow}" />
+            <app:SettingRow Title="{x:Static text:Strings.ExportPresets}"
+                            Description="{x:Static text:Strings.ExportPresetsHint}">
+              <Button x:Name="PresetsButton" Content="{x:Static text:Strings.EditMore}" />
             </app:SettingRow>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Games" Tag="&#xE7FC;">
+      <TabItem Header="{x:Static text:Strings.Games}" Tag="&#xE7FC;">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Games" />
-            <app:SettingRow Title="Capture key in fullscreen games">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.Games}" />
+            <app:SettingRow Title="{x:Static text:Strings.GameKey}">
               <ComboBox x:Name="GameKeyBox" Width="270">
-                <ComboBoxItem Tag="True" Content="Captures the whole screen" />
-                <ComboBoxItem Tag="False" Content="Selects a region, as on the desktop" />
+                <ComboBoxItem Tag="True" Content="{x:Static text:Strings.GameKeyScreen}" />
+                <ComboBoxItem Tag="False" Content="{x:Static text:Strings.GameKeyRegion}" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="HDR to SDR in games"
-                            Description="Can be changed for single games below">
+            <app:SettingRow Title="{x:Static text:Strings.GameCurve}"
+                            Description="{x:Static text:Strings.GameCurveRowHint}">
               <ComboBox x:Name="GameCurveBox" Width="270">
-                <ComboBoxItem Tag="Exact" Content="Exact: normal colors unchanged" />
-                <ComboBoxItem Tag="Balanced" Content="Balanced: keeps more highlights" />
-                <ComboBoxItem Tag="Soft" Content="Soft: keeps most, dims whites" />
+                <ComboBoxItem Tag="Exact" Content="{x:Static text:Strings.ExactExplained}" />
+                <ComboBoxItem Tag="Balanced" Content="{x:Static text:Strings.BalancedExplained}" />
+                <ComboBoxItem Tag="Soft" Content="{x:Static text:Strings.SoftExplained}" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Subfolder for each game">
+            <app:SettingRow Title="{x:Static text:Strings.SubfolderForEachGame}">
               <CheckBox x:Name="SubfoldersBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow Title="Show the recording time over fullscreen games"
-                            Description="A small timer in the corner. It does not appear in the recording.">
+            <app:SettingRow Title="{x:Static text:Strings.TimerInGames}"
+                            Description="{x:Static text:Strings.TimerInGamesHint}">
               <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Hindsight" />
-            <app:SettingRow x:Name="HindsightRow" Title="Turn on automatically when a game runs">
+            <app:SettingRow x:Name="HindsightRow" Title="{x:Static text:Strings.HindsightAutomatic}">
               <CheckBox x:Name="HindsightBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow Title="Length"
-                            Description="Memory at 4K and 60 frames per second. Smaller resolutions need less.">
+            <app:SettingRow Title="{x:Static text:Strings.Length}"
+                            Description="{x:Static text:Strings.HindsightLengthHint}">
               <ComboBox x:Name="HindsightLengthBox" Width="270">
-                <ComboBoxItem Tag="15" Content="15 seconds (150 MB of memory)" />
-                <ComboBoxItem Tag="30" Content="30 seconds (300 MB of memory)" />
-                <ComboBoxItem Tag="60" Content="60 seconds (600 MB of memory)" />
-                <ComboBoxItem Tag="120" Content="2 minutes (1.2 GB of memory)" />
-                <ComboBoxItem Tag="300" Content="5 minutes (3 GB of memory)" />
+                <ComboBoxItem Tag="15" Content="{x:Static text:Strings.HindsightLength15}" />
+                <ComboBoxItem Tag="30" Content="{x:Static text:Strings.HindsightLength30}" />
+                <ComboBoxItem Tag="60" Content="{x:Static text:Strings.HindsightLength60}" />
+                <ComboBoxItem Tag="120" Content="{x:Static text:Strings.HindsightLength120}" />
+                <ComboBoxItem Tag="300" Content="{x:Static text:Strings.HindsightLength300}" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Short messages over the game"
-                            Description="When Hindsight starts, and after saving. They do not appear in the clip.">
+            <app:SettingRow Title="{x:Static text:Strings.HindsightMessages}"
+                            Description="{x:Static text:Strings.HindsightMessagesHint}">
               <CheckBox x:Name="HindsightMessagesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Single games" />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.SingleGames}" />
             <DockPanel Margin="0,2,0,12">
-              <Button x:Name="AddGameButton" DockPanel.Dock="Right" Content="Add game..." Margin="16,0,0,0" VerticalAlignment="Center" />
-              <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="Most games are detected automatically. Add one to change its name or look, to leave it out of Hindsight, or if the detection is wrong." />
+              <Button x:Name="AddGameButton" DockPanel.Dock="Right" Content="{x:Static text:Strings.AddGameMore}" Margin="16,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{x:Static text:Strings.SingleGamesHint}" />
             </DockPanel>
             <StackPanel x:Name="GameRows" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Hotkeys" Tag="&#xE765;">
+      <TabItem Header="{x:Static text:Strings.Hotkeys}" Tag="&#xE765;">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Hotkeys" />
-            <app:SettingRow Title="Use PrtScn for Nitpick"
-                            Description="Otherwise Windows opens Snipping Tool with this key">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{x:Static text:Strings.Hotkeys}" />
+            <app:SettingRow Title="{x:Static text:Strings.UsePrintScreen}"
+                            Description="{x:Static text:Strings.UsePrintScreenHint}">
               <CheckBox x:Name="PrintScreenBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <app:SettingRow x:Name="HelperRow" Title="Work over administrator windows">
+            <app:SettingRow x:Name="HelperRow" Title="{x:Static text:Strings.WorkOverAdministratorWindows}">
               <CheckBox x:Name="HelperBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Hint}" Text="Click a hotkey, then press the new keys. Esc cancels." Margin="2,14,0,8" />
-            <TextBlock Style="{StaticResource Group}" Text="Screenshots" />
-            <app:SettingRow x:Name="CaptureRow" Title="Select a region">
+            <TextBlock Style="{StaticResource Hint}" Text="{x:Static text:Strings.HotkeysHint}" Margin="2,14,0,8" />
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Screenshots}" />
+            <app:SettingRow x:Name="CaptureRow" Title="{x:Static text:Strings.SelectARegion}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="CaptureKey" Width="212" />
-                <Button x:Name="CaptureClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="CaptureClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow x:Name="AlternateRow" Title="Whole screen">
+            <app:SettingRow x:Name="AlternateRow" Title="{x:Static text:Strings.WholeScreen}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="AlternateKey" Width="212" />
-                <Button x:Name="AlternateClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="AlternateClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Active window">
+            <app:SettingRow Title="{x:Static text:Strings.ActiveWindow}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="WindowKey" Width="212" />
-                <Button x:Name="WindowClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="WindowClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Repeat the last region">
+            <app:SettingRow Title="{x:Static text:Strings.RepeatTheLastRegion}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="RepeatKey" Width="212" />
-                <Button x:Name="RepeatClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="RepeatClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Edit the last capture">
+            <app:SettingRow Title="{x:Static text:Strings.EditTheLastCapture}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="EditKey" Width="212" />
-                <Button x:Name="EditClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="EditClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <TextBlock Style="{StaticResource Group}" Text="Recording" />
-            <app:SettingRow Title="Start or stop recording"
-                            Description="Select a region, or record the whole screen in fullscreen games">
+            <TextBlock Style="{StaticResource Group}" Text="{x:Static text:Strings.Recording}" />
+            <app:SettingRow Title="{x:Static text:Strings.StartOrStopRecording}"
+                            Description="{x:Static text:Strings.StartOrStopRecordingHint}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="RecordKey" Width="212" />
-                <Button x:Name="RecordClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="RecordClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Save the last moments of a game"
-                            Description="Only while Hindsight is on">
+            <app:SettingRow Title="{x:Static text:Strings.SaveHindsightKey}"
+                            Description="{x:Static text:Strings.SaveHindsightKeyHint}">
               <StackPanel Orientation="Horizontal">
                 <app:HotkeyBox x:Name="HindsightKey" Width="212" />
-                <Button x:Name="HindsightClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="Remove this hotkey" Margin="4,0,0,0" />
+                <Button x:Name="HindsightClear" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" ToolTip="{x:Static text:Strings.RemoveThisHotkey}" Margin="4,0,0,0" />
               </StackPanel>
             </app:SettingRow>
           </StackPanel>

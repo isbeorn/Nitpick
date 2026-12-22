@@ -29,7 +29,7 @@ internal sealed class PresetDraft
 
     internal static PresetDraft From(ExportPreset preset) => new()
     {
-        Name = preset.Name,
+        Name = PresetNames.Show(preset.Name),
         Codec = preset.Codec,
         HasLimit = preset.MaxMegabytes is not null,
         Megabytes = preset.MaxMegabytes?.ToString(CultureInfo.CurrentCulture) ?? "20",
@@ -53,7 +53,7 @@ internal sealed class PresetDraft
     /// <summary>Only call after validation. HDR is dropped if the codec cannot store it.</summary>
     internal ExportPreset ToPreset() => new()
     {
-        Name = Name.Trim(),
+        Name = PresetNames.Store(Name.Trim()),
         Codec = Codec,
         MaxMegabytes = HasLimit && TryGetMegabytes(out double megabytes) ? megabytes : null,
         Quality = Quality,

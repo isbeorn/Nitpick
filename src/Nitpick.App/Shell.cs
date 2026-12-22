@@ -8,7 +8,7 @@ internal static class Shell
     internal static void Open(string path)
     {
         if (!Path.Exists(path))
-            throw new FileNotFoundException($"{path} no longer exists.");
+            throw new FileNotFoundException(Strings.FormatNoLongerExists(path));
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
     }
 
@@ -22,7 +22,7 @@ internal static class Shell
     internal static void ShowInFolder(string file)
     {
         if (!File.Exists(file))
-            throw new FileNotFoundException($"{file} no longer exists.");
+            throw new FileNotFoundException(Strings.FormatNoLongerExists(file));
         Process.Start("explorer.exe", $"/select,\"{file}\"").Dispose();
     }
 }

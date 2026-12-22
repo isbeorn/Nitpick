@@ -130,7 +130,7 @@ internal sealed partial class EditorWindow : Window
 
         ZoomButton.Click += (_, _) => ShowZoomMenu();
         HdrOptions.Visibility = _isHdr ? Visibility.Visible : Visibility.Collapsed;
-        CurveBox.ItemsSource = Enum.GetValues<ToneCurve>();
+        CurveBox.ItemsSource = ToneCurveNames.All;
         CurveBox.SelectionChanged += (_, _) => OnUser(ChangeTone);
         ExposureSlider.ValueChanged += (_, _) => OnUser(ChangeTone);
         ExposureSlider.MouseDoubleClick += (_, _) => ExposureSlider.Value = 0;
@@ -272,9 +272,9 @@ internal sealed partial class EditorWindow : Window
 
         string sizeLabel = options switch
         {
-            EditorTool.Text => "Font size",
-            EditorTool.Censor => "Block size",
-            _ => "Size",
+            EditorTool.Text => Strings.FontSize,
+            EditorTool.Censor => Strings.BlockSize,
+            _ => Strings.Size,
         };
         Colors.Update(_controller.ActiveColor, _preferences, _canvas.IsSampling);
         SizeOptions.Update(_controller.Style, sizeLabel);
@@ -292,7 +292,7 @@ internal sealed partial class EditorWindow : Window
         FillButton.IsChecked = _controller.EditsFill;
         Paint(OutlineColor, Shape.StrokeProperty, _controller.Style.Color);
         Paint(FillColor, Shape.FillProperty, _controller.Fill);
-        FillText.Text = _controller.Fill is null ? "No fill" : "Fill";
+        FillText.Text = _controller.Fill is null ? Strings.NoFill : Strings.Fill;
         ClearFillButton.IsEnabled = _controller.Fill is not null;
 
         EditorState state = _document.Current;
@@ -300,10 +300,10 @@ internal sealed partial class EditorWindow : Window
         UndoButton.IsEnabled = _document.CanUndo || _controller.HasPendingCrop;
         RedoButton.IsEnabled = _document.CanRedo;
         SaveButton.IsEnabled = _document.IsDirty || _controller.HasPendingCrop;
-        CurveBox.SelectedItem = state.Tone.Curve;
+        CurveBox.SelectedIndex = (int)state.Tone.Curve;
         ExposureSlider.Value = Math.Log2(state.Tone.Exposure);
         Status.Text = _canvas.IsSampling
-            ? "Click a color in the image, or hold and drag to look closer. Esc cancels."
+            ? Strings.SamplingHint
             : $"{state.Crop.Width} × {state.Crop.Height}";
         Title = $"{(_document.IsDirty ? "● " : "")}{_host.Title} - Nitpick";
         _updating = false;
@@ -326,12 +326,13 @@ internal sealed partial class EditorWindow : Window
             action();
     }
 
-    private void UpdateZoomText() => ZoomButton.Content = $"{(_canvas.View.IsFit ? "Fit · " : "")}{_canvas.View.Zoom:P0}";
+    private void UpdateZoomText() => ZoomButton.Content =
+        _canvas.View.IsFit ? Strings.FormatZoomFits($"{_canvas.View.Zoom:P0}") : $"{_canvas.View.Zoom:P0}";
 
     private void ShowZoomMenu()
     {
         var menu = new ContextMenu { PlacementTarget = ZoomButton, Resources = Resources };
-        Add("Fit to window", _canvas.Fit);
+        Add(Strings.FitToWindow, _canvas.Fit);
         foreach (float zoom in ZoomPresets)
             Add($"{zoom:P0}", () => _canvas.ZoomTo(zoom));
         menu.IsOpen = true;
@@ -571,7 +572,7 @@ internal sealed partial class EditorWindow : Window
 
     private void ChangeTone() => _controller.SetTone(_document.Current.Tone with
     {
-        Curve = (ToneCurve)CurveBox.SelectedItem,
+        Curve = (ToneCurve)CurveBox.SelectedIndex,
         Exposure = (float)Math.Pow(2, ExposureSlider.Value),
     });
 
@@ -650,9 +651,9 @@ internal sealed partial class EditorWindow : Window
         if (!await _copy)
             return;
 
-        CopyButton.Content = "Copied";
+        CopyButton.Content = Strings.Copied;
         await Task.Delay(1500);
-        CopyButton.Content = "Copy";
+        CopyButton.Content = Strings.Copy;
     }
 
     /// <summary>Copies the current result. Edits made while a copy runs are covered by one more copy.</summary>
@@ -737,7 +738,7 @@ internal sealed partial class EditorWindow : Window
         if (_document.IsDirty)
         {
             MessageBoxResult answer = MessageBox.Show(
-                this, "Save the changes to this capture?", "Nitpick", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                this, Strings.SaveChangesQuestion, "Nitpick", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer is not (MessageBoxResult.Yes or MessageBoxResult.No))
                 return false;
             if (answer == MessageBoxResult.Yes && !await SaveAsync())

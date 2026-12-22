@@ -35,7 +35,7 @@ internal sealed record VideoFile(PixelRect Picture, int FramesPerSecond, bool Is
         ulong rate = native.GetUInt64(MediaTypeAttributeKeys.FrameRate);
         bool isHdr = native.GetUInt32(MediaTypeAttributeKeys.TransferFunction, out uint transfer).Success && transfer == Pq;
 
-        using IMFSample first = Read(reader, out long origin) ?? throw new InvalidDataException("The video has no frames.");
+        using IMFSample first = Read(reader, out long origin) ?? throw new InvalidDataException(Strings.NoFrames);
         long end = origin + first.SampleDuration;
         long stated = Convert.ToInt64(
             reader.GetPresentationAttribute(SourceReaderIndex.MediaSource, PresentationDescriptionAttributeKeys.Duration).Value);
@@ -77,7 +77,7 @@ internal sealed record VideoFile(PixelRect Picture, int FramesPerSecond, bool Is
             IMFSample? sample = reader.ReadSample(
                 SourceReaderIndex.FirstVideoStream, SourceReaderControlFlag.None, out _, out SourceReaderFlag flags, out time);
             if (flags.HasFlag(SourceReaderFlag.Error))
-                throw new InvalidDataException("The video cannot be read.");
+                throw new InvalidDataException(Strings.CannotReadVideo);
             if (sample is not null || flags.HasFlag(SourceReaderFlag.EndOfStream))
                 return sample;
         }
@@ -113,7 +113,7 @@ internal sealed record VideoFile(PixelRect Picture, int FramesPerSecond, bool Is
         catch (SharpGenException exception) when ((uint)exception.HResult >> 16 == MediaFoundationError)
         {
             // The index of an MP4 file is written last. Without it, Windows fails in different ways.
-            throw new InvalidDataException("The file is incomplete. This happens if Nitpick or Windows stops while recording.", exception);
+            throw new InvalidDataException(Strings.RecordingIncomplete, exception);
         }
     }
 }

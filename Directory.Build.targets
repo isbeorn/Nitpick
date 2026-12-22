@@ -1,0 +1,7 @@
+<Project>
+  <!-- Turns Strings.resx, which holds all texts of a project, into a class with a member for each text. -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)\Strings.resx')">
+    <PackageReference Include="Microsoft.CodeAnalysis.ResxSourceGenerator" Version="5.0.0-1.25277.114" PrivateAssets="all" />
+    <EmbeddedResource Update="Strings.resx" EmitFormatMethods="true" />
+  </ItemGroup>
+</Project>

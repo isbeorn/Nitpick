@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddAPreset" xml:space="preserve">
+    <value>Add a preset</value>
+  </data>
+  <data name="ApplyCrop" xml:space="preserve">
+    <value>Apply crop</value>
+  </data>
+  <data name="ArrowHint" xml:space="preserve">
+    <value>Arrow (A). Shift snaps the angle</value>
+  </data>
+  <data name="AtMost" xml:space="preserve">
+    <value>At most</value>
+  </data>
+  <data name="BlockSize" xml:space="preserve">
+    <value>Block size</value>
+  </data>
+  <data name="Blur" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CancelCropHint" xml:space="preserve">
+    <value>Leave the crop as it was (Esc)</value>
+  </data>
+  <data name="CancelImageCropHint" xml:space="preserve">
+    <value>Leave the image as it was (Esc)</value>
+  </data>
+  <data name="CannotOpenRecording" xml:space="preserve">
+    <value>This recording cannot be opened.</value>
+  </data>
+  <data name="CensorHint" xml:space="preserve">
+    <value>Censor (X)</value>
+  </data>
+  <data name="CloseTabHint" xml:space="preserve">
+    <value>Close and delete the original (Ctrl+W)</value>
+  </data>
+  <data name="Codec" xml:space="preserve">
+    <value>Codec</value>
+  </data>
+  <data name="CodecAutomatic" xml:space="preserve">
+    <value>Automatic, AV1 if possible</value>
+  </data>
+  <data name="CodecAv1" xml:space="preserve">
+    <value>AV1, smallest files</value>
+  </data>
+  <data name="CodecH264" xml:space="preserve">
+    <value>H.264, plays everywhere</value>
+  </data>
+  <data name="CodecHevc" xml:space="preserve">
+    <value>HEVC, smaller files</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CopiedSize" xml:space="preserve">
+    <value>Copied {size}</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="CopyClipHint" xml:space="preserve">
+    <value>Export and copy the file, ready to paste (Ctrl+C)</value>
+  </data>
+  <data name="CopyHdr" xml:space="preserve">
+    <value>Copy HDR</value>
+  </data>
+  <data name="CopyHdrHint" xml:space="preserve">
+    <value>Some apps show HDR images with wrong colors</value>
+  </data>
+  <data name="CopyImageHint" xml:space="preserve">
+    <value>Copy the finished image (Ctrl+C)</value>
+  </data>
+  <data name="CopyOfPreset" xml:space="preserve">
+    <value>{preset} copy</value>
+  </data>
+  <data name="CopyingFailed" xml:space="preserve">
+    <value>The clip is saved, but copying it failed. {reason}</value>
+  </data>
+  <data name="CropHint" xml:space="preserve">
+    <value>Crop (C)</value>
+  </data>
+  <data name="CroppedTo" xml:space="preserve">
+    <value>cropped to {width} × {height}</value>
+  </data>
+  <data name="DeleteExported" xml:space="preserve">
+    <value>Exported clips stay.</value>
+  </data>
+  <data name="DeleteNotExported" xml:space="preserve">
+    <value>It has not been exported.</value>
+  </data>
+  <data name="DeleteRecording" xml:space="preserve">
+    <value>Delete recording</value>
+  </data>
+  <data name="DeleteRecordingQuestion" xml:space="preserve">
+    <value>Delete this recording?</value>
+  </data>
+  <data name="DiscardEdits" xml:space="preserve">
+    <value>Discard edits</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="EditPresets" xml:space="preserve">
+    <value>Edit presets</value>
+  </data>
+  <data name="EditThisFrame" xml:space="preserve">
+    <value>Edit this frame</value>
+  </data>
+  <data name="EditThisFrameHint" xml:space="preserve">
+    <value>Open the current frame in the screenshot editor</value>
+  </data>
+  <data name="EditsNotSaved" xml:space="preserve">
+    <value>Some recordings have edits that were not saved</value>
+  </data>
+  <data name="EditsNotSavedDetail" xml:space="preserve">
+    <value>The recordings stay available, but trimming and cropping are lost.</value>
+  </data>
+  <data name="EnterKey" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="ExportCancelled" xml:space="preserve">
+    <value>Export cancelled.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Export failed. {reason}</value>
+  </data>
+  <data name="ExportPresets" xml:space="preserve">
+    <value>Export presets</value>
+  </data>
+  <data name="ExportResult" xml:space="preserve">
+    <value>{width} × {height}, {frames} fps, {codec}, about {size}</value>
+  </data>
+  <data name="Exporting" xml:space="preserve">
+    <value>Exporting… {percent}</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Exposure</value>
+  </data>
+  <data name="ExposureHint" xml:space="preserve">
+    <value>Brightness of the SDR version. Double-click resets it</value>
+  </data>
+  <data name="Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Fill the rectangle. Swatches change the fill</value>
+  </data>
+  <data name="FitToWindow" xml:space="preserve">
+    <value>Fit to window</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="FontSize" xml:space="preserve">
+    <value>Font size</value>
+  </data>
+  <data name="FrameNotOpened" xml:space="preserve">
+    <value>The frame could not be opened. {reason}</value>
+  </data>
+  <data name="FrameRate" xml:space="preserve">
+    <value>Frame rate</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="FreeHint" xml:space="preserve">
+    <value>Any shape. Shift draws a square</value>
+  </data>
+  <data name="FullImage" xml:space="preserve">
+    <value>Full image</value>
+  </data>
+  <data name="FullPicture" xml:space="preserve">
+    <value>Full picture</value>
+  </data>
+  <data name="HexColorHint" xml:space="preserve">
+    <value>Color as #RRGGBB. Press Enter to apply.</value>
+  </data>
+  <data name="InvalidSizeLimit" xml:space="preserve">
+    <value>The size limit of "{preset}" must be a number from {minimum} to {maximum} MB.</value>
+  </data>
+  <data name="KeepHdr" xml:space="preserve">
+    <value>Keep HDR (not with H.264)</value>
+  </data>
+  <data name="MarkerHint" xml:space="preserve">
+    <value>Marker (M). Shift draws a straight line</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NewPreset" xml:space="preserve">
+    <value>New preset</value>
+  </data>
+  <data name="NextStyleHint" xml:space="preserve">
+    <value>Color and size of the next object</value>
+  </data>
+  <data name="NoFill" xml:space="preserve">
+    <value>No fill</value>
+  </data>
+  <data name="NoSoundHint" xml:space="preserve">
+    <value>This recording has no sound</value>
+  </data>
+  <data name="NumberHint" xml:space="preserve">
+    <value>Number (N). Drag to add a pointer, type to add a caption</value>
+  </data>
+  <data name="Opening" xml:space="preserve">
+    <value>Opening…</value>
+  </data>
+  <data name="Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="OriginalHint" xml:space="preserve">
+    <value>The shape of the recording</value>
+  </data>
+  <data name="Outline" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="OutlineHint" xml:space="preserve">
+    <value>Swatches change the outline</value>
+  </data>
+  <data name="PauseHint" xml:space="preserve">
+    <value>Pause (Space)</value>
+  </data>
+  <data name="PencilHint" xml:space="preserve">
+    <value>Pencil (P). Shift draws a straight line</value>
+  </data>
+  <data name="PickColorHint" xml:space="preserve">
+    <value>Pick a color from the image (I)
+Drag from here onto the image, or click here and then the color</value>
+  </data>
+  <data name="Pixelate" xml:space="preserve">
+    <value>Pixelate</value>
+  </data>
+  <data name="PlayHint" xml:space="preserve">
+    <value>Play (Space)</value>
+  </data>
+  <data name="PlayingWithoutSound" xml:space="preserve">
+    <value>Playing without sound. {reason}</value>
+  </data>
+  <data name="PositionHint" xml:space="preserve">
+    <value>Left and Right step one frame, with Shift one second. Home and End jump to the trim handles.</value>
+  </data>
+  <data name="PresetHighQuality" xml:space="preserve">
+    <value>High quality</value>
+  </data>
+  <data name="PresetHint" xml:space="preserve">
+    <value>How to export</value>
+  </data>
+  <data name="PresetNameTwice" xml:space="preserve">
+    <value>Two presets are called "{preset}". Names must be different.</value>
+  </data>
+  <data name="PresetNeedsName" xml:space="preserve">
+    <value>Every preset needs a name.</value>
+  </data>
+  <data name="PresetOlderDevices" xml:space="preserve">
+    <value>Older devices, 20 MB (H.264)</value>
+  </data>
+  <data name="PresetsNotSaved" xml:space="preserve">
+    <value>The presets could not be saved. {reason}</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="QualityBest" xml:space="preserve">
+    <value>Best</value>
+  </data>
+  <data name="QualityGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="QualityHint" xml:space="preserve">
+    <value>Used without a size limit</value>
+  </data>
+  <data name="QualitySmall" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="RecentColor" xml:space="preserve">
+    <value>{color} (recent)</value>
+  </data>
+  <data name="RecentColorsHint" xml:space="preserve">
+    <value>Your last custom colors appear here</value>
+  </data>
+  <data name="RecordingNotSaved" xml:space="preserve">
+    <value>This recording has not been saved</value>
+  </data>
+  <data name="RecordingNotSavedDetail" xml:space="preserve">
+    <value>Closing its tab deletes the original.</value>
+  </data>
+  <data name="RectangleHint" xml:space="preserve">
+    <value>Rectangle (R). Shift draws a square</value>
+  </data>
+  <data name="RedoHint" xml:space="preserve">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Resolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="ResolutionHint" xml:space="preserve">
+    <value>Highest resolution. A size limit can make it smaller</value>
+  </data>
+  <data name="RestoreDefaults" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="RestoreDefaultsHint" xml:space="preserve">
+    <value>Replace the list with the presets Nitpick comes with</value>
+  </data>
+  <data name="SamplingHint" xml:space="preserve">
+    <value>Click a color in the image, or hold and drag to look closer. Esc cancels.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveChangesQuestion" xml:space="preserve">
+    <value>Save the changes to this capture?</value>
+  </data>
+  <data name="SaveClipHint" xml:space="preserve">
+    <value>Export the clip (Ctrl+S)</value>
+  </data>
+  <data name="SaveImageHint" xml:space="preserve">
+    <value>Overwrite the capture (Ctrl+S)</value>
+  </data>
+  <data name="SavedSize" xml:space="preserve">
+    <value>Saved {size}</value>
+  </data>
+  <data name="SdrLook" xml:space="preserve">
+    <value>SDR look</value>
+  </data>
+  <data name="SdrLookHint" xml:space="preserve">
+    <value>How highlights are fitted into the SDR version</value>
+  </data>
+  <data name="SelectEverythingHint" xml:space="preserve">
+    <value>Select everything again (double-click)</value>
+  </data>
+  <data name="SelectToolHint" xml:space="preserve">
+    <value>Select and move (V, or hold Ctrl)</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ShowCaptureInFolderHint" xml:space="preserve">
+    <value>Show this capture in its folder</value>
+  </data>
+  <data name="ShowHdr" xml:space="preserve">
+    <value>Show HDR</value>
+  </data>
+  <data name="ShowHdrClipHint" xml:space="preserve">
+    <value>Preview the HDR original instead of the SDR version</value>
+  </data>
+  <data name="ShowHdrImageHint" xml:space="preserve">
+    <value>Preview the HDR file instead of the SDR version</value>
+  </data>
+  <data name="ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="SizeBoxHint" xml:space="preserve">
+    <value>Size in image pixels. Press Enter to apply.</value>
+  </data>
+  <data name="SizeLimit" xml:space="preserve">
+    <value>Size limit</value>
+  </data>
+  <data name="SizeSliderHint" xml:space="preserve">
+    <value>Mouse wheel over the image also changes the size</value>
+  </data>
+  <data name="Solid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="SolidHint" xml:space="preserve">
+    <value>Cannot be reversed</value>
+  </data>
+  <data name="SoundOffHint" xml:space="preserve">
+    <value>Include sound (now off), in the preview and the export</value>
+  </data>
+  <data name="SoundOnHint" xml:space="preserve">
+    <value>Include sound (now on), in the preview and the export</value>
+  </data>
+  <data name="StopExport" xml:space="preserve">
+    <value>Stop export</value>
+  </data>
+  <data name="StopExportQuestion" xml:space="preserve">
+    <value>Stop the export and close?</value>
+  </data>
+  <data name="SwatchHint" xml:space="preserve">
+    <value>{color} ({key})
+Right-click to store the current color here</value>
+    <comment>The key selects the color</comment>
+  </data>
+  <data name="TabSaved" xml:space="preserve">
+    <value>{detail} · saved</value>
+    <comment>The detail is the time and length of the recording</comment>
+  </data>
+  <data name="TextHint" xml:space="preserve">
+    <value>Text (T)</value>
+  </data>
+  <data name="ToneBalanced" xml:space="preserve">
+    <value>Balanced</value>
+    <comment>How highlights are fitted into the SDR version</comment>
+  </data>
+  <data name="ToneExact" xml:space="preserve">
+    <value>Exact</value>
+    <comment>How highlights are fitted into the SDR version</comment>
+  </data>
+  <data name="ToneSoft" xml:space="preserve">
+    <value>Soft</value>
+    <comment>How highlights are fitted into the SDR version</comment>
+  </data>
+  <data name="TrimmedLengthHint" xml:space="preserve">
+    <value>Length after trimming. I and O set start and end at the current frame.</value>
+  </data>
+  <data name="UndoHint" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="UpTo30Frames" xml:space="preserve">
+    <value>Up to 30 fps</value>
+  </data>
+  <data name="UpTo60Frames" xml:space="preserve">
+    <value>Up to 60 fps</value>
+  </data>
+  <data name="UpToLines" xml:space="preserve">
+    <value>Up to {lines}p</value>
+    <comment>A video resolution such as 1080p</comment>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>{width} × {height}, {frames} fps</value>
+  </data>
+  <data name="WeakCensorHint" xml:space="preserve">
+    <value>Can sometimes be reversed. Use Solid for anything secret</value>
+  </data>
+  <data name="ZoomClipHint" xml:space="preserve">
+    <value>Zoom (wheel, Ctrl+0 fits, Ctrl+1 is 100%)</value>
+  </data>
+  <data name="ZoomFits" xml:space="preserve">
+    <value>Fit · {percent}</value>
+    <comment>The image fits into the window</comment>
+  </data>
+  <data name="ZoomImageHint" xml:space="preserve">
+    <value>Zoom (Ctrl+wheel, Ctrl+0 fits, Ctrl+1 is 100%)</value>
+  </data>
+</root>

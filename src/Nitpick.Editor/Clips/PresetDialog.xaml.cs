@@ -10,7 +10,7 @@ internal sealed partial class PresetDialog : Window
 {
     private readonly PresetList _list;
     private readonly List<(string Text, int? ShortSide)> _resolutions =
-        [("Original", null), ("Up to 1440p", 1440), ("Up to 1080p", 1080), ("Up to 720p", 720), ("Up to 480p", 480)];
+        [(Strings.Original, null), (Strings.FormatUpToLines(1440), 1440), (Strings.FormatUpToLines(1080), 1080), (Strings.FormatUpToLines(720), 720), (Strings.FormatUpToLines(480), 480)];
 
     private bool _loading;
 
@@ -24,7 +24,7 @@ internal sealed partial class PresetDialog : Window
         foreach (int side in presets.Select(p => p.MaxShortSide).OfType<int>().Distinct())
         {
             if (!_resolutions.Exists(r => r.ShortSide == side))
-                _resolutions.Add(($"Up to {side}p", side));
+                _resolutions.Add((Strings.FormatUpToLines(side), side));
         }
 
         ResolutionBox.ItemsSource = _resolutions.Select(r => r.Text).ToList();

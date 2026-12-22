@@ -29,9 +29,10 @@ internal sealed class SoundCapture : IDisposable
 
     /// <summary>Opens the stream and starts recording.</summary>
     /// <param name="activate">Creates the audio client. Runs on the capture thread.</param>
-    /// <param name="description">Names the source in error messages.</param>
+    /// <param name="description">Names the source in the log.</param>
+    /// <param name="describeFailure">Turns the reason into the message of the exception.</param>
     /// <exception cref="InvalidOperationException">The stream could not be opened.</exception>
-    public SoundCapture(Func<SoundNative.IAudioClient> activate, bool loopback, string description, SoundTimeline timeline, int track)
+    public SoundCapture(Func<SoundNative.IAudioClient> activate, bool loopback, string description, Func<object?, string> describeFailure, SoundTimeline timeline, int track)
     {
         _activate = activate;
         _streamFlags = SoundNative.StreamFlagsAutoConvertPcm | SoundNative.StreamFlagsSrcDefaultQuality
@@ -47,7 +48,7 @@ internal sealed class SoundCapture : IDisposable
         if (_openError is not null)
         {
             Dispose();
-            throw new InvalidOperationException($"Cannot record {description}: {_openError.Message}", _openError);
+            throw new InvalidOperationException(describeFailure(_openError.Message), _openError);
         }
     }
 

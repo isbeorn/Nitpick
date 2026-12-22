@@ -37,13 +37,14 @@ internal static class HotkeyHelper
             return process.ExitCode switch
             {
                 0 => null,
-                AccessDenied => "The helper needs administrator rights for your own account.",
-                int code => $"The helper could not be {(install ? "installed" : "removed")}: {Marshal.GetPInvokeErrorMessage(code)} (0x{code:X8})",
+                AccessDenied => Strings.HelperNeedsAdministrator,
+                int code when install => Strings.FormatHelperNotInstalled(Marshal.GetPInvokeErrorMessage(code), $"0x{code:X8}"),
+                int code => Strings.FormatHelperNotRemoved(Marshal.GetPInvokeErrorMessage(code), $"0x{code:X8}"),
             };
         }
         catch (Win32Exception exception) when (exception.NativeErrorCode == Cancelled)
         {
-            return "Windows did not get your permission.";
+            return Strings.PermissionDenied;
         }
     });
 

@@ -28,16 +28,16 @@ public sealed class SoundRecorder : IDisposable
             switch (source)
             {
                 case SoundSource.All:
-                    Open(() => SoundNative.ActivateDefaultDevice(output: true), loopback: true, "the desktop sound");
+                    Open(() => SoundNative.ActivateDefaultDevice(output: true), loopback: true, "the desktop sound", Strings.FormatCannotRecordDesktop);
                     break;
                 case SoundSource.App:
                     int id = processId!.Value;
-                    Open(() => SoundNative.ActivateProcessLoopback(id), loopback: true, $"the sound of process {id}");
+                    Open(() => SoundNative.ActivateProcessLoopback(id), loopback: true, $"the sound of process {id}", Strings.FormatCannotRecordGame);
                     break;
             }
 
             if (microphone)
-                Open(() => SoundNative.ActivateDefaultDevice(output: false), loopback: false, "the microphone");
+                Open(() => SoundNative.ActivateDefaultDevice(output: false), loopback: false, "the microphone", Strings.FormatCannotRecordMicrophone);
         }
         catch
         {
@@ -65,6 +65,6 @@ public sealed class SoundRecorder : IDisposable
         _captures.Clear();
     }
 
-    private void Open(Func<SoundNative.IAudioClient> activate, bool loopback, string description) =>
-        _captures.Add(new SoundCapture(activate, loopback, description, _timeline, _captures.Count));
+    private void Open(Func<SoundNative.IAudioClient> activate, bool loopback, string description, Func<object?, string> describeFailure) =>
+        _captures.Add(new SoundCapture(activate, loopback, description, describeFailure, _timeline, _captures.Count));
 }

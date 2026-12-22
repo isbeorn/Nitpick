@@ -30,7 +30,7 @@ internal sealed record RecordedClip
 
     /// <summary>What was recorded.</summary>
     [JsonIgnore]
-    public string Name => Game ?? "Desktop";
+    public string Name => Game ?? Strings.Desktop;
 
     /// <summary>When it was recorded, without the date if that was today, and its length.</summary>
     [JsonIgnore]

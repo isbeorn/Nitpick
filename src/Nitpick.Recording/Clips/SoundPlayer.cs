@@ -48,7 +48,7 @@ public sealed class SoundPlayer : IDisposable
         if (_openError is not null)
         {
             Dispose();
-            throw new InvalidOperationException($"Cannot play sound: {_openError.Message}", _openError);
+            throw new InvalidOperationException(Strings.FormatCannotPlaySound(_openError.Message), _openError);
         }
     }
 

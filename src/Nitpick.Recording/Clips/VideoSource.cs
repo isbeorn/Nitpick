@@ -150,7 +150,7 @@ internal sealed class VideoSource : IDisposable
         Frame current = _current ?? throw new InvalidOperationException("No frame has been read.");
         using IMFMediaBuffer buffer = current.Sample.GetBufferByIndex(0);
         using IMFDXGIBuffer surface = buffer.QueryInterfaceOrNull<IMFDXGIBuffer>()
-            ?? throw new NotSupportedException("The graphics card cannot decode this video.");
+            ?? throw new NotSupportedException(Strings.CannotDecodeOnGpu);
         using var texture = new ID3D11Texture2D(surface.GetResource(typeof(ID3D11Texture2D).GUID));
 
         PixelRect picture = File.Picture;
@@ -180,7 +180,7 @@ internal sealed class VideoSource : IDisposable
             IMFSample? sample = _reader.ReadSample(
                 SourceReaderIndex.FirstVideoStream, SourceReaderControlFlag.None, out _, out SourceReaderFlag flags, out long stamp);
             if (flags.HasFlag(SourceReaderFlag.Error))
-                throw new InvalidDataException("The video cannot be decoded.");
+                throw new InvalidDataException(Strings.CannotDecode);
             _ended = flags.HasFlag(SourceReaderFlag.EndOfStream);
             if (sample is null)
                 continue;

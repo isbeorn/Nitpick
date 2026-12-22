@@ -80,7 +80,7 @@ If you prefer not to install anything, extract [Nitpick-Portable.zip](https://gi
 
 ### Updates
 
-Nitpick asks GitHub once a day whether there is a new version. It shows a notification with an **Update** button, and the menu of the tray icon also offers the update. Updating restarts Nitpick, which finishes a running recording and asks about unsaved work first.
+Nitpick asks GitHub once a day whether there is a new version. It shows a notification with an **Update** button, and the menu of the tray icon and the settings also offer the update. Updating restarts Nitpick, which finishes a running recording and asks about unsaved work first.
 
 Under **Settings > General > New versions**, you can check at once, let Nitpick install new versions while you are away, or turn the check off. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
@@ -125,6 +125,15 @@ To install your own build, run this command. It closes a running Nitpick first.
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\Install.ps1
 ```
+
+### Texts
+
+Everything Nitpick shows comes from the `Strings.resx` file of its project. To add a text, add an entry there and use it as `Strings.Name` in code or `{x:Static text:Strings.Name}` in XAML. An entry with placeholders, such as `Captured {width} × {height}`, becomes a method: `Strings.FormatCaptured(width, height)`.
+
+- Write whole sentences, also if two differ in only one word. Other languages may need a different word order.
+- Use separate entries for one and for several things.
+- Never compare or store a text from `Strings`, because it changes with the language.
+- The log, `settings.json`, and errors that only a mistake in the code can cause stay in English.
 
 ### Publish a release
 

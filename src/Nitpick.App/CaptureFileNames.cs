@@ -46,7 +46,7 @@ internal readonly record struct CaptureFileNames(string Sdr, string Pq)
         }
         catch (FormatException exception)
         {
-            throw new FormatException($"\"{pattern}\" is not a valid file name pattern.", exception);
+            throw new FormatException(Strings.FormatInvalidFileNamePattern(pattern), exception);
         }
     }
 

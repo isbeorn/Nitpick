@@ -49,7 +49,7 @@ public sealed class GraphicsCaptureDevice : IDisposable
     {
         // DisplayId and HMONITOR share the same numeric value.
         GraphicsCaptureItem item = GraphicsCaptureItem.TryCreateFromDisplayId(new Windows.Graphics.DisplayId((ulong)monitor.Handle))
-            ?? throw new InvalidOperationException($"Windows refused to capture {monitor.DeviceName}.");
+            ?? throw new InvalidOperationException(Strings.FormatCaptureRefused(monitor.DeviceName));
         return new GraphicsCaptureMonitorSession(this, item, monitor, hideBorder, includeCursor, everyFrame);
     }
 

@@ -48,17 +48,19 @@ internal sealed class Notifier
     /// <param name="edit">Opens the capture in the editor. Runs on the UI thread when the notification is clicked.</param>
     internal void ShowCapture(SavedCapture capture, Action edit)
     {
-        string hdr = capture.PqFile is null ? "" : " + HDR";
+        string title = capture.PqFile is null
+            ? Strings.FormatCaptured(capture.Width, capture.Height)
+            : Strings.FormatCapturedHdr(capture.Width, capture.Height);
         Show($"""
             <toast launch="{OpenAction}">
               <visual><binding template="ToastGeneric">
-                <text>Captured {capture.Width} × {capture.Height}{hdr}</text>
+                <text>{SecurityElement.Escape(title)}</text>
                 <text>{SecurityElement.Escape(capture.SdrFile)}</text>
                 <image placement="hero" src="{SecurityElement.Escape(new Uri(capture.Thumbnail).AbsoluteUri)}"/>
               </binding></visual>
               <actions>
-                <action content="Show in folder" arguments="{FolderAction}"/>
-                <action content="Delete" arguments="{DeleteAction}"/>
+                <action content="{SecurityElement.Escape(Strings.ShowInFolder)}" arguments="{FolderAction}"/>
+                <action content="{SecurityElement.Escape(Strings.Delete)}" arguments="{DeleteAction}"/>
               </actions>
               <audio silent="true"/>
             </toast>
@@ -71,26 +73,28 @@ internal sealed class Notifier
 
     /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked, like <paramref name="delete"/>.</param>
     internal void ShowRecording(RecordedClip clip, Action edit, Action delete) => ShowMessage(
-        $"Recorded {RecordingBar.Format(clip.Length ?? default)}, {FormatSize([clip])}",
-        "Click to trim and export the clip.",
-        $"""<actions><action content="Delete" arguments="{DeleteAction}"/></actions>""",
+        Strings.FormatRecorded(RecordingBar.Format(clip.Length ?? default), FormatSize([clip])),
+        Strings.RecordedDetail,
+        $"""<actions><action content="{SecurityElement.Escape(Strings.Delete)}" arguments="{DeleteAction}"/></actions>""",
         action => Try(action == DeleteAction ? delete : edit));
 
     /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked.</param>
     internal void ShowUnsavedRecordings(IReadOnlyList<RecordedClip> clips, Action edit) => ShowMessage(
-        (clips.Count == 1 ? "1 unsaved recording" : $"{clips.Count} unsaved recordings") + $", {FormatSize(clips)}",
-        "Click to open the clip editor.",
+        clips.Count == 1
+            ? Strings.FormatOneUnsavedRecording(FormatSize(clips))
+            : Strings.FormatUnsavedRecordings(clips.Count, FormatSize(clips)),
+        Strings.UnsavedRecordingsDetail,
         actions: "",
         _ => Try(edit));
 
     /// <param name="install">Installs the version. Runs on the UI thread when the button is clicked.</param>
     internal void ShowUpdate(string version, Func<Task> install) => ShowMessage(
-        $"Nitpick {version} is available",
-        "Installing it takes a few seconds and restarts Nitpick.",
+        Strings.FormatVersionAvailable(version),
+        Strings.VersionAvailableDetail,
         $"""
         <actions>
-          <action content="Update" arguments="{InstallAction}"/>
-          <action content="What's new" arguments="{OpenAction}"/>
+          <action content="{SecurityElement.Escape(Strings.Update)}" arguments="{InstallAction}"/>
+          <action content="{SecurityElement.Escape(Strings.WhatsNew)}" arguments="{OpenAction}"/>
         </actions>
         """,
         action =>
@@ -102,20 +106,20 @@ internal sealed class Notifier
         });
 
     internal void ShowUpdated(string version) => ShowMessage(
-        $"Nitpick was updated to {version}", "Click to see what is new.", actions: "", _ => Try(() => UpdateService.ShowNotes(version)));
+        Strings.FormatUpdatedTo(version), Strings.UpdatedToDetail, actions: "", _ => Try(() => UpdateService.ShowNotes(version)));
 
     /// <param name="install">Updates the helper. Runs on the UI thread when the notification is clicked.</param>
     internal void ShowOutdatedHelper(Func<Task> install) => ShowMessage(
-        "The helper for administrator windows is outdated",
-        "Click to update it. Windows asks for permission.",
+        Strings.HelperOutdated,
+        Strings.HelperOutdatedDetail,
         actions: "",
         _ => TryAsync(install));
 
     private void ShowMessage(string title, string text, string actions, Action<string> run) => Show($"""
         <toast launch="{OpenAction}">
           <visual><binding template="ToastGeneric">
-            <text>{title}</text>
-            <text>{text}</text>
+            <text>{SecurityElement.Escape(title)}</text>
+            <text>{SecurityElement.Escape(text)}</text>
           </binding></visual>
           {actions}
           <audio silent="true"/>
@@ -210,7 +214,7 @@ internal sealed class Notifier
         catch (Exception exception)
         {
             Log.Write($"Notification action failed: {exception}");
-            ShowProblem("That did not work", exception.Message);
+            ShowProblem(Strings.DidNotWork, exception.Message);
         }
     }
 
@@ -223,7 +227,7 @@ internal sealed class Notifier
         catch (Exception exception)
         {
             Log.Write($"Notification action failed: {exception}");
-            ShowProblem("That did not work", exception.Message);
+            ShowProblem(Strings.DidNotWork, exception.Message);
         }
     }
 

@@ -91,7 +91,7 @@ public static class ClipExporter
                 budgetShare *= 0.95 * limit.Value / size;
                 ExportPlan next = ExportPlan.Create(reader.Info, edit, preset, VideoDevice.CanEncodeAv1, budgetShare);
                 if (attempt == Attempts || next == plan)
-                    throw new InvalidOperationException($"The clip does not fit into {preset.MaxMegabytes} MB. Trim it or raise the limit.");
+                    throw new InvalidOperationException(Strings.FormatClipDoesNotFit(preset.MaxMegabytes));
                 plan = next;
             }
         }
@@ -141,7 +141,7 @@ public static class ClipExporter
         cancellation.ThrowIfCancellationRequested();
         reader.Seek(start);
         if (!reader.SkipFrame(out _))
-            throw new InvalidDataException("The recording has no frame at the start of the clip.");
+            throw new InvalidDataException(Strings.NoFrameAtStart);
 
         bool drawn = false;
         int percent = -1;

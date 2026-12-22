@@ -24,7 +24,7 @@ public static class DuplicationCapture
             frame = Capture(adapter, output, monitor, timeout);
             return true;
         });
-        return frame ?? throw new InvalidOperationException($"{monitor.DeviceName} is no longer connected.");
+        return frame ?? throw new InvalidOperationException(Strings.FormatNoLongerConnected(monitor.DeviceName));
     }
 
     private static MonitorFrame Capture(IDXGIAdapter1 adapter, IDXGIOutput6 output, MonitorInfo monitor, TimeSpan timeout)
@@ -61,6 +61,6 @@ public static class DuplicationCapture
             }
         }
 
-        throw new TimeoutException($"{monitor.DeviceName} presented nothing within {timeout.TotalMilliseconds:0} ms.");
+        throw new TimeoutException(Strings.FormatNothingPresented(monitor.DeviceName, $"{timeout.TotalMilliseconds:0}"));
     }
 }

@@ -59,7 +59,7 @@ internal sealed record AppSettings
     /// <summary>Adds a game without any corrections yet.</summary>
     /// <exception cref="FormatException">The game is already listed.</exception>
     internal AppSettings AddGame(string executable) => Games.Any(g => g.Matches(executable))
-        ? throw new FormatException($"{executable} is already in the list.")
+        ? throw new FormatException(Strings.FormatAlreadyInList(executable))
         : this with { Games = [.. Games, new GameOverride(executable)] };
 
     internal AppSettings ChangeGame(string executable, Func<GameOverride, GameOverride> change) =>

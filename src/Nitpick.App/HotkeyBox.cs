@@ -97,7 +97,7 @@ internal sealed class HotkeyBox : Button
         var hotkey = new Hotkey(modifiers, (Keys)KeyInterop.VirtualKeyFromKey(key));
         if (hotkey.BlocksTyping)
         {
-            Rejected?.Invoke($"{hotkey} alone would stop working in every other app. Add Ctrl, Alt, or Win.");
+            Rejected?.Invoke(Strings.FormatHotkeyBlocksTyping(hotkey.DisplayText));
             return;
         }
 
@@ -116,5 +116,5 @@ internal sealed class HotkeyBox : Button
         RecordingChanged?.Invoke(false);
     }
 
-    private void ShowHotkey() => Content = IsRecording ? "Press keys..." : _hotkey.Length == 0 ? "Not set" : _hotkey;
+    private void ShowHotkey() => Content = IsRecording ? Strings.PressKeys : _hotkey.Length == 0 ? Strings.HotkeyNotSet : Nitpick.App.Hotkey.Parse(_hotkey).DisplayText;
 }

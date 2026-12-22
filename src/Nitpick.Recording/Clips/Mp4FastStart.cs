@@ -75,7 +75,7 @@ internal static class Mp4FastStart
 
         return pictures is { } start && index is { } found
             ? (start, found.Start, found.Length)
-            : throw new InvalidDataException("The exported file is incomplete.");
+            : throw new InvalidDataException(Strings.ExportIncomplete);
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ internal static class Mp4FastStart
         {
             int size = checked((int)BinaryPrimitives.ReadUInt32BigEndian(boxes));
             if (size < HeaderSize || size > boxes.Length)
-                throw new InvalidDataException("The exported file has a damaged index.");
+                throw new InvalidDataException(Strings.ExportDamaged);
 
             Span<byte> content = boxes[HeaderSize..size];
             string type = Encoding.ASCII.GetString(boxes[4..8]);

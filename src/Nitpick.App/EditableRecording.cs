@@ -30,7 +30,7 @@ internal sealed class EditableRecording(RecordedClip clip, ClipService clips, Se
     {
         string? problem = await settings.ChangeAsync(s => s with { Recording = s.Recording.WithPresets(presets, lastPreset) });
         if (problem is not null)
-            ui.Post(_ => clips.ShowProblem("The presets were not saved", problem), null);
+            ui.Post(_ => clips.ShowProblem(Strings.PresetsNotSaved, problem), null);
     }
 
     public string ChooseExportFile()

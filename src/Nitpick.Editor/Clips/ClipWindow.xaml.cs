@@ -287,8 +287,8 @@ internal sealed partial class ClipWindow : Window
             Open([], null);
             Activate();
             int answer = ChoiceDialog.Ask(
-                this, "Some recordings have edits that were not saved", "The recordings stay available, but trimming and cropping are lost.",
-                preferred: 1, "Discard edits", "Cancel");
+                this, Strings.EditsNotSaved, Strings.EditsNotSavedDetail,
+                preferred: ChoiceDialog.Cancelled, Strings.DiscardEdits);
             if (answer != 0)
                 return false;
         }
@@ -327,7 +327,7 @@ internal sealed partial class ClipWindow : Window
         List<ClipView> exporting = [.. _tabs.Select(tab => tab.View).OfType<ClipView>().Where(view => view.IsExporting)];
         if (exporting.Count > 0)
         {
-            if (ChoiceDialog.Ask(this, "Stop the export and close?", null, preferred: 1, "Stop export", "Cancel") != 0)
+            if (ChoiceDialog.Ask(this, Strings.StopExportQuestion, null, preferred: ChoiceDialog.Cancelled, Strings.StopExport) != 0)
                 return false;
 
             foreach (ClipView view in exporting)

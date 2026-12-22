@@ -29,7 +29,7 @@ internal sealed class RecordingBar : IndicatorForm
 
         var stop = new Button
         {
-            Text = "Stop",
+            Text = Strings.Stop,
             FlatStyle = FlatStyle.Flat,
             BackColor = ThemeColors.BarHover,
             TabStop = false,

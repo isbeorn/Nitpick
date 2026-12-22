@@ -26,10 +26,10 @@ internal readonly record struct Hotkey(HotkeyModifiers Modifiers, Keys Key)
             }
 
             if (key != Keys.None || !TryParseKey(part, out key))
-                throw new FormatException($"\"{text}\" is not a valid hotkey.");
+                throw new FormatException(Strings.FormatInvalidHotkey(text));
         }
 
-        return key == Keys.None ? throw new FormatException($"\"{text}\" is not a valid hotkey.") : new Hotkey(modifiers, key);
+        return key == Keys.None ? throw new FormatException(Strings.FormatInvalidHotkey(text)) : new Hotkey(modifiers, key);
     }
 
     /// <summary>
@@ -38,30 +38,53 @@ internal readonly record struct Hotkey(HotkeyModifiers Modifiers, Keys Key)
     /// </summary>
     internal bool BlocksTyping => !HelperProtocol.IsShortcut((uint)Modifiers, (uint)Key);
 
+    /// <summary>The combination in the language of the user.</summary>
+    internal string DisplayText => Join(Strings.KeyCtrl, Strings.KeyAlt, Strings.KeyShift, Strings.KeyWin, Key switch
+    {
+        Keys.PrintScreen => Strings.KeyPrintScreen,
+        Keys.PageUp => Strings.KeyPageUp,
+        Keys.PageDown => Strings.KeyPageDown,
+        Keys.Enter => Strings.KeyEnter,
+        Keys.CapsLock => Strings.KeyCapsLock,
+        Keys.Space => Strings.KeySpace,
+        Keys.Insert => Strings.KeyInsert,
+        Keys.Delete => Strings.KeyDelete,
+        Keys.Home => Strings.KeyHome,
+        Keys.End => Strings.KeyEnd,
+        Keys.Left => Strings.KeyLeft,
+        Keys.Right => Strings.KeyRight,
+        Keys.Up => Strings.KeyUp,
+        Keys.Down => Strings.KeyDown,
+        _ => KeyName,
+    });
+
     /// <summary>Returns text that <see cref="Parse"/> understands.</summary>
-    public override string ToString()
+    public override string ToString() => Join("Ctrl", "Alt", "Shift", "Win", KeyName);
+
+    // Some keys have several names, and Enum.ToString does not always pick the familiar one.
+    private string KeyName => Key switch
+    {
+        Keys.PrintScreen => "PrintScreen",
+        Keys.PageUp => "PageUp",
+        Keys.PageDown => "PageDown",
+        Keys.Enter => "Enter",
+        Keys.CapsLock => "CapsLock",
+        >= Keys.D0 and <= Keys.D9 => ((char)Key).ToString(),
+        _ => Key.ToString(),
+    };
+
+    private string Join(string control, string alt, string shift, string windows, string key)
     {
         var parts = new List<string>();
         if (Modifiers.HasFlag(HotkeyModifiers.Control))
-            parts.Add("Ctrl");
+            parts.Add(control);
         if (Modifiers.HasFlag(HotkeyModifiers.Alt))
-            parts.Add("Alt");
+            parts.Add(alt);
         if (Modifiers.HasFlag(HotkeyModifiers.Shift))
-            parts.Add("Shift");
+            parts.Add(shift);
         if (Modifiers.HasFlag(HotkeyModifiers.Windows))
-            parts.Add("Win");
-
-        // Some keys have several names, and Enum.ToString does not always pick the familiar one.
-        parts.Add(Key switch
-        {
-            Keys.PrintScreen => "PrintScreen",
-            Keys.PageUp => "PageUp",
-            Keys.PageDown => "PageDown",
-            Keys.Enter => "Enter",
-            Keys.CapsLock => "CapsLock",
-            >= Keys.D0 and <= Keys.D9 => ((char)Key).ToString(),
-            _ => Key.ToString(),
-        });
+            parts.Add(windows);
+        parts.Add(key);
         return string.Join('+', parts);
     }
 

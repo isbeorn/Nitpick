@@ -171,11 +171,11 @@ internal sealed partial class ClipView : UserControl
         };
 
         ZoomButton.Click += (_, _) => ShowZoomMenu();
-        CurveBox.ItemsSource = Enum.GetValues<ToneCurve>();
-        CurveBox.SelectedItem = _curve;
+        CurveBox.ItemsSource = ToneCurveNames.All;
+        CurveBox.SelectedIndex = (int)_curve;
         CurveBox.SelectionChanged += (_, _) => OnUser(() =>
         {
-            _curve = (ToneCurve)CurveBox.SelectedItem;
+            _curve = (ToneCurve)CurveBox.SelectedIndex;
             UpdateControls();
         });
         HdrPreview.Checked += (_, _) => OnUser(UpdateControls);
@@ -340,10 +340,10 @@ internal sealed partial class ClipView : UserControl
     {
         _openFailed = true;
         _onError(exception);
-        Status.Text = "This recording cannot be opened.";
+        Status.Text = Strings.CannotOpenRecording;
         CanvasPlace.Child = new TextBlock
         {
-            Text = $"This recording cannot be opened.\n{exception.Message}",
+            Text = $"{Strings.CannotOpenRecording}\n{exception.Message}",
             Foreground = (Brush)FindResource("MutedBrush"),
             FontSize = 13,
             Margin = new Thickness(24),
@@ -374,14 +374,14 @@ internal sealed partial class ClipView : UserControl
         SoundButton.IsEnabled = ready && hasSound;
         SoundButton.Content = hasSound && !state.Mute ? "\uE767" : "\uE74F";
         SoundButton.ToolTip = _info is null || hasSound
-            ? $"Include sound (now {(state.Mute ? "off" : "on")}), in the preview and the export"
-            : "This recording has no sound";
+            ? state.Mute ? Strings.SoundOffHint : Strings.SoundOnHint
+            : Strings.NoSoundHint;
         ToolTipService.SetShowOnDisabled(SoundButton, true);
         FrameButton.IsEnabled = ready && !_copyingFrame;
         Strip.IsEnabled = ready;
         PlayButton.IsEnabled = ready;
         PlayButton.Content = _playing ? "\uE769" : "\uE768";
-        PlayButton.ToolTip = _playing ? "Pause (Space)" : "Play (Space)";
+        PlayButton.ToolTip = _playing ? Strings.PauseHint : Strings.PlayHint;
 
         PresetBox.IsEnabled = !exporting;
         PresetsButton.IsEnabled = !exporting;
@@ -401,14 +401,14 @@ internal sealed partial class ClipView : UserControl
             Length.Text = ClipText.Time(_frames.TimeOf(state.End) - _frames.TimeOf(state.Start));
             Outcome.Text = ClipText.Describe(ExportPlan.Create(info, state.ToEdit(_frames, _curve), SelectedPreset, VideoDevice.CanEncodeAv1));
             bool cropped = state.Crop.Width != info.Width || state.Crop.Height != info.Height;
-            Status.Text = $"{info.Width} × {info.Height}, {info.FramesPerSecond} fps{(info.IsHdr ? ", HDR" : "")}" +
-                (cropped ? $" · cropped to {state.Crop.Width} × {state.Crop.Height}" : "");
+            Status.Text = Strings.FormatVideo(info.Width, info.Height, info.FramesPerSecond) + (info.IsHdr ? ", HDR" : "") +
+                (cropped ? $" · {Strings.FormatCroppedTo(state.Crop.Width, state.Crop.Height)}" : "");
         }
         else
         {
             CurrentTime.Text = Length.Text = ClipText.Time(TimeSpan.Zero);
             Outcome.Text = "";
-            Status.Text = _openFailed ? Status.Text : "Opening…";
+            Status.Text = _openFailed ? Status.Text : Strings.Opening;
         }
 
         _updating = false;
@@ -429,7 +429,8 @@ internal sealed partial class ClipView : UserControl
             action();
     }
 
-    private void UpdateZoomText() => ZoomButton.Content = $"{(_canvas!.View.IsFit ? "Fit · " : "")}{_canvas.View.Zoom:P0}";
+    private void UpdateZoomText() => ZoomButton.Content =
+        _canvas!.View.IsFit ? Strings.FormatZoomFits($"{_canvas.View.Zoom:P0}") : $"{_canvas.View.Zoom:P0}";
 
     private void ShowZoomMenu()
     {
@@ -437,7 +438,7 @@ internal sealed partial class ClipView : UserControl
             return;
 
         var menu = new ContextMenu { PlacementTarget = ZoomButton, Resources = Resources };
-        Add("Fit to window", canvas.Fit);
+        Add(Strings.FitToWindow, canvas.Fit);
         foreach (float zoom in ZoomPresets)
             Add($"{zoom:P0}", () => canvas.ZoomTo(zoom));
         menu.IsOpen = true;
@@ -465,11 +466,10 @@ internal sealed partial class ClipView : UserControl
         Pause();
         int answer = ChoiceDialog.Ask(
             Window,
-            "Delete this recording?",
-            IsExported ? "Exported clips stay." : "It has not been exported.",
-            preferred: 1,
-            "Delete recording",
-            "Cancel");
+            Strings.DeleteRecordingQuestion,
+            IsExported ? Strings.DeleteExported : Strings.DeleteNotExported,
+            preferred: ChoiceDialog.Cancelled,
+            Strings.DeleteRecording);
         if (answer == 0)
             Deleted?.Invoke();
     }
@@ -727,7 +727,7 @@ internal sealed partial class ClipView : UserControl
     {
         _updating = true;
         _presets = presets.Count > 0 ? presets : ExportPreset.Defaults;
-        PresetBox.ItemsSource = _presets.Select(p => p.Name).ToList();
+        PresetBox.ItemsSource = _presets.Select(p => PresetNames.Show(p.Name)).ToList();
         PresetBox.SelectedIndex = Math.Max(_presets.Select(p => p.Name).ToList().IndexOf(selected ?? ""), 0);
         _updating = false;
     }
@@ -757,7 +757,7 @@ internal sealed partial class ClipView : UserControl
         {
             // Not being able to remember presets must not stop an export.
             _onError(exception);
-            ShowMessage($"The presets could not be saved. {exception.Message}");
+            ShowMessage(Strings.FormatPresetsNotSaved(exception.Message));
         }
     }
 
@@ -801,13 +801,13 @@ internal sealed partial class ClipView : UserControl
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
-            ShowMessage("Export cancelled.");
+            ShowMessage(Strings.ExportCancelled);
             return false;
         }
         catch (Exception exception)
         {
             _onError(exception);
-            ShowMessage($"Export failed. {exception.Message}");
+            ShowMessage(Strings.FormatExportFailed(exception.Message));
             return false;
         }
         finally
@@ -820,7 +820,7 @@ internal sealed partial class ClipView : UserControl
         if (copy)
             return Copy(target, bytes);
 
-        ShowMessage($"Saved {ClipText.FileSize(bytes)}", showFile: true);
+        ShowMessage(Strings.FormatSavedSize(ClipText.FileSize(bytes)), showFile: true);
         return true;
     }
 
@@ -834,18 +834,18 @@ internal sealed partial class ClipView : UserControl
         catch (Exception exception)
         {
             _onError(exception);
-            ShowMessage($"The clip is saved, but copying it failed. {exception.Message}", showFile: true);
+            ShowMessage(Strings.FormatCopyingFailed(exception.Message), showFile: true);
             return false;
         }
 
-        ShowMessage($"Copied {ClipText.FileSize(bytes)}", showFile: true);
+        ShowMessage(Strings.FormatCopiedSize(ClipText.FileSize(bytes)), showFile: true);
         return true;
     }
 
     private void ShowProgress(double value)
     {
         Progress.Value = value;
-        ProgressText.Text = $"Exporting… {value:P0}";
+        ProgressText.Text = Strings.FormatExporting($"{value:P0}");
         StateChanged?.Invoke();
     }
 
@@ -870,7 +870,7 @@ internal sealed partial class ClipView : UserControl
         catch (Exception exception)
         {
             _onError(exception);
-            ShowMessage($"The frame could not be opened. {exception.Message}");
+            ShowMessage(Strings.FormatFrameNotOpened(exception.Message));
         }
         finally
         {
@@ -1012,7 +1012,7 @@ internal sealed partial class ClipView : UserControl
     {
         if (IsExporting)
         {
-            if (ChoiceDialog.Ask(Window, "Stop the export and close?", null, preferred: 1, "Stop export", "Cancel") != 0)
+            if (ChoiceDialog.Ask(Window, Strings.StopExportQuestion, null, preferred: ChoiceDialog.Cancelled, Strings.StopExport) != 0)
                 return false;
 
             await CancelExportAsync();
@@ -1024,19 +1024,15 @@ internal sealed partial class ClipView : UserControl
             return true;
 
         Pause();
-        string[] choices = _history is null ? ["Delete recording", "Cancel"] : ["Save", "Delete recording", "Cancel"];
+        bool canSave = _history is not null;
+        string[] choices = canSave ? [Strings.Save, Strings.DeleteRecording] : [Strings.DeleteRecording];
         int answer = ChoiceDialog.Ask(
-            Window, "This recording has not been saved", "Closing its tab deletes the original.", preferred: _history is null ? 1 : 0, choices);
-        switch (answer < 0 ? "Cancel" : choices[answer])
-        {
-            case "Save":
-                Export(copy: false);
-                return await _export;
-            case "Delete recording":
-                return true;
-            default:
-                return false;
-        }
+            Window, Strings.RecordingNotSaved, Strings.RecordingNotSavedDetail, preferred: canSave ? 0 : ChoiceDialog.Cancelled, choices);
+        if (!canSave || answer != 0)
+            return answer != ChoiceDialog.Cancelled;
+
+        Export(copy: false);
+        return await _export;
     }
 
     internal async Task CancelExportAsync()

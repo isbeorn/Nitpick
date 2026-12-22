@@ -34,7 +34,7 @@ internal static class SettingsFile
     /// <exception cref="JsonException">The file is not valid, for example because of a misspelled setting.</exception>
     internal static AppSettings Parse(string text)
     {
-        AppSettings settings = JsonSerializer.Deserialize<AppSettings>(text, Options) ?? throw new JsonException("The file is empty.");
+        AppSettings settings = JsonSerializer.Deserialize<AppSettings>(text, Options) ?? throw new JsonException(Strings.FileIsEmpty);
 
         // Stored presets the user never changed would hide the current built-in ones.
         return settings.Recording.Presets?.SequenceEqual(FirstPresets) == true

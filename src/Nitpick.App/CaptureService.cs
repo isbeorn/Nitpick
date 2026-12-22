@@ -183,7 +183,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         Log.Write("The capture is missing or black, trying Desktop Duplication.");
         MonitorFrame[] second = await Task.Run(() => new DesktopCapture(_device).CaptureMonitors(monitors, useDuplication: true));
         return second.All(IsBlack)
-            ? throw new InvalidOperationException("The screen came out black. The game may use exclusive fullscreen; try borderless mode.")
+            ? throw new InvalidOperationException(Strings.BlackScreen)
             : second;
     }
 
@@ -248,7 +248,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
             $"copied after {copied} ms, saved after {watch.ElapsedMilliseconds} ms: {saved.SdrFile}");
 
         if (clipboardProblem is not null)
-            notifier.ShowProblem("Saved, but not copied", clipboardProblem.Message);
+            notifier.ShowProblem(Strings.SavedNotCopied, clipboardProblem.Message);
 
         // The editor would take the focus from a fullscreen game, which can minimize it.
         if (settings.OpenEditor && !shot.InFullscreenGame)

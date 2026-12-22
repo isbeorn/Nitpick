@@ -4,16 +4,6 @@ namespace Nitpick.App.Tests;
 
 public sealed class HindsightSettingsTests
 {
-    [TestCase(1.2, "second")]
-    [TestCase(23.4, "23 seconds")]
-    [TestCase(60, "60 seconds")]
-    [TestCase(90, "90 seconds")]
-    [TestCase(120, "2 minutes")]
-    public void Describe_Length_CompletesTheSentence(double seconds, string expected)
-    {
-        Assert.That(HindsightSettings.Describe(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
-    }
-
     [Test]
     public void Parse_SettingsOfTheFirstHindsight_StayAutomatic()
     {

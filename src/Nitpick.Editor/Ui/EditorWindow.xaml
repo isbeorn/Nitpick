@@ -2,6 +2,7 @@
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:Nitpick.Editor"
         xmlns:ui="clr-namespace:Nitpick.Editor.Ui"
         MinWidth="816" MinHeight="420"
         WindowStartupLocation="Manual"
@@ -25,36 +26,36 @@
       <!-- As wide as the commands on the right when there is room, so the tools sit in the middle of the window. -->
       <Border x:Name="Balance" DockPanel.Dock="Left" />
       <StackPanel x:Name="Commands" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-        <Button x:Name="UndoButton" Style="{StaticResource FlatButton}" Content="&#xE7A7;" ToolTip="Undo (Ctrl+Z)" />
-        <Button x:Name="RedoButton" Style="{StaticResource FlatButton}" Content="&#xE7A6;" ToolTip="Redo (Ctrl+Y)" />
+        <Button x:Name="UndoButton" Style="{StaticResource FlatButton}" Content="&#xE7A7;" ToolTip="{x:Static text:Strings.UndoHint}" />
+        <Button x:Name="RedoButton" Style="{StaticResource FlatButton}" Content="&#xE7A6;" ToolTip="{x:Static text:Strings.RedoHint}" />
         <Border Style="{StaticResource Separator}" />
-        <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="Copy" ToolTip="Copy the finished image (Ctrl+C)" MinWidth="72" />
-        <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="Save" ToolTip="Overwrite the capture (Ctrl+S)" Background="{StaticResource AccentBrush}" MinWidth="72" />
-        <Button x:Name="FolderButton" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="Show this capture in its folder" Margin="6,0,0,0" />
-        <Button x:Name="SettingsButton" Style="{StaticResource FlatButton}" Content="&#xE713;" ToolTip="Settings" />
+        <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Copy}" ToolTip="{x:Static text:Strings.CopyImageHint}" MinWidth="72" />
+        <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Save}" ToolTip="{x:Static text:Strings.SaveImageHint}" Background="{StaticResource AccentBrush}" MinWidth="72" />
+        <Button x:Name="FolderButton" Style="{StaticResource FlatButton}" Content="&#xE838;" ToolTip="{x:Static text:Strings.ShowCaptureInFolderHint}" Margin="6,0,0,0" />
+        <Button x:Name="SettingsButton" Style="{StaticResource FlatButton}" Content="&#xE713;" ToolTip="{x:Static text:Strings.Settings}" />
       </StackPanel>
 
       <WrapPanel HorizontalAlignment="Center">
         <StackPanel x:Name="Tools" Orientation="Horizontal" Margin="0,1">
-          <RadioButton Tag="Select" Style="{StaticResource FlatButton}" ToolTip="Select and move (V, or hold Ctrl)">
+          <RadioButton Tag="Select" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.SelectToolHint}">
             <Path Style="{StaticResource IconPath}" Data="M3,1.5 L3,13 L6.2,10.2 L8.3,14.6 L10.4,13.6 L8.4,9.4 L12.6,9.2 Z" />
           </RadioButton>
-          <RadioButton Tag="Pencil" Style="{StaticResource FlatButton}" Content="&#xE70F;" ToolTip="Pencil (P). Shift draws a straight line" />
-          <RadioButton Tag="Marker" Style="{StaticResource FlatButton}" Content="&#xE7E6;" ToolTip="Marker (M). Shift draws a straight line" />
-          <RadioButton Tag="Arrow" Style="{StaticResource FlatButton}" ToolTip="Arrow (A). Shift snaps the angle">
+          <RadioButton Tag="Pencil" Style="{StaticResource FlatButton}" Content="&#xE70F;" ToolTip="{x:Static text:Strings.PencilHint}" />
+          <RadioButton Tag="Marker" Style="{StaticResource FlatButton}" Content="&#xE7E6;" ToolTip="{x:Static text:Strings.MarkerHint}" />
+          <RadioButton Tag="Arrow" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.ArrowHint}">
             <Path Style="{StaticResource IconPath}" Data="M2,14 L14,2 M6.5,2 L14,2 L14,9.5" />
           </RadioButton>
-          <RadioButton Tag="Rectangle" Style="{StaticResource FlatButton}" ToolTip="Rectangle (R). Shift draws a square">
+          <RadioButton Tag="Rectangle" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.RectangleHint}">
             <Path Style="{StaticResource IconPath}" Data="M1.5,3 L14.5,3 L14.5,13 L1.5,13 Z" />
           </RadioButton>
-          <RadioButton Tag="Text" Style="{StaticResource FlatButton}" Content="&#xE8D2;" ToolTip="Text (T)" />
-          <RadioButton Tag="Number" Style="{StaticResource FlatButton}" ToolTip="Number (N). Drag to add a pointer, type to add a caption">
+          <RadioButton Tag="Text" Style="{StaticResource FlatButton}" Content="&#xE8D2;" ToolTip="{x:Static text:Strings.TextHint}" />
+          <RadioButton Tag="Number" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.NumberHint}">
             <Path Style="{StaticResource IconPath}" Data="M15,8 A7,7 0 1 1 1,8 A7,7 0 1 1 15,8 M6.5,6 L8.4,4.6 L8.4,11.5" />
           </RadioButton>
-          <RadioButton Tag="Censor" Style="{StaticResource FlatButton}" ToolTip="Censor (X)">
+          <RadioButton Tag="Censor" Style="{StaticResource FlatButton}" ToolTip="{x:Static text:Strings.CensorHint}">
             <Path Style="{StaticResource IconPath}" StrokeThickness="0" Fill="{StaticResource IconBrush}" Data="M1,1 H5.7 V5.7 H1 Z M10.3,1 H15 V5.7 H10.3 Z M5.7,5.7 H10.3 V10.3 H5.7 Z M1,10.3 H5.7 V15 H1 Z M10.3,10.3 H15 V15 H10.3 Z" />
           </RadioButton>
-          <RadioButton Tag="Crop" Style="{StaticResource FlatButton}" Content="&#xE7A8;" ToolTip="Crop (C)" />
+          <RadioButton Tag="Crop" Style="{StaticResource FlatButton}" Content="&#xE7A8;" ToolTip="{x:Static text:Strings.CropHint}" />
           <Border Style="{StaticResource Separator}" />
         </StackPanel>
 
@@ -69,36 +70,36 @@
       <Border Background="{StaticResource BarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3">
         <StackPanel Orientation="Horizontal">
           <StackPanel x:Name="CensorOptions" Orientation="Horizontal">
-            <RadioButton Tag="Solid" Style="{StaticResource TextButton}" Content="Solid" ToolTip="Cannot be reversed" />
-            <RadioButton Tag="Pixelate" Style="{StaticResource TextButton}" Content="Pixelate" ToolTip="Can sometimes be reversed. Use Solid for anything secret" />
-            <RadioButton Tag="Blur" Style="{StaticResource TextButton}" Content="Blur" ToolTip="Can sometimes be reversed. Use Solid for anything secret" />
+            <RadioButton Tag="Solid" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Solid}" ToolTip="{x:Static text:Strings.SolidHint}" />
+            <RadioButton Tag="Pixelate" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Pixelate}" ToolTip="{x:Static text:Strings.WeakCensorHint}" />
+            <RadioButton Tag="Blur" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Blur}" ToolTip="{x:Static text:Strings.WeakCensorHint}" />
           </StackPanel>
           <ui:SizePicker x:Name="SizeOptions" />
           <StackPanel x:Name="RectangleOptions" Orientation="Horizontal">
             <Border Style="{StaticResource Separator}" />
-            <RadioButton x:Name="OutlineButton" Style="{StaticResource TextButton}" ToolTip="Swatches change the outline">
+            <RadioButton x:Name="OutlineButton" Style="{StaticResource TextButton}" ToolTip="{x:Static text:Strings.OutlineHint}">
               <StackPanel Orientation="Horizontal">
                 <Ellipse x:Name="OutlineColor" Width="16" Height="16" StrokeThickness="4" Margin="0,0,7,0" />
-                <TextBlock Text="Outline" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static text:Strings.Outline}" VerticalAlignment="Center" />
               </StackPanel>
             </RadioButton>
-            <RadioButton x:Name="FillButton" Style="{StaticResource TextButton}" ToolTip="Fill the rectangle. Swatches change the fill">
+            <RadioButton x:Name="FillButton" Style="{StaticResource TextButton}" ToolTip="{x:Static text:Strings.FillHint}">
               <StackPanel Orientation="Horizontal">
                 <Ellipse x:Name="FillColor" Width="16" Height="16" Stroke="{StaticResource MutedBrush}" Margin="0,0,7,0" />
                 <TextBlock x:Name="FillText" VerticalAlignment="Center" />
               </StackPanel>
             </RadioButton>
-            <Button x:Name="ClearFillButton" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" MinWidth="28" ToolTip="No fill" />
+            <Button x:Name="ClearFillButton" Style="{StaticResource FlatButton}" Content="&#xE711;" FontSize="11" MinWidth="28" ToolTip="{x:Static text:Strings.NoFill}" />
           </StackPanel>
           <StackPanel x:Name="CropOptions" Orientation="Horizontal">
             <TextBlock x:Name="CropSize" MinWidth="90" TextAlignment="Center" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{StaticResource MutedBrush}" FontSize="13" />
-            <Button x:Name="ResetCropButton" Style="{StaticResource TextButton}" Content="Full image" ToolTip="Select everything again (double-click)" />
-            <Button x:Name="CancelCropButton" Style="{StaticResource TextButton}" Content="Cancel" ToolTip="Leave the image as it was (Esc)" />
-            <Button x:Name="ApplyCropButton" Style="{StaticResource TextButton}" Content="Apply crop" ToolTip="Enter" Background="{StaticResource AccentBrush}" Margin="4,0,1,0" />
+            <Button x:Name="ResetCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.FullImage}" ToolTip="{x:Static text:Strings.SelectEverythingHint}" />
+            <Button x:Name="CancelCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.Cancel}" ToolTip="{x:Static text:Strings.CancelImageCropHint}" />
+            <Button x:Name="ApplyCropButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ApplyCrop}" ToolTip="{x:Static text:Strings.EnterKey}" Background="{StaticResource AccentBrush}" Margin="4,0,1,0" />
           </StackPanel>
           <StackPanel x:Name="TextOptions" Orientation="Horizontal">
             <Border Style="{StaticResource Separator}" />
-            <ComboBox x:Name="FontBox" Width="160" VerticalAlignment="Center" ToolTip="Font" MaxDropDownHeight="480">
+            <ComboBox x:Name="FontBox" Width="160" VerticalAlignment="Center" ToolTip="{x:Static text:Strings.Font}" MaxDropDownHeight="480">
               <ComboBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <VirtualizingStackPanel />
@@ -110,22 +111,22 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <ToggleButton x:Name="BoldButton" Style="{StaticResource FlatButton}" Content="&#xE8DD;" ToolTip="Bold" Margin="4,0,1,0" />
+            <ToggleButton x:Name="BoldButton" Style="{StaticResource FlatButton}" Content="&#xE8DD;" ToolTip="{x:Static text:Strings.Bold}" Margin="4,0,1,0" />
           </StackPanel>
         </StackPanel>
       </Border>
     </Popup>
 
     <DockPanel Grid.Row="2" Margin="8,4" LastChildFill="True">
-      <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="Zoom (Ctrl+wheel, Ctrl+0 fits, Ctrl+1 is 100%)" />
+      <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="{x:Static text:Strings.ZoomImageHint}" />
       <StackPanel x:Name="HdrOptions" DockPanel.Dock="Right" Orientation="Horizontal">
-        <TextBlock Text="SDR look" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="How highlights are fitted into the SDR version" />
-        <TextBlock Text="Exposure" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="14,0,4,0" />
-        <Slider x:Name="ExposureSlider" Width="110" Minimum="-2" Maximum="2" VerticalAlignment="Center" Focusable="False" ToolTip="Brightness of the SDR version. Double-click resets it" />
+        <TextBlock Text="{x:Static text:Strings.SdrLook}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
+        <TextBlock Text="{x:Static text:Strings.Exposure}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="14,0,4,0" />
+        <Slider x:Name="ExposureSlider" Width="110" Minimum="-2" Maximum="2" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.ExposureHint}" />
         <Border Style="{StaticResource Separator}" />
-        <ToggleButton x:Name="HdrPreview" Style="{StaticResource TextButton}" Content="Show HDR" ToolTip="Preview the HDR file instead of the SDR version" />
-        <Button x:Name="CopyHdrButton" Style="{StaticResource TextButton}" Content="Copy HDR" ToolTip="Some apps show HDR images with wrong colors" />
+        <ToggleButton x:Name="HdrPreview" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ShowHdr}" ToolTip="{x:Static text:Strings.ShowHdrImageHint}" />
+        <Button x:Name="CopyHdrButton" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.CopyHdr}" ToolTip="{x:Static text:Strings.CopyHdrHint}" />
       </StackPanel>
       <TextBlock x:Name="Status" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
     </DockPanel>

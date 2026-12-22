@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- The settings can install a new version, not only find it.
+
 ## 0.9.1
 
 - Checking for updates also works in networks that many people share, where GitHub limits how often it can be asked.

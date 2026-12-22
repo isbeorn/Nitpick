@@ -53,7 +53,7 @@ public sealed class GraphicsCaptureMonitorSession : IDisposable
             var remaining = (int)Math.Max(deadline - Environment.TickCount64, 0);
             if (!_frameArrived.WaitOne(remaining))
             {
-                throw new TimeoutException($"No frame from {_monitor.DeviceName} within {timeout.TotalMilliseconds:0} ms.");
+                throw new TimeoutException(Strings.FormatNoFrameFrom(_monitor.DeviceName, $"{timeout.TotalMilliseconds:0}"));
             }
         }
     }
