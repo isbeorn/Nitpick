@@ -2,11 +2,17 @@ namespace Nitpick.App;
 
 internal static class Program
 {
+    /// <summary>Closes the running Nitpick instead of starting one. Used by <c>Install.ps1</c>.</summary>
+    private const string ExitArgument = "--exit";
+
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        bool exit = args.Contains(ExitArgument);
         using var single = new Mutex(initiallyOwned: true, @"Local\Nitpick", out bool isFirst);
-        if (!isFirst)
+        if (!isFirst && exit)
+            HotkeyWindow.RequestExit();
+        if (!isFirst || exit)
             return;
 
         ApplicationConfiguration.Initialize();

@@ -23,6 +23,7 @@ internal sealed class TrayApplication : ApplicationContext
         _recordings = new RecordingService(_captures, library);
         _recordings.Changed += ShowRecordingState;
         _hotkeys.Pressed += command => Capture(command);
+        _hotkeys.ExitRequested += Exit;
         _icon = new NotifyIcon
         {
             Icon = _normalIcon,

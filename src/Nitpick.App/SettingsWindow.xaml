@@ -163,9 +163,6 @@
                 <TextBlock x:Name="PatternExample" Style="{StaticResource Hint}" Margin="2,3,0,0" />
               </StackPanel>
             </app:SettingRow>
-            <app:SettingRow Title="Subfolder for each game">
-              <CheckBox x:Name="SubfoldersBox" Style="{StaticResource Switch}" />
-            </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Feedback" />
             <app:SettingRow Title="Notifications"
                             Description="Show a notification after a capture">
@@ -217,21 +214,7 @@
                 <ComboBoxItem Tag="Soft" Content="Soft: keeps most, dims whites" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="HDR to SDR in games"
-                            Description="Can be changed for single games on the Games page">
-              <ComboBox x:Name="GameCurveBox" Width="270">
-                <ComboBoxItem Tag="Exact" Content="Exact: normal colors unchanged" />
-                <ComboBoxItem Tag="Balanced" Content="Balanced: keeps more highlights" />
-                <ComboBoxItem Tag="Soft" Content="Soft: keeps most, dims whites" />
-              </ComboBox>
-            </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Behavior" />
-            <app:SettingRow Title="Capture key in fullscreen games">
-              <ComboBox x:Name="GameKeyBox" Width="270">
-                <ComboBoxItem Tag="True" Content="Captures the whole screen" />
-                <ComboBoxItem Tag="False" Content="Selects a region, as on the desktop" />
-              </ComboBox>
-            </app:SettingRow>
             <app:SettingRow Title="Open the editor after each screenshot"
                             Description="Not in fullscreen games">
               <CheckBox x:Name="OpenEditorBox" Style="{StaticResource Switch}" />
@@ -292,10 +275,6 @@
                 <ComboBoxItem Tag="0" Content="No limit" />
               </ComboBox>
             </app:SettingRow>
-            <app:SettingRow Title="Show the time over fullscreen games"
-                            Description="A small timer in the corner. It does not appear in the recording.">
-              <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
-            </app:SettingRow>
             <TextBlock Style="{StaticResource Group}" Text="Clip window" />
             <app:SettingRow Title="Export presets"
                             Description="Size limits and quality that the clip window offers">
@@ -308,6 +287,28 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,18,24,20">
             <TextBlock Style="{StaticResource PageTitle}" Text="Games" />
+            <app:SettingRow Title="Capture key in fullscreen games">
+              <ComboBox x:Name="GameKeyBox" Width="270">
+                <ComboBoxItem Tag="True" Content="Captures the whole screen" />
+                <ComboBoxItem Tag="False" Content="Selects a region, as on the desktop" />
+              </ComboBox>
+            </app:SettingRow>
+            <app:SettingRow Title="HDR to SDR in games"
+                            Description="Can be changed for single games below">
+              <ComboBox x:Name="GameCurveBox" Width="270">
+                <ComboBoxItem Tag="Exact" Content="Exact: normal colors unchanged" />
+                <ComboBoxItem Tag="Balanced" Content="Balanced: keeps more highlights" />
+                <ComboBoxItem Tag="Soft" Content="Soft: keeps most, dims whites" />
+              </ComboBox>
+            </app:SettingRow>
+            <app:SettingRow Title="Subfolder for each game">
+              <CheckBox x:Name="SubfoldersBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
+            <app:SettingRow Title="Show the recording time over fullscreen games"
+                            Description="A small timer in the corner. It does not appear in the recording.">
+              <CheckBox x:Name="TimerInGamesBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
+            <TextBlock Style="{StaticResource Group}" Text="Single games" />
             <DockPanel Margin="0,2,0,12">
               <Button x:Name="AddGameButton" DockPanel.Dock="Right" Content="Add game..." Margin="16,0,0,0" VerticalAlignment="Center" />
               <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="Most games are detected automatically. Add one to change its name or look, or if the detection is wrong." />

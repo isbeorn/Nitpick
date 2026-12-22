@@ -304,4 +304,4 @@ Still open:
 
 Nitpick is for personal use first, then friends or a GitHub release. Nothing may depend on one PC's paths or monitors. The prototype showed that packaging is not required for capture. Signing and installer choices are still open.
 
-`tools/Install.ps1` builds Nitpick and copies it into a folder of choice. Running it again updates that copy.
+`tools/Install.ps1` builds Nitpick and copies it into a folder of choice. Running it again updates that copy. It closes a running Nitpick as its tray menu would, so a recording is finished and unsaved work is not lost, and starts it again afterwards.

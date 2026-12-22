@@ -8,6 +8,7 @@ namespace Nitpick.App;
 /// </summary>
 internal sealed class HotkeyWindow : NativeWindow, IDisposable
 {
+    private const int WmClose = 0x0010;
     private const int WmHotkey = 0x0312;
     private const uint NoRepeat = 0x4000;
     private static readonly nint MessageOnly = -3;
@@ -20,6 +21,13 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
     }
 
     internal event Action<CaptureCommand>? Pressed;
+
+    /// <summary>Another process called <see cref="RequestExit"/>.</summary>
+    internal event Action? ExitRequested;
+
+    /// <summary>Asks the running Nitpick to exit, as its tray menu does. It can still ask the user about unsaved work.</summary>
+    internal static void RequestExit() =>
+        PostMessage(FindWindowEx(MessageOnly, 0, null, HelperProtocol.WindowTitle), WmClose, 0, 0);
 
     /// <summary>Replaces all registered hotkeys and returns those another app already owns.</summary>
     internal List<Hotkey> Register(Dictionary<Hotkey, CaptureCommand> hotkeys)
@@ -53,6 +61,12 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
             return;
         }
 
+        if (m.Msg == WmClose)
+        {
+            ExitRequested?.Invoke();
+            return;
+        }
+
         base.WndProc(ref m);
     }
 
@@ -74,6 +88,12 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(nint window, int id);
+
+    [DllImport("user32.dll", EntryPoint = "FindWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint FindWindowEx(nint parent, nint after, string? className, string title);
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    private static extern bool PostMessage(nint window, int message, nint wParam, nint lParam);
 
     [DllImport("user32.dll", EntryPoint = "SetPropW")]
     private static extern bool SetProp(nint window, nint name, nint value);
