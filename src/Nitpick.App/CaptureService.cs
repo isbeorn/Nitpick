@@ -78,8 +78,8 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         List<MonitorInfo> monitors = MonitorEnumerator.GetMonitors();
         ForegroundApp? app = ForegroundApp.Inspect(monitors);
         GameIdentity? game = Identify(app, settings);
-        CaptureTarget target = CapturePlan.Choose(
-            command, game is not null && app!.IsFullscreen, settings.FullScreenInGames, _lastRegion is not null);
+        bool fullscreenGame = game is not null && app!.IsFullscreen;
+        CaptureTarget target = CapturePlan.Choose(command, fullscreenGame, settings.FullScreenInGames, _lastRegion is not null);
         if (target == CaptureTarget.ActiveWindow && app is null)
             target = CaptureTarget.CursorMonitor;
 
@@ -111,7 +111,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         // A region on the desktop next to a running game does not belong to the game.
         bool showsGame = game is not null && app!.Bounds.Contains(Center(area.Value));
         Log.Write($"{decision}, area {area}");
-        return new Shot(DesktopCapture.Compose(covered, frames, area.Value), showsGame ? game : null, DateTime.Now);
+        return new Shot(DesktopCapture.Compose(covered, frames, area.Value), showsGame ? game : null, fullscreenGame, DateTime.Now);
     }
 
     /// <summary>Identifies the game. A broken launcher file must not prevent a capture.</summary>
@@ -224,7 +224,11 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
 
         if (clipboardProblem is not null)
             notifier.ShowProblem("Saved, but not copied", clipboardProblem.Message);
-        else if (settings.ShowNotification)
+
+        // The editor would take the focus from a fullscreen game, which can minimize it.
+        if (settings.OpenEditor && !shot.InFullscreenGame)
+            editable.Open(notifier);
+        else if (settings.ShowNotification && clipboardProblem is null)
             notifier.ShowCapture(saved, () => editable.Open(notifier));
     }
 
@@ -242,5 +246,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
     #endregion
 
     /// <summary>A capture waiting to be processed.</summary>
-    private sealed record Shot(LinearImage Image, GameIdentity? Game, DateTime Time);
+    /// <param name="Game">The game it shows, or null.</param>
+    /// <param name="InFullscreenGame">Whether a fullscreen game had the focus, even if the capture shows something else.</param>
+    private sealed record Shot(LinearImage Image, GameIdentity? Game, bool InFullscreenGame, DateTime Time);
 }

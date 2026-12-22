@@ -101,6 +101,9 @@
           <CheckBox x:Name="NotificationBox" Content="Show a notification" MinWidth="190" />
           <CheckBox x:Name="CursorBox" Content="Include the cursor" />
         </WrapPanel>
+        <DockPanel Style="{StaticResource Row}">
+          <CheckBox x:Name="OpenEditorBox" Content="Open the editor after each screenshot (not in fullscreen games)" />
+        </DockPanel>
         <DockPanel x:Name="SoundRow" Style="{StaticResource Row}">
           <Button x:Name="SoundBrowseButton" DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" />
           <Button x:Name="SoundPlayButton" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="&#xE768;" ToolTip="Play the sound" Margin="6,0,0,0" />

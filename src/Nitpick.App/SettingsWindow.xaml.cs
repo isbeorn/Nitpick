@@ -50,6 +50,7 @@ internal sealed partial class SettingsWindow : Window
         ConnectCheck(SoundBox, s => s.PlaySound, (s, value) => s with { PlaySound = value });
         ConnectCheck(NotificationBox, s => s.ShowNotification, (s, value) => s with { ShowNotification = value });
         ConnectCheck(CursorBox, s => s.IncludeCursor, (s, value) => s with { IncludeCursor = value });
+        ConnectCheck(OpenEditorBox, s => s.OpenEditor, (s, value) => s with { OpenEditor = value });
         _refresh.Add(settings => ShowGames(settings.Games));
         AddGameButton.Click += (_, _) => ShowAddGameMenu();
         ConnectHotkey(CaptureKey, CaptureClear, h => h.Capture, (h, value) => h with { Capture = value });

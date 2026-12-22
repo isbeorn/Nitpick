@@ -39,6 +39,9 @@ internal sealed record AppSettings
 
     public bool ShowNotification { get; init; } = true;
 
+    /// <summary>Opens each screenshot in the editor instead of showing a notification, except in fullscreen games.</summary>
+    public bool OpenEditor { get; init; }
+
     /// <summary>Delay of the "Capture region after delay" command.</summary>
     public int DelaySeconds { get; init; } = 3;
 
