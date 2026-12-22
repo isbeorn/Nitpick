@@ -183,8 +183,8 @@
   <data name="Format" xml:space="preserve">
     <value>Format</value>
   </data>
-  <data name="FormatCompressedPng" xml:space="preserve">
-    <value>Komprimiertes PNG (256 Farben)</value>
+  <data name="FormatNearLosslessPng" xml:space="preserve">
+    <value>PNG (nahezu verlustfrei)</value>
   </data>
   <data name="FormatPng" xml:space="preserve">
     <value>PNG (verlustfrei, größer)</value>

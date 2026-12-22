@@ -9,6 +9,8 @@ namespace Nitpick.App;
 /// <summary>Reads and creates <c>settings.json</c>.</summary>
 internal static class SettingsFile
 {
+    private static readonly JsonStringEnumConverter EnumNames = new(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -18,7 +20,7 @@ internal static class SettingsFile
         AllowTrailingCommas = true,
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        Converters = { new SdrFormatConverter(EnumNames), EnumNames },
     };
 
     /// <summary>Built-in presets that the first version with a clip editor stored in every settings file.</summary>

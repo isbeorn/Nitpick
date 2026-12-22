@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- Screenshots are saved as nearly lossless PNG by default. Colors look like the original, where the earlier compressed PNG had only 256 of them. Files with photos or games are larger than before, but smaller than lossless PNG. If you used the compressed PNG, Nitpick switches to the new format by itself.
+
 ## 0.10.2
 
 - Hindsight no longer starts twice for the same game at rare moments, which made Nitpick hang.

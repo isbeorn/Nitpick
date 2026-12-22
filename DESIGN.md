@@ -82,8 +82,8 @@ Settings hold one curve for the desktop and one for games, and each game can ove
 - **Base folders**: configurable, by default `Pictures\Nitpick` for screenshots and `Videos\Nitpick` for exported clips.
 - **Game subfolders**: optional, on by default. When off, every capture goes in the base folder.
 - **File name**: configurable pattern, default `2026-12-21_22-40-15.png`, with `_hdr` added for the PQ file. Name collisions get a numeric suffix.
-- **SDR format**: compressed PNG by default. It stores at most 256 colors, which makes files 2 to 3 times smaller. Images with more colors get fine dithering, and large flat areas keep their exact color. Lossless PNG and JPG are optional. Each JPG overwrite loses quality.
-- The clipboard and the PQ file are never reduced to 256 colors. An image with partly transparent pixels is saved as lossless PNG.
+- **SDR format**: nearly lossless PNG by default. Each color channel can be off by up to 2 of 255, which made a varied 4K desktop about a third smaller. The insides of flat areas and transparency stay exact. Images with up to 256 colors are stored with a palette instead, which changes nothing. Lossless PNG and JPG are optional. Each JPG overwrite loses quality.
+- The clipboard is always lossless, and the PQ file always keeps its full precision. Settings that name the earlier 256-color PNG load as nearly lossless PNG.
 - Files are written to a temporary file and then renamed, so a crash cannot leave a partial image.
 
 ## Clipboard

@@ -13,20 +13,7 @@ internal static class CaptureFiles
     /// <returns>Whether a PQ file exists now.</returns>
     internal static async Task<bool> WriteAsync(CaptureFileNames names, LinearImage image, byte[] sdr, AppSettings settings)
     {
-        await WriteAsync(names.Sdr, stream =>
-        {
-            if (settings.SdrFormat == SdrFormat.Jpg)
-                return JpegWriter.WriteAsync(stream, image.Width, image.Height, sdr);
-
-            IndexedImage? reduced = settings.SdrFormat == SdrFormat.CompressedPng
-                ? PaletteQuantizer.Reduce(image.Width, image.Height, sdr)
-                : null;
-            if (reduced is null)
-                PngWriter.WriteSrgb(stream, image.Width, image.Height, sdr, CompressionLevel.Optimal);
-            else
-                PngWriter.WriteIndexed(stream, reduced, CompressionLevel.SmallestSize);
-            return Task.CompletedTask;
-        });
+        await WriteAsync(names.Sdr, stream => WriteSdrAsync(stream, image.Width, image.Height, sdr, settings.SdrFormat));
 
         PqMode mode = settings.PqFiles;
         if (mode == PqMode.Never || (mode == PqMode.Auto && !HdrContent.Analyze(image).IsHdr))
@@ -52,6 +39,30 @@ internal static class CaptureFiles
         using var stream = new MemoryStream();
         PngWriter.WriteSrgb(stream, width, height, sdr, CompressionLevel.Fastest);
         return stream.ToArray();
+    }
+
+    private static Task WriteSdrAsync(Stream stream, int width, int height, byte[] sdr, SdrFormat format)
+    {
+        switch (format)
+        {
+            case SdrFormat.Jpg:
+                return JpegWriter.WriteAsync(stream, width, height, sdr);
+            case SdrFormat.Png:
+                PngWriter.WriteSrgb(stream, width, height, sdr, CompressionLevel.Optimal);
+                break;
+
+            // With few colors, a palette is both exact and smaller.
+            case SdrFormat.NearLosslessPng when IndexedImage.TryCreate(width, height, sdr) is { } indexed:
+                PngWriter.WriteIndexed(stream, indexed, CompressionLevel.SmallestSize);
+                break;
+            case SdrFormat.NearLosslessPng:
+                PngWriter.WriteNearLossless(stream, width, height, sdr, CompressionLevel.Optimal);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(format), format, null);
+        }
+
+        return Task.CompletedTask;
     }
 
     /// <summary>Writes to a temporary file first, so a crash cannot leave a partial image.</summary>

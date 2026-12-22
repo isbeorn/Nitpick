@@ -183,8 +183,8 @@
   <data name="Format" xml:space="preserve">
     <value>형식</value>
   </data>
-  <data name="FormatCompressedPng" xml:space="preserve">
-    <value>압축 PNG(256색)</value>
+  <data name="FormatNearLosslessPng" xml:space="preserve">
+    <value>PNG(거의 무손실)</value>
   </data>
   <data name="FormatPng" xml:space="preserve">
     <value>PNG(무손실, 큰 용량)</value>

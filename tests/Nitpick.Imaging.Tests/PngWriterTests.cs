@@ -50,59 +50,72 @@ public sealed class PngWriterTests
         Assert.That(Decode(rgba, width, height), Is.EqualTo(rgba));
     }
 
-    [Test]
-    public void WriteIndexed_ManyColors_KeepsFlatAreaExactAndGradientClose()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void WriteNearLossless_NoiseGradientsAndFlatAreas_StaysWithinTheLimit(bool withTransparency)
     {
-        const int width = 512;
-        const int height = 300;
+        const int width = 97;
+        const int height = 80;
+        var random = new Random(1);
         var rgba = new byte[width * height * 4];
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                byte[] pixel = y < 100 ? [31, 31, 33, 255] : [(byte)(x / 2), (byte)(y - 100), (byte)(255 - x / 2), 255];
+                byte alpha = withTransparency ? (byte)random.Next(256) : byte.MaxValue;
+                byte[] pixel = (y / 20) switch
+                {
+                    0 => [(byte)random.Next(256), (byte)random.Next(256), (byte)random.Next(256), alpha],
+                    1 => [(byte)(x * 2), (byte)(255 - x), (byte)(y + x), alpha],
+                    2 => [(byte)random.Next(4), (byte)(252 + random.Next(4)), (byte)(x % 2 * 255), alpha],
+                    _ => [31, 32, 34, 255],
+                };
                 pixel.CopyTo(rgba, (y * width + x) * 4);
             }
         }
 
-        byte[] decoded = Decode(rgba, width, height);
+        using var stream = new MemoryStream();
+        PngWriter.WriteNearLossless(stream, width, height, rgba, CompressionLevel.Fastest);
 
-        Assert.That(decoded[..(width * 100 * 4)], Is.EqualTo(rgba[..(width * 100 * 4)]), "flat area");
-
-        // Dithering changes single pixels, but the average of a small area must stay the same. The most extreme
-        // colors are an exception, because palette entries are averages and lie slightly inside the color range.
-        var errors = new List<double>();
-        for (int y = 104; y + 8 <= height; y += 8)
+        Dictionary<string, byte[]> chunks = ReadChunks(stream.ToArray());
+        int channels = withTransparency ? 4 : 3;
+        Assert.That(chunks["IHDR"][9], Is.EqualTo(withTransparency ? 6 : 2));
+        byte[] raw = Unfilter(chunks["IDAT"], height, channels);
+        int largest = 0;
+        for (int i = 0; i < raw.Length; i++)
         {
-            for (int x = 0; x + 8 <= width; x += 8)
-            {
-                for (int c = 0; c < 3; c++)
-                    errors.Add(Math.Abs(Average(decoded, x, y, c) - Average(rgba, x, y, c)));
-            }
+            (int pixel, int channel) = Math.DivRem(i, channels);
+            int error = Math.Abs(raw[i] - rgba[pixel * 4 + channel]);
+            bool insideFlatArea = pixel / width > 60 && pixel % width > 0;
+            if (channel == 3 || insideFlatArea)
+                Assert.That(error, Is.Zero, $"pixel {pixel}, channel {channel}");
+            largest = Math.Max(largest, error);
         }
 
-        Assert.That(errors.Average(), Is.LessThan(1.5));
-        Assert.That(errors.Max(), Is.LessThan(16));
+        Assert.That(largest, Is.EqualTo(2));
+    }
 
-        static double Average(byte[] pixels, int left, int top, int channel)
-        {
-            double sum = 0;
-            for (int i = 0; i < 64; i++)
-                sum += pixels[((top + i / 8) * width + left + i % 8) * 4 + channel];
-            return sum / 64;
-        }
+    [TestCase(256, true)]
+    [TestCase(257, false)]
+    public void TryCreate_ColorCount_DecidesWhetherAPaletteFits(int colors, bool fits)
+    {
+        var rgba = new byte[colors * 4];
+        for (int i = 0; i < colors; i++)
+            new byte[] { (byte)i, (byte)(i >> 8), 7, 255 }.CopyTo(rgba, i * 4);
+
+        Assert.That(IndexedImage.TryCreate(colors, 1, rgba) is not null, Is.EqualTo(fits));
     }
 
     [Test]
-    public void Reduce_PartlyTransparentPixels_IsRefused()
+    public void TryCreate_PartlyTransparentPixels_IsRefused()
     {
-        Assert.That(PaletteQuantizer.Reduce(1, 1, [255, 0, 0, 128]), Is.Null);
+        Assert.That(IndexedImage.TryCreate(1, 1, [255, 0, 0, 128]), Is.Null);
     }
 
     private static byte[] Decode(byte[] rgba, int width, int height)
     {
         using var stream = new MemoryStream();
-        PngWriter.WriteIndexed(stream, PaletteQuantizer.Reduce(width, height, rgba)!, CompressionLevel.Fastest);
+        PngWriter.WriteIndexed(stream, IndexedImage.TryCreate(width, height, rgba)!, CompressionLevel.Fastest);
 
         Dictionary<string, byte[]> chunks = ReadChunks(stream.ToArray());
         Assert.That(chunks["IHDR"][9], Is.EqualTo(3));
@@ -170,6 +183,7 @@ public sealed class PngWriterTests
                     0 => 0,
                     1 => a,
                     2 => b,
+                    3 => (a + b) / 2,
                     4 => Math.Abs(p - a) <= Math.Abs(p - b) && Math.Abs(p - a) <= Math.Abs(p - c) ? a
                         : Math.Abs(p - b) <= Math.Abs(p - c) ? b : c,
                     _ => throw new InvalidDataException($"Unexpected filter {filter}"),

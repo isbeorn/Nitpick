@@ -19,11 +19,7 @@ public static class PngWriter
     /// <summary>Writes interleaved 8-bit sRGB RGBA. Alpha is dropped when the image is fully opaque.</summary>
     public static void WriteSrgb(Stream stream, int width, int height, ReadOnlySpan<byte> rgba, CompressionLevel level)
     {
-        bool opaque = true;
-        for (int i = 3; i < rgba.Length && opaque; i += 4)
-            opaque = rgba[i] == byte.MaxValue;
-
-        int channels = opaque ? 3 : 4;
+        int channels = IsOpaque(rgba) ? 3 : 4;
         var packed = new byte[checked(width * height * channels)];
         for (int source = 0, target = 0; source < rgba.Length; source += 4, target += channels)
         {
@@ -31,6 +27,18 @@ public static class PngWriter
         }
 
         Write(stream, width, height, bitDepth: 8, channels, packed, level, "sRGB"u8, [0]);
+    }
+
+    /// <summary>
+    /// Writes interleaved 8-bit sRGB RGBA with colors that can be off by <see cref="NearLosslessFilter.MaximumError"/>,
+    /// which makes photos and games much smaller. Alpha is exact, and dropped when the image is fully opaque.
+    /// </summary>
+    public static void WriteNearLossless(Stream stream, int width, int height, byte[] rgba, CompressionLevel level)
+    {
+        int channels = IsOpaque(rgba) ? 3 : 4;
+        WriteStart(stream, width, height, bitDepth: 8, ColorType(channels));
+        WriteChunk(stream, "sRGB"u8, [0]);
+        WriteEnd(stream, NearLosslessFilter.Apply(rgba, width, height, channels), level);
     }
 
     /// <summary>Writes an image with a palette.</summary>
@@ -74,6 +82,31 @@ public static class PngWriter
         Write(stream, width, height, bitDepth: 16, channels, packed, level, "cICP"u8, Bt2020PqCicp);
     }
 
+    internal static int Paeth(int left, int above, int upLeft)
+    {
+        int estimate = left + above - upLeft;
+        int toLeft = Math.Abs(estimate - left);
+        int toAbove = Math.Abs(estimate - above);
+        int toUpLeft = Math.Abs(estimate - upLeft);
+        if (toLeft <= toAbove && toLeft <= toUpLeft)
+            return left;
+        return toAbove <= toUpLeft ? above : upLeft;
+    }
+
+    private static bool IsOpaque(ReadOnlySpan<byte> rgba)
+    {
+        for (int i = 3; i < rgba.Length; i += 4)
+        {
+            if (rgba[i] != byte.MaxValue)
+                return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>What PNG calls RGB and RGBA.</summary>
+    private static byte ColorType(int channels) => channels == 3 ? (byte)2 : (byte)6;
+
     private static void Write(
         Stream stream,
         int width,
@@ -85,7 +118,7 @@ public static class PngWriter
         ReadOnlySpan<byte> colorChunk,
         ReadOnlySpan<byte> colorData)
     {
-        WriteStart(stream, width, height, bitDepth, channels == 3 ? (byte)2 : (byte)6);
+        WriteStart(stream, width, height, bitDepth, ColorType(channels));
         WriteChunk(stream, colorChunk, colorData);
         WriteEnd(stream, Filter(packed, height, channels * bitDepth / 8), level);
     }
@@ -161,17 +194,6 @@ public static class PngWriter
             target[0] = type;
             data.CopyTo(target[1..]);
         }
-    }
-
-    private static int Paeth(int left, int above, int upLeft)
-    {
-        int estimate = left + above - upLeft;
-        int toLeft = Math.Abs(estimate - left);
-        int toAbove = Math.Abs(estimate - above);
-        int toUpLeft = Math.Abs(estimate - upLeft);
-        if (toLeft <= toAbove && toLeft <= toUpLeft)
-            return left;
-        return toAbove <= toUpLeft ? above : upLeft;
     }
 
     private static void WriteChunk(Stream stream, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)

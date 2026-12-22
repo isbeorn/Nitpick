@@ -86,6 +86,29 @@ public sealed class FileTests
         Assert.That(loaded.Hotkeys.Capture, Is.EqualTo("PrintScreen"));
     }
 
+    [TestCase("compressedPng", SdrFormat.NearLosslessPng)]
+    [TestCase("CompressedPNG", SdrFormat.NearLosslessPng)]
+    [TestCase("nearLosslessPng", SdrFormat.NearLosslessPng)]
+    [TestCase("png", SdrFormat.Png)]
+    [TestCase("jpg", SdrFormat.Jpg)]
+    public void Settings_FormatOfAnyVersion_IsUnderstoodAndSavedWithItsCurrentName(string stored, object expected)
+    {
+        string path = Path.Combine(_folder, "settings.json");
+
+        AppSettings loaded = SettingsFile.Parse($$"""{ "sdrFormat": "{{stored}}" }""");
+        SettingsFile.Save(path, loaded);
+
+        Assert.That(loaded.SdrFormat, Is.EqualTo(expected));
+        Assert.That(File.ReadAllText(path), Does.Contain($"\"sdrFormat\": \"{JsonNamingPolicy.CamelCase.ConvertName(expected.ToString()!)}\""));
+    }
+
+    [TestCase("\"compressedPngs\"")]
+    [TestCase("0")]
+    public void Settings_UnknownFormat_IsReported(string stored)
+    {
+        Assert.That(() => SettingsFile.Parse($$"""{ "sdrFormat": {{stored}} }"""), Throws.InstanceOf<JsonException>());
+    }
+
     [Test]
     public void Settings_MisspelledName_IsReported()
     {
