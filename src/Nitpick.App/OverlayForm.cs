@@ -5,6 +5,7 @@ using Nitpick.Imaging;
 using Vortice.DCommon;
 using Vortice.Direct2D1;
 using Vortice.Direct3D11;
+using Vortice.DirectComposition;
 using Vortice.DirectWrite;
 using Vortice.DXGI;
 using Vortice.Mathematics;
@@ -30,6 +31,8 @@ internal sealed class OverlayForm : Form
     private readonly PixelRect _bounds;
     private readonly float _scale;
     private readonly IDXGISwapChain1 _swapChain;
+    private readonly IDCompositionTarget _compositionTarget;
+    private readonly IDCompositionVisual _visual;
     private readonly ID2D1DeviceContext _context;
     private readonly ID2D1Bitmap1 _target;
     private readonly ID2D1Bitmap1 _frozen;
@@ -57,34 +60,42 @@ internal sealed class OverlayForm : Form
         _ = DwmSetWindowAttribute(Handle, DwmTransitionsForceDisabled, in disabled, sizeof(int));
         _scale = MonitorScale.Get(monitor);
 
-        _swapChain = graphics.Dxgi.CreateSwapChainForHwnd(graphics.Device, Handle, new SwapChainDescription1(
+        // A window that covers a monitor and draws directly to the screen turns on variable refresh rate. The refresh
+        // rate then follows the mouse, which makes OLED monitors flicker. A surface that can be transparent always goes
+        // through the desktop compositor, even though the picture leaves nothing transparent.
+        _swapChain = graphics.Dxgi.CreateSwapChainForComposition(graphics.Device, new SwapChainDescription1(
             (uint)_bounds.Width,
             (uint)_bounds.Height,
             Format.R16G16B16A16_Float,
             stereo: false,
             Usage.RenderTargetOutput,
             bufferCount: 2,
-            Scaling.None,
+            Scaling.Stretch,
             SwapEffect.FlipDiscard,
-            Vortice.DXGI.AlphaMode.Ignore,
+            Vortice.DXGI.AlphaMode.Premultiplied,
             SwapChainFlags.None));
         using (IDXGISwapChain3 swapChain3 = _swapChain.QueryInterface<IDXGISwapChain3>())
             swapChain3.SetColorSpace1(ColorSpaceType.RgbFullG10NoneP709);
+        graphics.Composition.CreateTargetForHwnd(Handle, topmost: true, out _compositionTarget).CheckError();
+        graphics.Composition.CreateVisual(out _visual).CheckError();
+        _visual.SetContent(_swapChain).CheckError();
+        _compositionTarget.SetRoot(_visual).CheckError();
 
         _context = graphics.Direct2D.CreateDeviceContext(DeviceContextOptions.None);
         _context.SetDpi(96, 96);
         _context.TextAntialiasMode = Vortice.Direct2D1.TextAntialiasMode.Grayscale;
-        var pixelFormat = new PixelFormat(Format.R16G16B16A16_Float, Vortice.DCommon.AlphaMode.Ignore);
+        var opaque = new PixelFormat(Format.R16G16B16A16_Float, Vortice.DCommon.AlphaMode.Ignore);
+        var target = new PixelFormat(Format.R16G16B16A16_Float, Vortice.DCommon.AlphaMode.Premultiplied);
         using (IDXGISurface surface = _swapChain.GetBuffer<IDXGISurface>(0))
         {
             _target = _context.CreateBitmapFromDxgiSurface(
-                surface, new BitmapProperties1(pixelFormat, 96, 96, BitmapOptions.Target | BitmapOptions.CannotDraw));
+                surface, new BitmapProperties1(target, 96, 96, BitmapOptions.Target | BitmapOptions.CannotDraw));
         }
 
         using (ID3D11Texture2D texture = Upload(graphics.Device, frame))
         using (IDXGISurface surface = texture.QueryInterface<IDXGISurface>())
         {
-            _frozen = _context.CreateBitmapFromDxgiSurface(surface, new BitmapProperties1(pixelFormat, 96, 96, BitmapOptions.None));
+            _frozen = _context.CreateBitmapFromDxgiSurface(surface, new BitmapProperties1(opaque, 96, 96, BitmapOptions.None));
         }
 
         _context.Target = _target;
@@ -96,8 +107,9 @@ internal sealed class OverlayForm : Form
         _dark = _context.CreateSolidColorBrush(new Color4(0f, 0f, 0f, 0.75f), null);
         _textFormat = graphics.Text.CreateTextFormat("Segoe UI", 13f * _scale);
 
-        // The first frame must exist before the window appears, or it would flash black.
+        // The first frame must exist before the window appears, or it would flash.
         Render();
+        graphics.Composition.Commit().CheckError();
     }
 
     /// <summary>Raised in physical desktop pixels.</summary>
@@ -168,6 +180,8 @@ internal sealed class OverlayForm : Form
             _frozen.Dispose();
             _target.Dispose();
             _context.Dispose();
+            _visual.Dispose();
+            _compositionTarget.Dispose();
             _swapChain.Dispose();
         }
 

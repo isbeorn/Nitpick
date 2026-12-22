@@ -211,6 +211,7 @@ Right-clicking a swatch stores the current color in it. While text or a caption 
 
 Known limits:
 
+- The region overlay goes through the desktop compositor. Drawn directly to the screen, a window that covers a monitor turns on variable refresh rate, and OLED monitors flicker when the rate follows the mouse.
 - Open Start menus and notification panels stay above the region overlay, because Windows places them in a higher layer.
 - Exclusive fullscreen capture is best effort. Nitpick retries a black frame with the other API and warns if it stays black. It cannot detect a stale frame yet.
 - Overlays such as RTSS appear in captures.

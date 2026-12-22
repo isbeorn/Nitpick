@@ -1,5 +1,6 @@
 using Vortice.Direct2D1;
 using Vortice.Direct3D11;
+using Vortice.DirectComposition;
 using Vortice.DirectWrite;
 using Vortice.DXGI;
 
@@ -15,12 +16,16 @@ internal sealed class OverlayGraphics : IDisposable
         Device = device;
         using IDXGIDevice dxgiDevice = device.QueryInterface<IDXGIDevice>();
         Direct2D = _factory.CreateDevice(dxgiDevice);
+        Composition = DComp.DCompositionCreateDevice<IDCompositionDevice>(dxgiDevice);
     }
 
     /// <summary>The capture device. Not owned.</summary>
     internal ID3D11Device Device { get; }
 
     internal ID2D1Device Direct2D { get; }
+
+    /// <summary>Puts the overlay on the screen through the desktop compositor.</summary>
+    internal IDCompositionDevice Composition { get; }
 
     internal IDXGIFactory2 Dxgi { get; } = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false);
 
@@ -30,6 +35,7 @@ internal sealed class OverlayGraphics : IDisposable
     {
         Text.Dispose();
         Dxgi.Dispose();
+        Composition.Dispose();
         Direct2D.Dispose();
         _factory.Dispose();
     }

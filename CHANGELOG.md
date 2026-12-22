@@ -5,6 +5,7 @@
 - Nitpick speaks German and Korean. It follows the language of Windows, and you can choose another one under **Settings > General > Language**.
 - The rectangle tool also draws ellipses. The bar below the toolbar switches between them.
 - The editor can open after each screenshot in fullscreen games, too. The setting is under **Settings > Screenshots**.
+- Selecting a region no longer turns on variable refresh rate, which could make the monitor flicker.
 - The settings can install a new version, not only find it.
 
 ## 0.9.1
