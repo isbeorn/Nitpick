@@ -17,7 +17,8 @@ internal sealed class UpdateService : IDisposable
     /// <summary>How long the user has to be away before Nitpick restarts by itself.</summary>
     private static readonly TimeSpan AwayTime = TimeSpan.FromMinutes(5);
 
-    private readonly UpdateManager _manager = new(new GithubSource(Repository, accessToken: null, prerelease: false));
+    /// <summary>Reads the files of the latest release. GitHub's API allows only a few requests per network and hour.</summary>
+    private readonly UpdateManager _manager = new(new SimpleWebSource($"{Repository}/releases/latest/download"));
     private readonly SettingsService _settings;
     private readonly Notifier _notifier;
     private readonly Func<bool> _mayNotify;
