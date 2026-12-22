@@ -145,6 +145,9 @@ internal sealed class UpdateService : IDisposable
     {
         _found = await _manager.CheckForUpdatesAsync();
         _nextCheck = DateTime.UtcNow + CheckInterval;
+
+        // The user may have checked before the pause was over.
+        _pausedUntil = DateTime.MinValue;
         Log.Write(NewVersion is { } version ? $"Version {version} is available" : $"Version {Version} is the newest");
     }
 
