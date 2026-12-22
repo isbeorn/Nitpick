@@ -8,7 +8,8 @@ namespace Nitpick.App;
 
 /// <summary>Runs captures from command to saved files. All members belong to the UI thread.</summary>
 /// <param name="openSettings">Shows the settings window. Can be called from any thread.</param>
-internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notifier, Action openSettings) : IDisposable
+internal sealed class CaptureService(
+    HotkeyWindow clipboardOwner, Notifier notifier, SettingsService service, Action openSettings) : IDisposable
 {
     private readonly GameLibrary _games = new();
     private GraphicsCaptureDevice _device = new();
@@ -241,7 +242,7 @@ internal sealed class CaptureService(HotkeyWindow clipboardOwner, Notifier notif
         }
 
         long copied = watch.ElapsedMilliseconds;
-        var editable = new EditableCapture(shot.Game?.Name, shot.Time, settings, new EditorSource(image, tone), openSettings);
+        var editable = new EditableCapture(shot.Game?.Name, shot.Time, settings, new EditorSource(image, tone), service, openSettings);
         bool hasPq = false;
         if (settings.SaveAutomatically)
         {

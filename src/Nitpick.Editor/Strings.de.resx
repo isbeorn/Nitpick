@@ -126,6 +126,9 @@
   <data name="DiscardEdits" xml:space="preserve">
     <value>Änderungen verwerfen</value>
   </data>
+  <data name="DoNotAskAgain" xml:space="preserve">
+    <value>Nicht mehr fragen</value>
+  </data>
   <data name="DoNotSave" xml:space="preserve">
     <value>Nicht speichern</value>
   </data>

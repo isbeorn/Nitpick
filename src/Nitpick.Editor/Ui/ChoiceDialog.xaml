@@ -18,6 +18,7 @@
     <StackPanel MinWidth="340">
       <TextBlock x:Name="Message" FontSize="16" Foreground="{StaticResource IconBrush}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" />
       <TextBlock x:Name="Detail" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxWidth="460" Margin="0,8,0,0" HorizontalAlignment="Left" />
+      <CheckBox x:Name="Option" Visibility="Collapsed" Margin="0,14,0,0" />
       <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0" />
     </StackPanel>
   </Border>

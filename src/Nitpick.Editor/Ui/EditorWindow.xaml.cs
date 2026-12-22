@@ -738,14 +738,21 @@ internal sealed partial class EditorWindow : Window
     private async Task DeleteAsync()
     {
         _controller.Finish();
-        int answer = ChoiceDialog.Ask(
-            this,
-            Strings.DeleteCaptureQuestion,
-            _document.IsDirty ? Strings.DeleteEditedCaptureDetail : Strings.DeleteCaptureDetail,
-            preferred: ChoiceDialog.Cancelled,
-            Strings.Delete);
-        if (answer == ChoiceDialog.Cancelled)
-            return;
+        if (_host.AsksBeforeDeleting)
+        {
+            int answer = ChoiceDialog.Ask(
+                this,
+                Strings.DeleteCaptureQuestion,
+                _document.IsDirty ? Strings.DeleteEditedCaptureDetail : Strings.DeleteCaptureDetail,
+                Strings.DoNotAskAgain,
+                out bool stopAsking,
+                preferred: ChoiceDialog.Cancelled,
+                Strings.Delete);
+            if (answer == ChoiceDialog.Cancelled)
+                return;
+            if (stopAsking)
+                await RunAsync(_host.StopAskingBeforeDeletingAsync);
+        }
 
         // It would bring the files back.
         await _save;

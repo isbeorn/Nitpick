@@ -13,6 +13,9 @@ public interface IEditorHost
     /// <summary>Whether the capture has files. This can change while the editor is open.</summary>
     bool IsSaved { get; }
 
+    /// <summary>Whether the user wants a question before <see cref="Delete"/>. This can change while the editor is open.</summary>
+    bool AsksBeforeDeleting { get; }
+
     /// <summary>Shows the app's settings window.</summary>
     void OpenSettings();
 
@@ -33,4 +36,7 @@ public interface IEditorHost
 
     /// <summary>Moves the capture's files to the recycle bin, or deletes them if Windows does not use one for the drive.</summary>
     void Delete();
+
+    /// <summary>Turns off <see cref="AsksBeforeDeleting"/> for all captures.</summary>
+    Task StopAskingBeforeDeletingAsync();
 }

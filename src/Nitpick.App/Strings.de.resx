@@ -27,6 +27,12 @@
   <data name="Always" xml:space="preserve">
     <value>Immer</value>
   </data>
+  <data name="AskBeforeDeleting" xml:space="preserve">
+    <value>Vor dem Löschen eines Screenshots fragen</value>
+  </data>
+  <data name="AskBeforeDeletingHint" xml:space="preserve">
+    <value>Im Editor. Die Benachrichtigung löscht ohne Nachfrage.</value>
+  </data>
   <data name="Balanced" xml:space="preserve">
     <value>Ausgewogen</value>
   </data>

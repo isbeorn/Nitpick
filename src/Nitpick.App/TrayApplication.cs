@@ -22,7 +22,8 @@ internal sealed class TrayApplication : ApplicationContext
     /// <param name="isUpdated">Whether this is the first start of a new version.</param>
     internal TrayApplication(bool isUpdated)
     {
-        _captures = new CaptureService(_hotkeys, _notifier, OpenSettings);
+        _settings = new SettingsService(_hotkeys, _notifier);
+        _captures = new CaptureService(_hotkeys, _notifier, _settings, OpenSettings);
         var library = new ClipLibrary(AppPaths.Recordings);
         _recordings = new RecordingService(_captures, library);
         _recordings.Changed += ShowRecordingState;
@@ -41,7 +42,6 @@ internal sealed class TrayApplication : ApplicationContext
                 Capture(_recordings.IsRecording ? CaptureCommand.Record : CaptureCommand.Region);
         };
 
-        _settings = new SettingsService(_hotkeys, _notifier);
         _clips = new ClipService(library, _captures, _settings, _notifier, OpenSettings);
         _recordings.Finished += _clips.ShowNew;
         _hindsight = new HindsightService(_settings, _recordings, library, _notifier);

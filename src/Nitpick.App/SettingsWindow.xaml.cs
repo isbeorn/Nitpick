@@ -60,6 +60,7 @@ internal sealed partial class SettingsWindow : Window
         ConnectCheck(CursorBox, s => s.IncludeCursor, (s, value) => s with { IncludeCursor = value });
         ConnectCheck(OpenEditorBox, s => s.OpenEditor, (s, value) => s with { OpenEditor = value });
         ConnectCheck(OpenEditorInGamesBox, s => s.OpenEditorInGames, (s, value) => s with { OpenEditorInGames = value });
+        ConnectCheck(AskBeforeDeletingBox, s => s.AskBeforeDeleting, (s, value) => s with { AskBeforeDeleting = value });
         _refresh.Add(settings => OpenEditorInGamesRow.IsEnabled = settings.OpenEditor);
         _refresh.Add(settings => ShowGames(settings.Games));
         AddGameButton.Click += (_, _) => ShowAddGameMenu();

@@ -245,6 +245,10 @@
                             Description="{x:Static text:Strings.OpenEditorInGamesHint}">
               <CheckBox x:Name="OpenEditorInGamesBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
+            <app:SettingRow Title="{x:Static text:Strings.AskBeforeDeleting}"
+                            Description="{x:Static text:Strings.AskBeforeDeletingHint}">
+              <CheckBox x:Name="AskBeforeDeletingBox" Style="{StaticResource Switch}" />
+            </app:SettingRow>
             <app:SettingRow Title="{x:Static text:Strings.IncludeTheCursor}">
               <CheckBox x:Name="CursorBox" Style="{StaticResource Switch}" />
             </app:SettingRow>

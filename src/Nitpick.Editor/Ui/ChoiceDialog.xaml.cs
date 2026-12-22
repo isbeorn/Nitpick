@@ -61,4 +61,19 @@ internal sealed partial class ChoiceDialog : Window
         dialog.ShowDialog();
         return dialog._choice;
     }
+
+    /// <summary>Asks with a checkbox above the buttons.</summary>
+    /// <param name="option">Label of the checkbox.</param>
+    /// <param name="isChecked">Whether the user checked it, whatever the answer is.</param>
+    /// <inheritdoc cref="Ask(Window, string, string?, int, string[])"/>
+    internal static int Ask(
+        Window owner, string message, string? detail, string option, out bool isChecked, int preferred, params string[] choices)
+    {
+        var dialog = new ChoiceDialog(message, detail, choices, preferred) { Owner = owner };
+        dialog.Option.Content = option;
+        dialog.Option.Visibility = Visibility.Visible;
+        dialog.ShowDialog();
+        isChecked = dialog.Option.IsChecked == true;
+        return dialog._choice;
+    }
 }

@@ -7,9 +7,10 @@ namespace Nitpick.App;
 /// <summary>One capture with its files, if it has any. Connects it to the editor.</summary>
 /// <param name="game">Name of the captured game, or null.</param>
 /// <param name="settings">The settings the capture was taken with, so edits keep the same formats.</param>
+/// <param name="service">Holds the settings that apply at once, also to older captures.</param>
 /// <param name="openSettings">Shows the settings window. Called on the editor thread.</param>
 internal sealed class EditableCapture(
-    string? game, DateTime time, AppSettings settings, EditorSource source, Action openSettings) : IEditorHost
+    string? game, DateTime time, AppSettings settings, EditorSource source, SettingsService service, Action openSettings) : IEditorHost
 {
     /// <summary>Null while the capture is not saved. Used by the UI thread and the editor thread.</summary>
     private volatile CaptureFileNames? _files;
@@ -19,6 +20,8 @@ internal sealed class EditableCapture(
     public EditorSource Source { get; private set; } = source;
 
     public bool IsSaved => _files is not null;
+
+    public bool AsksBeforeDeleting => service.Current.AskBeforeDeleting;
 
     /// <summary>The main file, or null while the capture is not saved.</summary>
     internal string? File => _files?.Sdr;
@@ -34,6 +37,13 @@ internal sealed class EditableCapture(
     }
 
     public void OpenSettings() => openSettings();
+
+    public async Task StopAskingBeforeDeletingAsync()
+    {
+        // Deleting goes on. At worst, the question comes back next time.
+        if (await service.ChangeAsync(s => s with { AskBeforeDeleting = false }) is { } problem)
+            Log.Write($"Turning off the question before deleting: {problem}");
+    }
 
     public void ShowInFolder()
     {

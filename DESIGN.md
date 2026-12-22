@@ -196,7 +196,7 @@ Right-clicking a swatch stores the current color in it. While text or a caption 
 - Saving overwrites the original SDR and PQ files. No unedited copy is kept.
 - Objects stay editable after saving, and undo still works, until the editor closes. Closing makes the last saved result permanent.
 - Closing with unsaved edits asks first. A capture that was never saved closes without a question if it has no edits.
-- Deleting asks first, moves the files to the recycle bin, and closes the editor. Windows deletes them for good if the recycle bin is turned off or the drive has none, so the question does not promise it. It is not available for a capture without files.
+- Deleting asks first, unless the user turned that off in the question or the settings. It moves the files to the recycle bin, and closes the editor. Windows deletes them for good if the recycle bin is turned off or the drive has none, so the question does not promise it. It is not available for a capture without files.
 - Each capture opens in its own editor window.
 - Annotations and censoring apply to the SDR file, the PQ file, and the clipboard.
 - If an edit removes all HDR content, saving also removes the PQ file, unless PQ output is set to "always".

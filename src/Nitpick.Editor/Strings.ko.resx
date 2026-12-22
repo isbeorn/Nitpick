@@ -126,6 +126,9 @@
   <data name="DiscardEdits" xml:space="preserve">
     <value>편집 내용 버리기</value>
   </data>
+  <data name="DoNotAskAgain" xml:space="preserve">
+    <value>다시 묻지 않기</value>
+  </data>
   <data name="DoNotSave" xml:space="preserve">
     <value>저장 안 함</value>
   </data>

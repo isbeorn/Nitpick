@@ -48,6 +48,9 @@ internal sealed record AppSettings
     /// <summary>Extends <see cref="OpenEditor"/> to fullscreen games, which lose the focus then.</summary>
     public bool OpenEditorInGames { get; init; }
 
+    /// <summary>Asks before the editor deletes a screenshot. The question itself can turn this off.</summary>
+    public bool AskBeforeDeleting { get; init; } = true;
+
     /// <summary>Delay of the "Capture region after delay" command.</summary>
     public int DelaySeconds { get; init; } = 3;
 

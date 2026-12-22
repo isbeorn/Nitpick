@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+- The question before the editor deletes a screenshot has a **Don't ask again** checkbox. **Settings > Screenshots > Ask before deleting a screenshot** turns the question back on.
+
 ## 0.12.0
 
 - You can turn off saving under **Settings > Screenshots > Save screenshots automatically**. Screenshots are then copied and can be opened in the editor, but they get a file only when you save them there.
