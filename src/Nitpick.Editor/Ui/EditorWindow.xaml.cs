@@ -737,11 +737,10 @@ internal sealed partial class EditorWindow : Window
         _controller.Finish();
         if (_document.IsDirty)
         {
-            MessageBoxResult answer = MessageBox.Show(
-                this, Strings.SaveChangesQuestion, "Nitpick", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-            if (answer is not (MessageBoxResult.Yes or MessageBoxResult.No))
+            int answer = ChoiceDialog.Ask(this, Strings.SaveChangesQuestion, null, preferred: 0, Strings.Save, Strings.DoNotSave);
+            if (answer == ChoiceDialog.Cancelled)
                 return false;
-            if (answer == MessageBoxResult.Yes && !await SaveAsync())
+            if (answer == 0 && !await SaveAsync())
                 return false;
         }
 

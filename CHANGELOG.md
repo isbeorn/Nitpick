@@ -2,6 +2,7 @@
 
 ## 0.9.2
 
+- Nitpick speaks German and Korean. It follows the language of Windows, and you can choose another one under **Settings > General > Language**.
 - The settings can install a new version, not only find it.
 
 ## 0.9.1

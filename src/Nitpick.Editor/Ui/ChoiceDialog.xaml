@@ -1,4 +1,4 @@
-<Window x:Class="Nitpick.Editor.Clips.ChoiceDialog"
+<Window x:Class="Nitpick.Editor.Ui.ChoiceDialog"
         x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

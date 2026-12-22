@@ -121,7 +121,7 @@
       <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="{x:Static text:Strings.ZoomImageHint}" />
       <StackPanel x:Name="HdrOptions" DockPanel.Dock="Right" Orientation="Horizontal">
         <TextBlock Text="{x:Static text:Strings.SdrLook}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
+        <ComboBox x:Name="CurveBox" Width="135" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
         <TextBlock Text="{x:Static text:Strings.Exposure}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="14,0,4,0" />
         <Slider x:Name="ExposureSlider" Width="110" Minimum="-2" Maximum="2" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.ExposureHint}" />
         <Border Style="{StaticResource Separator}" />

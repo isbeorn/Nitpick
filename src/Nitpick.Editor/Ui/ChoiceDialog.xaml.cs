@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace Nitpick.Editor.Clips;
+namespace Nitpick.Editor.Ui;
 
 /// <summary>A question with named answers, which a message box cannot show.</summary>
 internal sealed partial class ChoiceDialog : Window

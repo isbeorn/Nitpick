@@ -29,6 +29,7 @@ internal static class Program
             return;
 
         ApplicationConfiguration.Initialize();
+        UiLanguage.Apply();
 
         // The tray app awaits before any window exists, so the context is not installed automatically yet.
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());

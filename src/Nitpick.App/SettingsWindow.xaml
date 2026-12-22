@@ -184,10 +184,18 @@
             <app:SettingRow Title="{x:Static text:Strings.StartWithWindows}">
               <CheckBox x:Name="AutostartBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
+            <app:SettingRow x:Name="LanguageRow" Title="{x:Static text:Strings.Language}">
+              <ComboBox x:Name="LanguageBox" Width="215">
+                <ComboBoxItem Tag="" Content="{x:Static text:Strings.LanguageOfWindows}" />
+                <ComboBoxItem Tag="de" Content="Deutsch" />
+                <ComboBoxItem Tag="en" Content="English" />
+                <ComboBoxItem Tag="ko" Content="한국어" />
+              </ComboBox>
+            </app:SettingRow>
             <app:SettingRow x:Name="UpdateRow" Title="{x:Static text:Strings.NewVersions}">
               <StackPanel Orientation="Horizontal">
                 <Button x:Name="UpdateButton" Content="{x:Static text:Strings.CheckNow}" Margin="0,0,6,0" />
-                <ComboBox x:Name="UpdateBox" Width="200">
+                <ComboBox x:Name="UpdateBox" Width="215">
                   <ComboBoxItem Tag="Notify" Content="{x:Static text:Strings.UpdatesNotify}" />
                   <ComboBoxItem Tag="Automatic" Content="{x:Static text:Strings.UpdatesInstall}" />
                   <ComboBoxItem Tag="Off" Content="{x:Static text:Strings.UpdatesOff}" />

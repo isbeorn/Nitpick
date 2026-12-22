@@ -359,6 +359,9 @@
   <data name="InvalidHotkey" xml:space="preserve">
     <value>"{hotkey}" is not a valid hotkey.</value>
   </data>
+  <data name="InvalidLanguage" xml:space="preserve">
+    <value>There is no translation for "{language}".</value>
+  </data>
   <data name="InvalidPattern" xml:space="preserve">
     <value>Not a valid pattern</value>
   </data>
@@ -445,6 +448,15 @@
   <data name="KeyWin" xml:space="preserve">
     <value>Win</value>
     <comment>Key on the keyboard</comment>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageOfWindows" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="LanguageRestart" xml:space="preserve">
+    <value>Takes effect when you exit and restart Nitpick.</value>
   </data>
   <data name="Length" xml:space="preserve">
     <value>Length</value>

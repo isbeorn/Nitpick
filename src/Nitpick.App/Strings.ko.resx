@@ -1,0 +1,822 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActiveWindow" xml:space="preserve">
+    <value>활성 창</value>
+  </data>
+  <data name="AddGameMore" xml:space="preserve">
+    <value>게임 추가...</value>
+  </data>
+  <data name="AllSounds" xml:space="preserve">
+    <value>모든 소리</value>
+  </data>
+  <data name="AlreadyInList" xml:space="preserve">
+    <value>{file}은(는) 이미 목록에 있습니다.</value>
+  </data>
+  <data name="Always" xml:space="preserve">
+    <value>항상</value>
+  </data>
+  <data name="Balanced" xml:space="preserve">
+    <value>균형</value>
+  </data>
+  <data name="BalancedExplained" xml:space="preserve">
+    <value>균형: 밝은 부분을 더 살림</value>
+  </data>
+  <data name="Behavior" xml:space="preserve">
+    <value>동작</value>
+  </data>
+  <data name="BlackScreen" xml:space="preserve">
+    <value>캡처한 화면이 검은색입니다. 게임이 독점 전체 화면을 사용 중일 수 있습니다. 테두리 없는 창 모드를 사용해 보세요.</value>
+  </data>
+  <data name="BrowseMore" xml:space="preserve">
+    <value>찾아보기...</value>
+  </data>
+  <data name="CaptureFailed" xml:space="preserve">
+    <value>캡처하지 못했습니다</value>
+  </data>
+  <data name="CaptureRegion" xml:space="preserve">
+    <value>영역 캡처</value>
+  </data>
+  <data name="CaptureRegionDelayed" xml:space="preserve">
+    <value>{seconds}초 후 영역 캡처</value>
+  </data>
+  <data name="CaptureRegionInOneSecond" xml:space="preserve">
+    <value>1초 후 영역 캡처</value>
+  </data>
+  <data name="CaptureScreen" xml:space="preserve">
+    <value>화면 캡처</value>
+  </data>
+  <data name="Captured" xml:space="preserve">
+    <value>{width} × {height} 캡처됨</value>
+  </data>
+  <data name="CapturedHdr" xml:space="preserve">
+    <value>{width} × {height} + HDR 캡처됨</value>
+  </data>
+  <data name="ChangesAreSaved" xml:space="preserve">
+    <value>변경 사항은 바로 저장됩니다.</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>업데이트를 확인하지 못했습니다. {reason}</value>
+  </data>
+  <data name="CheckFoundNothing" xml:space="preserve">
+    <value>Nitpick {version}은(는) 최신 버전입니다.</value>
+  </data>
+  <data name="CheckFoundVersion" xml:space="preserve">
+    <value>Nitpick {version}을(를) 설치할 수 있습니다. 설치는 몇 초 걸리며 Nitpick이 다시 시작됩니다.</value>
+  </data>
+  <data name="CheckNow" xml:space="preserve">
+    <value>지금 확인</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>확인 중...</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>저장할 폴더 선택</value>
+  </data>
+  <data name="ChooseGame" xml:space="preserve">
+    <value>게임 실행 파일 선택</value>
+  </data>
+  <data name="ChooseSound" xml:space="preserve">
+    <value>캡처 소리 선택</value>
+  </data>
+  <data name="ClipEditorProblem" xml:space="preserve">
+    <value>클립 편집기에 문제가 발생했습니다</value>
+  </data>
+  <data name="ClipWindow" xml:space="preserve">
+    <value>클립 편집기</value>
+  </data>
+  <data name="ClipboardBlocked" xml:space="preserve">
+    <value>다른 앱이 클립보드를 사용 중입니다.</value>
+  </data>
+  <data name="Colors" xml:space="preserve">
+    <value>색상</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>현재 버전은 Nitpick {version}입니다.</value>
+  </data>
+  <data name="CurrentVersionCannotUpdate" xml:space="preserve">
+    <value>현재 버전은 Nitpick {version}입니다. 설치된 Nitpick만 자동으로 업데이트할 수 있습니다.</value>
+  </data>
+  <data name="DelayedCapture" xml:space="preserve">
+    <value>지연 캡처</value>
+  </data>
+  <data name="DelayedCaptureHint" xml:space="preserve">
+    <value>먼저 메뉴를 열 시간을 줍니다. 트레이 아이콘에서 시작합니다.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Desktop" xml:space="preserve">
+    <value>바탕 화면</value>
+  </data>
+  <data name="DesktopCurve" xml:space="preserve">
+    <value>바탕 화면의 HDR → SDR 변환</value>
+  </data>
+  <data name="DidNotWork" xml:space="preserve">
+    <value>작업을 완료하지 못했습니다</value>
+  </data>
+  <data name="EditLastCapture" xml:space="preserve">
+    <value>마지막 캡처 편집</value>
+  </data>
+  <data name="EditMore" xml:space="preserve">
+    <value>편집...</value>
+  </data>
+  <data name="EditTheLastCapture" xml:space="preserve">
+    <value>마지막 캡처 편집</value>
+  </data>
+  <data name="EditorProblem" xml:space="preserve">
+    <value>편집기에 문제가 발생했습니다</value>
+  </data>
+  <data name="Exact" xml:space="preserve">
+    <value>정확</value>
+  </data>
+  <data name="ExactExplained" xml:space="preserve">
+    <value>정확: 일반 색상을 그대로 유지</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>종료</value>
+  </data>
+  <data name="ExportPresets" xml:space="preserve">
+    <value>내보내기 프리셋</value>
+  </data>
+  <data name="ExportPresetsHint" xml:space="preserve">
+    <value>클립 편집기에서 고를 수 있는 크기 제한과 품질</value>
+  </data>
+  <data name="ExtraHdrFile" xml:space="preserve">
+    <value>추가 HDR 파일</value>
+  </data>
+  <data name="ExtraHdrFileHint" xml:space="preserve">
+    <value>전체 밝기를 유지하는 두 번째 PNG 파일</value>
+  </data>
+  <data name="Feedback" xml:space="preserve">
+    <value>피드백</value>
+  </data>
+  <data name="FileDoesNotExist" xml:space="preserve">
+    <value>{file}이(가) 없습니다.</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>파일이 비어 있습니다.</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>파일 이름</value>
+  </data>
+  <data name="FileNameHint" xml:space="preserve">
+    <value>y 연도, M 월, d 일, H 시, m 분, s 초. 다른 글자는 '작은따옴표' 안에 넣으세요.</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="FiveSeconds" xml:space="preserve">
+    <value>5초</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>형식</value>
+  </data>
+  <data name="FormatCompressedPng" xml:space="preserve">
+    <value>압축 PNG(256색)</value>
+  </data>
+  <data name="FormatPng" xml:space="preserve">
+    <value>PNG(무손실, 큰 용량)</value>
+  </data>
+  <data name="FrameRate" xml:space="preserve">
+    <value>프레임 속도</value>
+  </data>
+  <data name="GameCurve" xml:space="preserve">
+    <value>게임의 HDR → SDR 변환</value>
+  </data>
+  <data name="GameCurveHint" xml:space="preserve">
+    <value>이 게임의 HDR → SDR 변환</value>
+  </data>
+  <data name="GameCurveRowHint" xml:space="preserve">
+    <value>아래에서 게임별로 바꿀 수 있습니다</value>
+  </data>
+  <data name="GameHindsightHint" xml:space="preserve">
+    <value>선택을 해제하면 Hindsight가 켜져 있어도 이 게임은 제외됩니다</value>
+  </data>
+  <data name="GameKey" xml:space="preserve">
+    <value>전체 화면 게임의 캡처 키</value>
+  </data>
+  <data name="GameKeyRegion" xml:space="preserve">
+    <value>바탕 화면처럼 영역 선택</value>
+  </data>
+  <data name="GameKeyScreen" xml:space="preserve">
+    <value>화면 전체 캡처</value>
+  </data>
+  <data name="GameNameHint" xml:space="preserve">
+    <value>이 게임의 하위 폴더 이름입니다. 비워 두면 감지된 이름을 사용합니다.</value>
+  </data>
+  <data name="Games" xml:space="preserve">
+    <value>게임</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>일반</value>
+  </data>
+  <data name="HelperHint" xml:space="preserve">
+    <value>Windows와 함께 시작되는 작은 도우미를 설치합니다. 권한을 요청합니다.</value>
+  </data>
+  <data name="HelperNeedsAdministrator" xml:space="preserve">
+    <value>도우미를 설치하려면 사용자 계정에 관리자 권한이 있어야 합니다.</value>
+  </data>
+  <data name="HelperNotInstalled" xml:space="preserve">
+    <value>도우미를 설치하지 못했습니다: {reason} ({code})</value>
+  </data>
+  <data name="HelperNotRemoved" xml:space="preserve">
+    <value>도우미를 제거하지 못했습니다: {reason} ({code})</value>
+  </data>
+  <data name="HelperNotUpdated" xml:space="preserve">
+    <value>도우미를 업데이트하지 못했습니다</value>
+  </data>
+  <data name="HelperOutdated" xml:space="preserve">
+    <value>관리자 창 도우미가 오래된 버전입니다</value>
+  </data>
+  <data name="HelperOutdatedDetail" xml:space="preserve">
+    <value>클릭하면 업데이트합니다. Windows에서 권한을 요청합니다.</value>
+  </data>
+  <data name="HelperOutdatedHint" xml:space="preserve">
+    <value>설치된 도우미가 오래된 버전입니다. 껐다가 다시 켜면 업데이트됩니다.</value>
+  </data>
+  <data name="HelperUnavailableHint" xml:space="preserve">
+    <value>설치된 Nitpick에서만 사용할 수 있습니다</value>
+  </data>
+  <data name="HindsightAutomatic" xml:space="preserve">
+    <value>게임이 실행되면 자동으로 켜기</value>
+  </data>
+  <data name="HindsightAutomaticHint" xml:space="preserve">
+    <value>전체 화면 게임의 마지막 순간을 보관해 두었다가 단축키로 클립을 저장합니다. 꺼져 있으면 트레이 메뉴에서 게임 하나에만 Hindsight를 켤 수 있습니다.</value>
+  </data>
+  <data name="HindsightAutomaticPaused" xml:space="preserve">
+    <value>{app}이(가) 켜져 있어 일시 중지되었습니다. Hindsight를 사용하려면 끄세요.</value>
+  </data>
+  <data name="HindsightIsOn" xml:space="preserve">
+    <value>Hindsight가 켜졌습니다</value>
+  </data>
+  <data name="HindsightIsOnMinutes" xml:space="preserve">
+    <value>Hindsight가 켜졌습니다. {hotkey} 키로 마지막 {minutes}분을 저장합니다.</value>
+  </data>
+  <data name="HindsightIsOnSeconds" xml:space="preserve">
+    <value>Hindsight가 켜졌습니다. {hotkey} 키로 마지막 {seconds}초를 저장합니다.</value>
+  </data>
+  <data name="HindsightLength120" xml:space="preserve">
+    <value>2분(메모리 1.2GB)</value>
+  </data>
+  <data name="HindsightLength15" xml:space="preserve">
+    <value>15초(메모리 150MB)</value>
+  </data>
+  <data name="HindsightLength30" xml:space="preserve">
+    <value>30초(메모리 300MB)</value>
+  </data>
+  <data name="HindsightLength300" xml:space="preserve">
+    <value>5분(메모리 3GB)</value>
+  </data>
+  <data name="HindsightLength60" xml:space="preserve">
+    <value>60초(메모리 600MB)</value>
+  </data>
+  <data name="HindsightLengthHint" xml:space="preserve">
+    <value>4K, 초당 60프레임 기준 메모리입니다. 해상도가 낮으면 더 적게 사용합니다.</value>
+  </data>
+  <data name="HindsightMessages" xml:space="preserve">
+    <value>게임 위에 짧은 메시지 표시</value>
+  </data>
+  <data name="HindsightMessagesHint" xml:space="preserve">
+    <value>Hindsight가 시작될 때와 저장한 뒤에 표시됩니다. 클립에는 나타나지 않습니다.</value>
+  </data>
+  <data name="HindsightOff" xml:space="preserve">
+    <value>Hindsight 끄기</value>
+  </data>
+  <data name="HindsightOffOnce" xml:space="preserve">
+    <value>게임 하나에만 Hindsight 끄기</value>
+  </data>
+  <data name="HindsightOn" xml:space="preserve">
+    <value>Hindsight 켜기</value>
+  </data>
+  <data name="HindsightOnOnce" xml:space="preserve">
+    <value>게임 하나에만 Hindsight 켜기</value>
+  </data>
+  <data name="HindsightPaused" xml:space="preserve">
+    <value>Hindsight가 일시 중지되었습니다</value>
+  </data>
+  <data name="HindsightPausedDetail" xml:space="preserve">
+    <value>{app}이(가) 켜져 있습니다. 해당 기능을 끄면 Hindsight가 계속됩니다.</value>
+  </data>
+  <data name="HindsightStopped" xml:space="preserve">
+    <value>Hindsight가 작동을 멈췄습니다</value>
+  </data>
+  <data name="HotkeyAssignedTwice" xml:space="preserve">
+    <value>"{hotkey}" 단축키가 두 번 지정되었습니다.</value>
+  </data>
+  <data name="HotkeyBlocksTyping" xml:space="preserve">
+    <value>{hotkey} 키만 사용하면 다른 모든 앱에서 이 키를 쓸 수 없게 됩니다. Ctrl, Alt 또는 Win을 함께 사용하세요.</value>
+  </data>
+  <data name="HotkeyNotSet" xml:space="preserve">
+    <value>지정 안 됨</value>
+  </data>
+  <data name="Hotkeys" xml:space="preserve">
+    <value>단축키</value>
+  </data>
+  <data name="HotkeysHint" xml:space="preserve">
+    <value>단축키를 클릭한 다음 새 키를 누르세요. Esc를 누르면 취소됩니다.</value>
+  </data>
+  <data name="HotkeysTaken" xml:space="preserve">
+    <value>일부 단축키를 이미 다른 앱이 사용 중입니다</value>
+  </data>
+  <data name="HotkeysTakenDetail" xml:space="preserve">
+    <value>다른 앱에서 이미 사용 중입니다: {hotkeys}</value>
+  </data>
+  <data name="InGamesRegion" xml:space="preserve">
+    <value>전체 화면 게임에서는 영역 선택</value>
+  </data>
+  <data name="InGamesScreen" xml:space="preserve">
+    <value>전체 화면 게임에서는 화면 전체</value>
+  </data>
+  <data name="IncludeTheCursor" xml:space="preserve">
+    <value>마우스 커서 포함</value>
+  </data>
+  <data name="InvalidFileNamePattern" xml:space="preserve">
+    <value>"{pattern}"은(는) 올바른 파일 이름 형식이 아닙니다.</value>
+  </data>
+  <data name="InvalidFrameRate" xml:space="preserve">
+    <value>녹화는 초당 30 또는 60프레임이어야 합니다.</value>
+  </data>
+  <data name="InvalidHindsightLength" xml:space="preserve">
+    <value>Hindsight는 5초에서 600초까지 보관할 수 있습니다.</value>
+  </data>
+  <data name="InvalidHotkey" xml:space="preserve">
+    <value>"{hotkey}"은(는) 올바른 단축키가 아닙니다.</value>
+  </data>
+  <data name="InvalidLanguage" xml:space="preserve">
+    <value>"{language}" 번역이 없습니다.</value>
+  </data>
+  <data name="InvalidPattern" xml:space="preserve">
+    <value>올바른 형식이 아닙니다</value>
+  </data>
+  <data name="InvalidTimeLimit" xml:space="preserve">
+    <value>녹화 시간 제한은 음수일 수 없습니다.</value>
+  </data>
+  <data name="IsAGame" xml:space="preserve">
+    <value>게임임</value>
+  </data>
+  <data name="IsAGameHint" xml:space="preserve">
+    <value>게임으로 잘못 감지된 앱이면 선택을 해제하세요</value>
+  </data>
+  <data name="IsRecording" xml:space="preserve">
+    <value>Nitpick이 녹화 중입니다. 클릭하면 중지합니다.</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyCapsLock" xml:space="preserve">
+    <value>CapsLock</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>아래쪽 화살표</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>왼쪽 화살표</value>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>PageDown</value>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>PageUp</value>
+  </data>
+  <data name="KeyPrintScreen" xml:space="preserve">
+    <value>PrintScreen</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>오른쪽 화살표</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>스페이스바</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>위쪽 화살표</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="LanguageOfWindows" xml:space="preserve">
+    <value>Windows와 같음</value>
+  </data>
+  <data name="LanguageRestart" xml:space="preserve">
+    <value>Nitpick을 종료한 뒤 다시 시작하면 적용됩니다.</value>
+  </data>
+  <data name="Length" xml:space="preserve">
+    <value>길이</value>
+  </data>
+  <data name="Microphone" xml:space="preserve">
+    <value>마이크</value>
+  </data>
+  <data name="MicrophoneHint" xml:space="preserve">
+    <value>같은 오디오 트랙에 섞임</value>
+  </data>
+  <data name="Minutes1" xml:space="preserve">
+    <value>1분</value>
+  </data>
+  <data name="Minutes10" xml:space="preserve">
+    <value>10분</value>
+  </data>
+  <data name="Minutes15" xml:space="preserve">
+    <value>15분</value>
+  </data>
+  <data name="Minutes2" xml:space="preserve">
+    <value>2분</value>
+  </data>
+  <data name="Minutes30" xml:space="preserve">
+    <value>30분</value>
+  </data>
+  <data name="Minutes5" xml:space="preserve">
+    <value>5분</value>
+  </data>
+  <data name="Minutes60" xml:space="preserve">
+    <value>60분</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>안 함</value>
+  </data>
+  <data name="NewVersions" xml:space="preserve">
+    <value>새 버전</value>
+  </data>
+  <data name="NitpickSettings" xml:space="preserve">
+    <value>Nitpick 설정</value>
+  </data>
+  <data name="NoFileName" xml:space="preserve">
+    <value>파일 이름이 없습니다.</value>
+  </data>
+  <data name="NoForegroundEvents" xml:space="preserve">
+    <value>활성 창이 바뀌는 것을 Windows에서 알려 주지 않습니다.</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>제한 없음</value>
+  </data>
+  <data name="NoLongerExists" xml:space="preserve">
+    <value>{file}이(가) 더 이상 없습니다.</value>
+  </data>
+  <data name="NoPresets" xml:space="preserve">
+    <value>내보내기 프리셋이 하나 이상 필요합니다.</value>
+  </data>
+  <data name="NoScreenshotsFolder" xml:space="preserve">
+    <value>스크린샷 폴더가 지정되지 않았습니다.</value>
+  </data>
+  <data name="NoSound" xml:space="preserve">
+    <value>소리 없음</value>
+  </data>
+  <data name="NoVideosFolder" xml:space="preserve">
+    <value>동영상 폴더가 지정되지 않았습니다.</value>
+  </data>
+  <data name="NotEnoughSpace" xml:space="preserve">
+    <value>{folder}에 여유 공간이 부족합니다</value>
+  </data>
+  <data name="NotInFullscreenGames" xml:space="preserve">
+    <value>전체 화면 게임 제외</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>나중에</value>
+  </data>
+  <data name="NothingToSaveYet" xml:space="preserve">
+    <value>아직 저장할 내용이 없습니다</value>
+  </data>
+  <data name="NothingToSaveYetDetail" xml:space="preserve">
+    <value>Hindsight는 전체 화면 게임의 마지막 순간을 보관합니다.</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="NotificationsHint" xml:space="preserve">
+    <value>캡처한 뒤 알림 표시</value>
+  </data>
+  <data name="OfferPrintScreen" xml:space="preserve">
+    <value>PrtScn 키를 Nitpick에서 사용할까요?</value>
+  </data>
+  <data name="OfferPrintScreenDetail" xml:space="preserve">
+    <value>지금은 이 키를 누르면 Windows 캡처 도구가 열립니다. Win+Shift+S로는 계속 캡처 도구를 열 수 있습니다. Nitpick 설정에서 언제든지 바꿀 수 있습니다.</value>
+  </data>
+  <data name="OneSecond" xml:space="preserve">
+    <value>1초</value>
+  </data>
+  <data name="OneUnsavedRecording" xml:space="preserve">
+    <value>저장하지 않은 녹화 1개, {size}</value>
+  </data>
+  <data name="OnlyTheGame" xml:space="preserve">
+    <value>게임만</value>
+  </data>
+  <data name="OpenClipEditor" xml:space="preserve">
+    <value>클립 편집기 열기</value>
+  </data>
+  <data name="OpenClipEditorCount" xml:space="preserve">
+    <value>클립 편집기 열기({count})</value>
+  </data>
+  <data name="OpenEditorAfterCapture" xml:space="preserve">
+    <value>캡처할 때마다 편집기 열기</value>
+  </data>
+  <data name="OpenScreenshotsFolder" xml:space="preserve">
+    <value>스크린샷 폴더 열기</value>
+  </data>
+  <data name="OpenSettingsJson" xml:space="preserve">
+    <value>settings.json 열기</value>
+  </data>
+  <data name="OpenSettingsJsonHint" xml:space="preserve">
+    <value>설정을 텍스트로 편집</value>
+  </data>
+  <data name="OpenThisFolder" xml:space="preserve">
+    <value>이 폴더 열기</value>
+  </data>
+  <data name="OpenVideosFolder" xml:space="preserve">
+    <value>동영상 폴더 열기</value>
+  </data>
+  <data name="PausedWhile" xml:space="preserve">
+    <value>{app} 사용 중에는 일시 중지됨</value>
+  </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>Windows 권한 요청이 승인되지 않았습니다.</value>
+  </data>
+  <data name="PlayTheSound" xml:space="preserve">
+    <value>소리 재생</value>
+  </data>
+  <data name="PresetFrameRate" xml:space="preserve">
+    <value>내보내기 프리셋 "{preset}"은(는) 초당 30 또는 60프레임이어야 합니다.</value>
+  </data>
+  <data name="PresetNameTwice" xml:space="preserve">
+    <value>이름이 "{preset}"인 내보내기 프리셋이 두 개 있습니다.</value>
+  </data>
+  <data name="PresetResolution" xml:space="preserve">
+    <value>내보내기 프리셋 "{preset}"의 해상도는 128픽셀 이상이어야 합니다.</value>
+  </data>
+  <data name="PresetSize" xml:space="preserve">
+    <value>내보내기 프리셋 "{preset}"의 크기는 1MB 이상이어야 합니다.</value>
+  </data>
+  <data name="PresetWithoutName" xml:space="preserve">
+    <value>이름이 없는 내보내기 프리셋이 있습니다.</value>
+  </data>
+  <data name="PresetsNotSaved" xml:space="preserve">
+    <value>프리셋을 저장하지 못했습니다</value>
+  </data>
+  <data name="PressKeys" xml:space="preserve">
+    <value>키를 누르세요...</value>
+  </data>
+  <data name="Programs" xml:space="preserve">
+    <value>프로그램</value>
+  </data>
+  <data name="RecordRegion" xml:space="preserve">
+    <value>영역 녹화</value>
+  </data>
+  <data name="RecordScreen" xml:space="preserve">
+    <value>화면 녹화</value>
+  </data>
+  <data name="RecordSound" xml:space="preserve">
+    <value>녹음할 소리</value>
+  </data>
+  <data name="RecordSoundHint" xml:space="preserve">
+    <value>바탕 화면을 녹화할 때는 소리를 끄지 않는 한 모든 소리를 녹음합니다</value>
+  </data>
+  <data name="Recorded" xml:space="preserve">
+    <value>녹화됨: {length}, {size}</value>
+  </data>
+  <data name="RecordedDetail" xml:space="preserve">
+    <value>클릭하면 클립을 편집하고 내보낼 수 있습니다.</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>녹화</value>
+  </data>
+  <data name="RecordingAlreadyDeleted" xml:space="preserve">
+    <value>녹화가 이미 삭제되었습니다.</value>
+  </data>
+  <data name="RecordingNeedsSpace" xml:space="preserve">
+    <value>녹화하려면 2GB 이상의 여유 공간이 필요합니다: {folder}</value>
+  </data>
+  <data name="RemoveGameHint" xml:space="preserve">
+    <value>이 설정을 제거합니다. 게임은 다시 자동으로 감지됩니다.</value>
+  </data>
+  <data name="RemoveThisHotkey" xml:space="preserve">
+    <value>이 단축키 제거</value>
+  </data>
+  <data name="RepeatTheLastRegion" xml:space="preserve">
+    <value>마지막 영역 다시 캡처</value>
+  </data>
+  <data name="SameAsOtherGames" xml:space="preserve">
+    <value>다른 게임과 같음</value>
+  </data>
+  <data name="SaveHindsightKey" xml:space="preserve">
+    <value>게임의 마지막 순간 저장</value>
+  </data>
+  <data name="SaveHindsightKeyHint" xml:space="preserve">
+    <value>Hindsight가 켜져 있을 때만</value>
+  </data>
+  <data name="SaveLastMinutes" xml:space="preserve">
+    <value>마지막 {minutes}분 저장</value>
+  </data>
+  <data name="SaveLastSecond" xml:space="preserve">
+    <value>마지막 1초 저장</value>
+  </data>
+  <data name="SaveLastSeconds" xml:space="preserve">
+    <value>마지막 {seconds}초 저장</value>
+  </data>
+  <data name="SavedLastMinutes" xml:space="preserve">
+    <value>마지막 {minutes}분을 저장했습니다</value>
+  </data>
+  <data name="SavedLastSecond" xml:space="preserve">
+    <value>마지막 1초를 저장했습니다</value>
+  </data>
+  <data name="SavedLastSeconds" xml:space="preserve">
+    <value>마지막 {seconds}초를 저장했습니다</value>
+  </data>
+  <data name="SavedNotCopied" xml:space="preserve">
+    <value>저장했지만 복사하지 못했습니다</value>
+  </data>
+  <data name="Screenshots" xml:space="preserve">
+    <value>스크린샷</value>
+  </data>
+  <data name="ScreenshotsFolder" xml:space="preserve">
+    <value>스크린샷 폴더</value>
+  </data>
+  <data name="SelectARegion" xml:space="preserve">
+    <value>영역 선택</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="SettingsNotApplied" xml:space="preserve">
+    <value>설정을 적용하지 못했습니다</value>
+  </data>
+  <data name="SettingsWindowProblem" xml:space="preserve">
+    <value>설정 창에 문제가 발생했습니다</value>
+  </data>
+  <data name="ShowInFolder" xml:space="preserve">
+    <value>폴더에서 보기</value>
+  </data>
+  <data name="SingleGames" xml:space="preserve">
+    <value>개별 게임</value>
+  </data>
+  <data name="SingleGamesHint" xml:space="preserve">
+    <value>대부분의 게임은 자동으로 감지됩니다. 이름이나 색감을 바꾸거나, Hindsight에서 제외하거나, 감지가 잘못된 경우 게임을 추가하세요.</value>
+  </data>
+  <data name="SixtyFrames" xml:space="preserve">
+    <value>초당 60프레임</value>
+  </data>
+  <data name="Soft" xml:space="preserve">
+    <value>부드럽게</value>
+  </data>
+  <data name="SoftExplained" xml:space="preserve">
+    <value>부드럽게: 최대로 살림, 어두운 흰색</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>소리</value>
+  </data>
+  <data name="SoundFile" xml:space="preserve">
+    <value>소리 파일</value>
+  </data>
+  <data name="SoundFileHint" xml:space="preserve">
+    <value>WAV 파일입니다. 비워 두면 Nitpick 기본 소리를 사용합니다.</value>
+  </data>
+  <data name="SoundHint" xml:space="preserve">
+    <value>캡처한 뒤, 그리고 녹화를 시작하거나 중지할 때 소리 재생</value>
+  </data>
+  <data name="StartOrStopRecording" xml:space="preserve">
+    <value>녹화 시작 또는 중지</value>
+  </data>
+  <data name="StartOrStopRecordingHint" xml:space="preserve">
+    <value>영역을 선택합니다. 전체 화면 게임에서는 화면 전체를 녹화합니다.</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Windows와 함께 시작</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>중지</value>
+  </data>
+  <data name="StopAutomaticallyAfter" xml:space="preserve">
+    <value>자동으로 중지</value>
+  </data>
+  <data name="StopAutomaticallyAfterHint" xml:space="preserve">
+    <value>중지하는 것을 잊은 녹화를 끝냅니다</value>
+  </data>
+  <data name="StopRecording" xml:space="preserve">
+    <value>녹화 중지</value>
+  </data>
+  <data name="SubfolderForEachGame" xml:space="preserve">
+    <value>게임마다 하위 폴더 사용</value>
+  </data>
+  <data name="TenSeconds" xml:space="preserve">
+    <value>10초</value>
+  </data>
+  <data name="ThirtyFrames" xml:space="preserve">
+    <value>초당 30프레임</value>
+  </data>
+  <data name="ThreeSeconds" xml:space="preserve">
+    <value>3초</value>
+  </data>
+  <data name="TimerInGames" xml:space="preserve">
+    <value>전체 화면 게임 위에 녹화 시간 표시</value>
+  </data>
+  <data name="TimerInGamesHint" xml:space="preserve">
+    <value>화면 구석에 작은 타이머가 표시됩니다. 녹화에는 나타나지 않습니다.</value>
+  </data>
+  <data name="UnsavedRecordings" xml:space="preserve">
+    <value>저장하지 않은 녹화 {count}개, {size}</value>
+  </data>
+  <data name="UnsavedRecordingsDetail" xml:space="preserve">
+    <value>클릭하면 클립 편집기가 열립니다.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>업데이트하지 못했습니다</value>
+  </data>
+  <data name="UpdateFailedBecause" xml:space="preserve">
+    <value>업데이트하지 못했습니다. {reason}</value>
+  </data>
+  <data name="UpdateTo" xml:space="preserve">
+    <value>{version}(으)로 업데이트</value>
+  </data>
+  <data name="UpdatedTo" xml:space="preserve">
+    <value>Nitpick이 {version}(으)로 업데이트되었습니다</value>
+  </data>
+  <data name="UpdatedToDetail" xml:space="preserve">
+    <value>클릭하면 새로운 기능을 볼 수 있습니다.</value>
+  </data>
+  <data name="UpdatesInstall" xml:space="preserve">
+    <value>자리를 비웠을 때 설치</value>
+  </data>
+  <data name="UpdatesNotify" xml:space="preserve">
+    <value>알림 표시</value>
+  </data>
+  <data name="UpdatesOff" xml:space="preserve">
+    <value>확인 안 함</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>업데이트 중...</value>
+  </data>
+  <data name="UsePrintScreen" xml:space="preserve">
+    <value>PrtScn 키를 Nitpick에서 사용</value>
+  </data>
+  <data name="UsePrintScreenHint" xml:space="preserve">
+    <value>끄면 이 키로 Windows 캡처 도구가 열립니다</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>Nitpick {version}을(를) 설치할 수 있습니다</value>
+  </data>
+  <data name="VersionAvailableDetail" xml:space="preserve">
+    <value>설치는 몇 초 걸리며 Nitpick이 다시 시작됩니다.</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="VideosFolder" xml:space="preserve">
+    <value>동영상 폴더</value>
+  </data>
+  <data name="VideosFolderHint" xml:space="preserve">
+    <value>원본 녹화는 이 폴더의 Scratch 폴더에 보관됩니다</value>
+  </data>
+  <data name="WavFiles" xml:space="preserve">
+    <value>WAV 파일</value>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>새로운 기능</value>
+  </data>
+  <data name="WhenHdrContent" xml:space="preserve">
+    <value>HDR 콘텐츠가 있을 때</value>
+  </data>
+  <data name="WholeScreen" xml:space="preserve">
+    <value>화면 전체</value>
+  </data>
+  <data name="Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="WorkOverAdministratorWindows" xml:space="preserve">
+    <value>관리자 권한 창에서도 작동</value>
+  </data>
+</root>

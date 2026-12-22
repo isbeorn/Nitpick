@@ -98,6 +98,8 @@ internal sealed class SettingsService : IDisposable
     private static void Validate(AppSettings settings)
     {
         HotkeyMap.Build(settings);
+        if (settings.Language.Length > 0 && !UiLanguage.All.Contains(settings.Language))
+            throw new FormatException(Strings.FormatInvalidLanguage(settings.Language));
         if (string.IsNullOrWhiteSpace(settings.Folder))
             throw new FormatException(Strings.NoScreenshotsFolder);
         if (string.IsNullOrWhiteSpace(settings.Recording.Folder))

@@ -45,6 +45,9 @@ internal sealed record AppSettings
     /// <summary>Delay of the "Capture region after delay" command.</summary>
     public int DelaySeconds { get; init; } = 3;
 
+    /// <summary>One of <see cref="UiLanguage.All"/>, or empty for the language of Windows.</summary>
+    public string Language { get; init; } = "";
+
     public UpdateMode Updates { get; init; }
 
     public RecordingSettings Recording { get; init; } = new();

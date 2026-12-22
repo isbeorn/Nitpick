@@ -98,6 +98,8 @@ internal sealed partial class SettingsWindow : Window
             return Task.FromResult<string?>(null);
         });
 
+        ConnectList(LanguageBox, s => s.Language, (s, value) => s with { Language = value }, tag => tag);
+        _refresh.Add(settings => LanguageRow.Description = settings.Language == UiLanguage.Current ? null : Strings.LanguageRestart);
         ConnectList(UpdateBox, s => s.Updates, (s, value) => s with { Updates = value }, Enum.Parse<UpdateMode>);
         UpdateRow.IsEnabled = updates.IsAvailable;
         UpdateRow.Description = updates.IsAvailable

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CannotDecode" xml:space="preserve">
+    <value>Das Video kann nicht dekodiert werden.</value>
+  </data>
+  <data name="CannotDecodeOnGpu" xml:space="preserve">
+    <value>Die Grafikkarte kann dieses Video nicht dekodieren.</value>
+  </data>
+  <data name="CannotPlaySound" xml:space="preserve">
+    <value>Ton kann nicht abgespielt werden: {reason}</value>
+  </data>
+  <data name="CannotReadVideo" xml:space="preserve">
+    <value>Das Video kann nicht gelesen werden.</value>
+  </data>
+  <data name="CannotRecordDesktop" xml:space="preserve">
+    <value>Der Ton des Desktops kann nicht aufgenommen werden: {reason}</value>
+  </data>
+  <data name="CannotRecordGame" xml:space="preserve">
+    <value>Der Ton des Spiels kann nicht aufgenommen werden: {reason}</value>
+  </data>
+  <data name="CannotRecordMicrophone" xml:space="preserve">
+    <value>Das Mikrofon kann nicht aufgenommen werden: {reason}</value>
+  </data>
+  <data name="ClipDoesNotFit" xml:space="preserve">
+    <value>Der Clip passt nicht in {megabytes} MB. Kürze ihn oder erhöhe das Limit.</value>
+  </data>
+  <data name="ExportDamaged" xml:space="preserve">
+    <value>Der Index der exportierten Datei ist beschädigt.</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>Die exportierte Datei ist unvollständig.</value>
+  </data>
+  <data name="FileHasNoSound" xml:space="preserve">
+    <value>{file} hat keinen Ton.</value>
+  </data>
+  <data name="NoFrameAtStart" xml:space="preserve">
+    <value>Die Aufnahme hat am Anfang des Clips kein Bild.</value>
+  </data>
+  <data name="NoFrameFrom" xml:space="preserve">
+    <value>Kein Bild von {monitor}.</value>
+  </data>
+  <data name="NoFrames" xml:space="preserve">
+    <value>Das Video hat keine Bilder.</value>
+  </data>
+  <data name="NothingRecorded" xml:space="preserve">
+    <value>Es wurde noch nichts aufgenommen.</value>
+  </data>
+  <data name="RecordingIncomplete" xml:space="preserve">
+    <value>Die Datei ist unvollständig. Das passiert, wenn Nitpick oder Windows während der Aufnahme beendet wird.</value>
+  </data>
+</root>

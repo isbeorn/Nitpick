@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CaptureRefused" xml:space="preserve">
+    <value>Windows hat die Aufnahme von {monitor} verweigert.</value>
+  </data>
+  <data name="DisplayModeChanged" xml:space="preserve">
+    <value>Das Bild hat {width}x{height} Pixel statt {expectedWidth}x{expectedHeight}. Der Anzeigemodus hat sich geändert.</value>
+  </data>
+  <data name="NoFrameFrom" xml:space="preserve">
+    <value>Kein Bild von {monitor} innerhalb von {milliseconds} ms.</value>
+  </data>
+  <data name="NoLongerConnected" xml:space="preserve">
+    <value>{monitor} ist nicht mehr verbunden.</value>
+  </data>
+  <data name="NothingPresented" xml:space="preserve">
+    <value>{monitor} hat innerhalb von {milliseconds} ms nichts angezeigt.</value>
+  </data>
+</root>

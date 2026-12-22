@@ -321,8 +321,9 @@ Still open:
 
 ## Texts
 
-All visible texts are in one `Strings.resx` per project. A source generator turns them into members, so a missing text or placeholder does not compile. A translation is one more file, such as `Strings.de.resx`. There are none yet.
+All visible texts are in one `Strings.resx` per project. A source generator turns them into members, so a missing text or placeholder does not compile. A translation is one more file, such as `Strings.de.resx`. Texts that a translation lacks appear in English, and a test finds them.
 
+- Nitpick follows the display language of Windows. `language` in the settings overrides it from the next start, because open windows keep their texts.
 - Settings store identifiers, never visible texts. The built-in export presets are the exception: they are stored under their English names, and `PresetNames` translates them for display.
 - Hotkeys are stored as `Ctrl+PrintScreen` in every language. Only `Hotkey.DisplayText` is translated.
 - Dates and numbers follow the region set in Windows, not the language of the texts.

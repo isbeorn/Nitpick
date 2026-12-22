@@ -108,7 +108,7 @@
       <Button x:Name="ZoomButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" MinWidth="96" ToolTip="{x:Static text:Strings.ZoomClipHint}" />
       <StackPanel x:Name="HdrOptions" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
         <TextBlock Text="{x:Static text:Strings.SdrLook}" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <ComboBox x:Name="CurveBox" Width="120" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
+        <ComboBox x:Name="CurveBox" Width="135" VerticalAlignment="Center" Focusable="False" ToolTip="{x:Static text:Strings.SdrLookHint}" />
         <Border Style="{StaticResource Separator}" />
         <ToggleButton x:Name="HdrPreview" Style="{StaticResource TextButton}" Content="{x:Static text:Strings.ShowHdr}" ToolTip="{x:Static text:Strings.ShowHdrClipHint}" />
       </StackPanel>

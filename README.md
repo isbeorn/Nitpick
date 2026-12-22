@@ -90,6 +90,10 @@ While a program that runs as administrator has the focus, Windows does not pass 
 
 The helper is not updated together with Nitpick, because that needs administrator rights. When there is a new one, Nitpick asks you.
 
+### Language
+
+Nitpick speaks English, German, and Korean. It follows the display language of Windows. To choose another one, go to **Settings > General > Language**, then exit and restart Nitpick.
+
 ### Files and settings
 
 - **Screenshots**: `Pictures\Nitpick`. You can change the folder in the settings.
@@ -132,8 +136,11 @@ Everything Nitpick shows comes from the `Strings.resx` file of its project. To a
 
 - Write whole sentences, also if two differ in only one word. Other languages may need a different word order.
 - Use separate entries for one and for several things.
+- Add the text to all translations, such as `Strings.de.resx`, too. A test fails if one is missing.
 - Never compare or store a text from `Strings`, because it changes with the language.
 - The log, `settings.json`, and errors that only a mistake in the code can cause stay in English.
+
+To add a language, copy the four `Strings.resx` files to `Strings.<language>.resx`, translate them, and add the language to `UiLanguage.All` and to the list in `SettingsWindow.xaml`.
 
 ### Publish a release
 

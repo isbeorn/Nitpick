@@ -114,6 +114,9 @@
   <data name="DiscardEdits" xml:space="preserve">
     <value>Discard edits</value>
   </data>
+  <data name="DoNotSave" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
   <data name="Duplicate" xml:space="preserve">
     <value>Duplicate</value>
   </data>
