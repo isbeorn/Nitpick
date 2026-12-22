@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2
+
+- Hindsight no longer starts twice for the same game at rare moments, which made Nitpick hang.
+
 ## 0.10.1
 
 - Recordings open on PCs without the "HEVC Video Extensions" from the Microsoft Store. Nitpick then records in AV1, or in H.264 if the graphics card cannot encode AV1. H.264 recordings do not keep HDR.

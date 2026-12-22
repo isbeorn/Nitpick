@@ -27,6 +27,7 @@ internal sealed class HindsightService : IDisposable
     /// <summary>The window that was inspected last, and the game found there.</summary>
     private (nint, Imaging.PixelRect)? _inspected;
     private ActiveGame? _active;
+    private bool _checking;
 
     private ScreenRecorder? _recorder;
     private AppSettings? _used;
@@ -199,9 +200,32 @@ internal sealed class HindsightService : IDisposable
     /// <summary>Starts or stops recording depending on what has the focus.</summary>
     private void Check()
     {
-        if (!_timer.Enabled)
+        // Starting a recorder calls into Windows, which can report a new focus before the call returns. A nested check
+        // would not know about that recorder yet and start a second one. The timer catches up on what is skipped here.
+        if (!_timer.Enabled || _checking)
             return;
 
+        bool switched;
+        _checking = true;
+        try
+        {
+            switched = Follow();
+        }
+        finally
+        {
+            _checking = false;
+        }
+
+        if (switched)
+        {
+            Log.Write($"Hindsight is {(_switch.IsOn ? "on" : "off")} again after the game");
+            ApplySwitch();
+        }
+    }
+
+    /// <returns>Whether Hindsight was switched on or off because a game closed.</returns>
+    private bool Follow()
+    {
         if (_switch.IsOn)
             FindBlocker();
         FindGame();
@@ -211,11 +235,7 @@ internal sealed class HindsightService : IDisposable
             Release();
 
         if (_switch.Update(_active?.ProcessId, hasContent: _kept is not null, GameProcess.IsRunning))
-        {
-            Log.Write($"Hindsight is {(_switch.IsOn ? "on" : "off")} again after the game");
-            ApplySwitch();
-            return;
-        }
+            return true;
 
         // The recorder calls this method again when it has ended.
         bool mayRecord = _switch.IsOn && Blocker is null && !_recordings.IsRecording;
@@ -228,6 +248,8 @@ internal sealed class HindsightService : IDisposable
         {
             Record(_active, _settings.Current);
         }
+
+        return false;
     }
 
     /// <summary>Two replays would encode everything twice, and both usually use the same key.</summary>

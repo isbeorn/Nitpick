@@ -118,10 +118,15 @@ public sealed class ReplayBuffer(TimeSpan length) : IDisposable
     #region Called by the recorder
 
     /// <summary>Continues the recording where the last one ended, or starts over if it has another format.</summary>
+    /// <exception cref="InvalidOperationException">Another recorder still fills the buffer.</exception>
     internal void Begin(VideoSettings settings, bool hasSound)
     {
         lock (_lock)
         {
+            // Frames of two recorders would not be in order, and dropping old ones relies on that.
+            if (_filling)
+                throw new InvalidOperationException("Another recorder still fills the replay buffer.");
+
             if (settings != _settings || hasSound != _hasSound)
                 Clear();
             _settings = settings;

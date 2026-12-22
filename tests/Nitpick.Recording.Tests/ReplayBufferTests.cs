@@ -115,6 +115,19 @@ public sealed class ReplayBufferTests
     }
 
     [Test]
+    public void Begin_WhileAnotherRecorderFills_Throws()
+    {
+        using var buffer = new ReplayBuffer(TimeSpan.FromSeconds(1));
+        var settings = new VideoSettings(VideoCodec.Hevc, 64, 64, Rate, false, 1_000_000);
+        buffer.Begin(settings, hasSound: false);
+
+        Assert.That(() => buffer.Begin(settings, hasSound: false), Throws.InvalidOperationException);
+
+        buffer.End();
+        Assert.That(() => buffer.Begin(settings, hasSound: false), Throws.Nothing);
+    }
+
+    [Test]
     public void AddSound_ForALongTime_ReusesItsMemory()
     {
         using var buffer = new ReplayBuffer(TimeSpan.FromSeconds(1));
