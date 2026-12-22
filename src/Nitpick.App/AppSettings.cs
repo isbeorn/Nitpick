@@ -45,6 +45,8 @@ internal sealed record AppSettings
     /// <summary>Delay of the "Capture region after delay" command.</summary>
     public int DelaySeconds { get; init; } = 3;
 
+    public UpdateMode Updates { get; init; }
+
     public RecordingSettings Recording { get; init; } = new();
 
     public HindsightSettings Hindsight { get; init; } = new();

@@ -14,10 +14,13 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly ClipService _clips;
     private readonly NotifyIcon _icon;
     private readonly SettingsService _settings;
+    private readonly UpdateService _updates;
+    private readonly GameLibrary _games = new();
     private readonly Icon _normalIcon = AppIcon.LoadTrayIcon();
     private readonly Icon _recordingIcon = AppIcon.CreateRecordingIcon();
 
-    internal TrayApplication()
+    /// <param name="isUpdated">Whether this is the first start of a new version.</param>
+    internal TrayApplication(bool isUpdated)
     {
         _captures = new CaptureService(_hotkeys, _notifier, OpenSettings);
         var library = new ClipLibrary(AppPaths.Recordings);
@@ -43,7 +46,13 @@ internal sealed class TrayApplication : ApplicationContext
         _recordings.Finished += _clips.ShowNew;
         _hindsight = new HindsightService(_settings, _recordings, library, _notifier);
         _hindsight.Finished += _clips.ShowNew;
-        _clips.ShowUnsaved();
+        _updates = new UpdateService(_settings, _notifier, MayNotify, MayRestartAsync, ExitAsync);
+        if (HotkeyHelper.IsOutdated)
+            _notifier.ShowOutdatedHelper(UpdateHelperAsync);
+        else if (isUpdated)
+            _notifier.ShowUpdated(UpdateService.Version);
+        else
+            _clips.ShowUnsaved();
         if (_settings.IsFirstStart && PrintScreenKey.OpensSnippingTool)
             _ui.Post(_ => OfferPrintScreen(), null);
     }
@@ -52,6 +61,7 @@ internal sealed class TrayApplication : ApplicationContext
     {
         if (disposing)
         {
+            _updates.Dispose();
             _settings.Dispose();
             _icon.Dispose();
             _normalIcon.Dispose();
@@ -96,14 +106,45 @@ internal sealed class TrayApplication : ApplicationContext
         }
     }
 
+    private async void Exit() => await ExitAsync();
+
     /// <summary>Exits unless the user wants to keep a window with unsaved work open.</summary>
-    private async void Exit()
+    /// <param name="last">Runs when it is certain that the app exits.</param>
+    private async Task ExitAsync(Action? last = null)
     {
         // This can open the clip editor with one more recording.
         await _recordings.StopAsync();
         await _hindsight.FinishAsync();
-        if (await EditorLauncher.CloseAllAsync())
-            ExitThread();
+        if (!await EditorLauncher.CloseAllAsync())
+            return;
+
+        last?.Invoke();
+        ExitThread();
+    }
+
+    private bool MayNotify() => !_recordings.IsRecording && _games.FindFullscreenGame(_settings.Current.Games) is null;
+
+    /// <summary>What Hindsight has kept would be lost, too.</summary>
+    private async Task<bool> MayRestartAsync() =>
+        MayNotify() && _hindsight.Available == TimeSpan.Zero && !await EditorLauncher.IsInUseAsync();
+
+    private async void Update()
+    {
+        try
+        {
+            await _updates.InstallAsync();
+        }
+        catch (Exception exception)
+        {
+            Log.Write($"Updating failed: {exception}");
+            _notifier.ShowProblem("The update failed", exception.Message);
+        }
+    }
+
+    private async Task UpdateHelperAsync()
+    {
+        if (await HotkeyHelper.InstallAsync(install: true) is { } problem)
+            _notifier.ShowProblem("The helper was not updated", problem);
     }
 
     private void ShowRecordingState()
@@ -136,6 +177,7 @@ internal sealed class TrayApplication : ApplicationContext
         var openClips = new TrayMenuItem("Open clip editor", "\uE8B2", () => Try(() => _clips.Open()));
         var saveHindsight = new TrayMenuItem("Save the last moments", "\uE74E", () => Capture(CaptureCommand.SaveHindsight));
         var toggleHindsight = new TrayMenuItem("Turn on Hindsight", "\uE81C", () => Try(_hindsight.Toggle));
+        var update = new TrayMenuItem("Update", "\uE896", Update);
         var menu = new TrayMenu();
         menu.Items.AddRange(
         [
@@ -155,11 +197,14 @@ internal sealed class TrayApplication : ApplicationContext
             new TrayMenuItem("Open screenshots folder", "\uE8B9", () => Try(() => Shell.OpenFolder(_settings.Current.Folder))),
             new TrayMenuItem("Open videos folder", "\uE8B7", () => Try(() => Shell.OpenFolder(_settings.Current.Recording.Folder))),
             new ToolStripSeparator(),
+            update,
             new TrayMenuItem("Settings", "\uE713", OpenSettings),
             new TrayMenuItem("Exit", "\uE7E8", Exit),
         ]);
         menu.Opening += (_, _) =>
         {
+            update.Visible = _updates.NewVersion is not null;
+            update.Text = $"Update to {_updates.NewVersion}";
             delayed.Text = $"Capture region in {_settings.Current.DelaySeconds} seconds";
             editLast.Enabled = _captures.Last is not null;
             recordRegion.Visible = recordScreen.Visible = !_recordings.IsRecording;
@@ -184,7 +229,7 @@ internal sealed class TrayApplication : ApplicationContext
     }
 
     /// <summary>Can be called from any thread, because the editor has a settings button.</summary>
-    private void OpenSettings() => EditorLauncher.Post(() => SettingsWindow.Open(_settings), exception =>
+    private void OpenSettings() => EditorLauncher.Post(() => SettingsWindow.Open(_settings, _updates), exception =>
     {
         Log.Write($"Settings window: {exception}");
         _ui.Post(_ => _notifier.ShowProblem("The settings window had a problem", exception.Message), null);

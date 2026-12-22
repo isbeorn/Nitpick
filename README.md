@@ -67,37 +67,41 @@ Good to know:
 
 ![The settings window next to the menu of the tray icon](docs/images/settings-and-tray.png)
 
-## Install Nitpick from source
+## Install Nitpick
 
-There is no finished download yet. To build Nitpick, you need:
+Nitpick needs Windows 11 22H2 or later. 24H2 or later records with the most even motion.
 
-- Windows 11 22H2 or later. 24H2 or later records with the most even motion.
-- The [.NET 11 SDK](https://dotnet.microsoft.com/download).
-- [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with the "Desktop development with C++" workload, for the small helper described below.
+1. Download [Nitpick-Setup.exe](https://github.com/rootdarkarchon/Nitpick/releases/latest/download/Nitpick-Setup.exe) and run it.
+2. If Windows shows "Windows protected your PC", choose **More info > Run anyway**. The warning appears because Nitpick is not signed yet.
 
-Run the install script in the project folder, with a folder of your choice:
+The installer needs no administrator rights. It adds Nitpick to the Start menu, and also installs the .NET 11 Desktop Runtime if it is missing. To choose the program folder, run `Nitpick-Setup.exe --installto C:\Tools\Nitpick`. Use an empty folder, because everything in it is replaced.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\Install.ps1 C:\Tools\Nitpick
-```
+If you prefer not to install anything, extract [Nitpick-Portable.zip](https://github.com/rootdarkarchon/Nitpick/releases/latest/download/Nitpick-Portable.zip) into a folder of your choice. It can update itself, too, but you have to install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download) yourself.
 
-Then start `Nitpick.exe` from that folder. To update, get the new source and run the same command again. The script closes a running Nitpick and starts it again afterwards.
+### Updates
+
+Nitpick asks GitHub once a day whether there is a new version. It shows a notification with an **Update** button, and the menu of the tray icon also offers the update. Updating restarts Nitpick, which finishes a running recording and asks about unsaved work first.
+
+Under **Settings > General > New versions**, you can check at once, let Nitpick install new versions while you are away, or turn the check off. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 ### Use PrtScn over administrator windows
 
 While a program that runs as administrator has the focus, Windows does not pass `PrtScn` on to Nitpick. To change that, turn on **Settings > Hotkeys > Work over administrator windows**. Windows asks for permission once and installs a helper that reports only hotkeys. Nitpick itself runs without administrator rights.
 
+The helper is not updated together with Nitpick, because that needs administrator rights. When there is a new one, Nitpick asks you.
+
 ### Files and settings
 
 - **Screenshots**: `Pictures\Nitpick`. You can change the folder in the settings.
 - **Clips**: `Videos\Nitpick`. Original recordings wait in the `Scratch` folder inside it.
-- **Settings**: `%LOCALAPPDATA%\Nitpick\settings.json`. If a `settings.json` is next to `Nitpick.exe`, Nitpick uses that folder instead.
+- **Settings**: `%LOCALAPPDATA%\Nitpick\settings.json`. If a `settings.json` is in the program folder, Nitpick uses that folder instead.
 
 ### Uninstall Nitpick
 
-1. In the settings, turn off **Start with Windows** and **Work over administrator windows**.
+1. In the settings, turn off **Work over administrator windows**.
 2. Choose **Exit** in the menu of the tray icon.
-3. Delete the program folder and `%LOCALAPPDATA%\Nitpick`.
+3. Uninstall Nitpick in **Windows Settings > Apps > Installed apps**. For the portable version, turn off **Start with Windows** before you exit, and then delete its folder.
+4. To delete your settings and unsaved recordings as well, delete `%LOCALAPPDATA%\Nitpick` and the `Scratch` folder.
 
 ## Known limits
 
@@ -107,7 +111,7 @@ While a program that runs as administrator has the focus, Windows does not pass 
 
 ## Development
 
-Build and test the solution with the .NET SDK:
+To build Nitpick, you need the [.NET 11 SDK](https://dotnet.microsoft.com/download). The helper for administrator windows also needs [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with the "Desktop development with C++" workload.
 
 ```powershell
 dotnet build Nitpick.slnx
@@ -115,6 +119,19 @@ dotnet test Nitpick.slnx
 ```
 
 Tests that need a hardware video encoder are skipped on PCs without one. [DESIGN.md](DESIGN.md) explains how Nitpick behaves and why, including the color pipeline and measurements.
+
+To install your own build, run this command. It closes a running Nitpick first.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\Install.ps1
+```
+
+### Publish a release
+
+1. Run all tests on a PC with a hardware video encoder. GitHub cannot run those.
+2. Add a section for the version to `CHANGELOG.md`. It becomes the release notes.
+3. If the helper changed, raise its `FileVersion`.
+4. Commit, and push a tag such as `v1.2.3`. GitHub then builds, tests, and publishes the release.
 
 ## License and credits
 

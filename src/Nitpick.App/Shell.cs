@@ -12,6 +12,8 @@ internal static class Shell
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
     }
 
+    internal static void OpenWebsite(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+
     /// <summary>Opens a folder for captures. It does not exist before the first capture.</summary>
     /// <param name="folder">May contain environment variables.</param>
     internal static void OpenFolder(string folder) =>

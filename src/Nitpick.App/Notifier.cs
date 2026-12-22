@@ -12,10 +12,13 @@ namespace Nitpick.App;
 /// <summary>Shows Windows notifications and handles their buttons.</summary>
 internal sealed class Notifier
 {
-    private const string AppId = "Nitpick";
+    /// <summary>Identifies the app to Windows.</summary>
+    internal const string AppId = "Nitpick";
+
     private const string OpenAction = "open";
     private const string FolderAction = "folder";
     private const string DeleteAction = "delete";
+    private const string InstallAction = "install";
 
     /// <summary>How long a toast can stay on screen, plus a margin.</summary>
     private static readonly TimeSpan VisibleTime = TimeSpan.FromSeconds(8);
@@ -67,20 +70,48 @@ internal sealed class Notifier
     }
 
     /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked, like <paramref name="delete"/>.</param>
-    internal void ShowRecording(RecordedClip clip, Action edit, Action delete) => ShowRecordings(
+    internal void ShowRecording(RecordedClip clip, Action edit, Action delete) => ShowMessage(
         $"Recorded {RecordingBar.Format(clip.Length ?? default)}, {FormatSize([clip])}",
         "Click to trim and export the clip.",
         $"""<actions><action content="Delete" arguments="{DeleteAction}"/></actions>""",
         action => Try(action == DeleteAction ? delete : edit));
 
     /// <param name="edit">Opens the clip editor. Runs on the UI thread when the notification is clicked.</param>
-    internal void ShowUnsavedRecordings(IReadOnlyList<RecordedClip> clips, Action edit) => ShowRecordings(
+    internal void ShowUnsavedRecordings(IReadOnlyList<RecordedClip> clips, Action edit) => ShowMessage(
         (clips.Count == 1 ? "1 unsaved recording" : $"{clips.Count} unsaved recordings") + $", {FormatSize(clips)}",
         "Click to open the clip editor.",
         actions: "",
         _ => Try(edit));
 
-    private void ShowRecordings(string title, string text, string actions, Action<string> run) => Show($"""
+    /// <param name="install">Installs the version. Runs on the UI thread when the button is clicked.</param>
+    internal void ShowUpdate(string version, Func<Task> install) => ShowMessage(
+        $"Nitpick {version} is available",
+        "Installing it takes a few seconds and restarts Nitpick.",
+        $"""
+        <actions>
+          <action content="Update" arguments="{InstallAction}"/>
+          <action content="What's new" arguments="{OpenAction}"/>
+        </actions>
+        """,
+        action =>
+        {
+            if (action == InstallAction)
+                TryAsync(install);
+            else
+                Try(() => UpdateService.ShowNotes(version));
+        });
+
+    internal void ShowUpdated(string version) => ShowMessage(
+        $"Nitpick was updated to {version}", "Click to see what is new.", actions: "", _ => Try(() => UpdateService.ShowNotes(version)));
+
+    /// <param name="install">Updates the helper. Runs on the UI thread when the notification is clicked.</param>
+    internal void ShowOutdatedHelper(Func<Task> install) => ShowMessage(
+        "The helper for administrator windows is outdated",
+        "Click to update it. Windows asks for permission.",
+        actions: "",
+        _ => TryAsync(install));
+
+    private void ShowMessage(string title, string text, string actions, Action<string> run) => Show($"""
         <toast launch="{OpenAction}">
           <visual><binding template="ToastGeneric">
             <text>{title}</text>
@@ -169,6 +200,19 @@ internal sealed class Notifier
                 break;
         }
     });
+
+    private async void TryAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            Log.Write($"Notification action failed: {exception}");
+            ShowProblem("That did not work", exception.Message);
+        }
+    }
 
     private void Try(Action action)
     {

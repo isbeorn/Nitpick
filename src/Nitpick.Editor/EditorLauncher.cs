@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Nitpick.Editor.Clips;
 using Nitpick.Editor.Ui;
@@ -97,6 +98,11 @@ public static class EditorLauncher
             return _clips is null or { IsFinished: true } || await _clips.TryFinishAsync();
         });
     }
+
+    /// <summary>Whether a window is open, or a hidden one has edits that closing would lose.</summary>
+    public static async Task<bool> IsInUseAsync() => EditorThread.IsValueCreated && await EditorThread.Value.InvokeAsync(() =>
+        _clips is { HasUnsavedEdits: true }
+        || PresentationSource.CurrentSources.OfType<HwndSource>().Any(source => source.RootVisual is Window { IsVisible: true }));
 
     private static void BringToFront(Window window)
     {

@@ -21,6 +21,9 @@ internal static class HotkeyHelper
 
     internal static bool IsInstalled => File.Exists(Installed);
 
+    /// <summary>Whether the app comes with a newer helper than the installed one. Only an administrator can replace that.</summary>
+    internal static bool IsOutdated => IsAvailable && IsInstalled && GetVersion(Shipped) > GetVersion(Installed);
+
     /// <summary>Installs or removes the helper. Windows asks the user for permission.</summary>
     /// <returns>A problem to show to the user, or null.</returns>
     internal static Task<string?> InstallAsync(bool install) => Task.Run(async () =>
@@ -43,4 +46,10 @@ internal static class HotkeyHelper
             return "Windows did not get your permission.";
         }
     });
+
+    private static Version GetVersion(string file)
+    {
+        FileVersionInfo info = FileVersionInfo.GetVersionInfo(file);
+        return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+    }
 }

@@ -321,6 +321,14 @@ Still open:
 
 ## Distribution
 
-Nitpick is for personal use first, then friends or a GitHub release. Nothing may depend on one PC's paths or monitors. The prototype showed that packaging is not required for capture. Signing and installer choices are still open.
+Nothing may depend on one PC's paths or monitors. Packaging as MSIX is not required for capture.
 
-`tools/Install.ps1` builds Nitpick and copies it into a folder of choice. Running it again updates that copy. It closes a running Nitpick as its tray menu would, so a recording is finished and unsaved work is not lost, and starts it again afterwards.
+- **Version**: the git tag is the only source. A tag such as `v1.2.3` makes GitHub build, test, and publish that version. Builds between tags are development versions of the next one, so the app offers them the finished release.
+- **Installer and updates**: [Velopack](https://velopack.io) builds the installer and replaces the app. A mistake in an updater cannot be fixed by an update, so Nitpick uses a proven one instead of its own.
+- **Folders**: updates and the uninstaller own the program folder, `%LOCALAPPDATA%\Nitpick.App` by default. Settings stay in `%LOCALAPPDATA%\Nitpick`. The two must never be the same folder, because uninstalling would delete the settings.
+- **Asking**: a new version is offered, not forced. Nothing appears during a fullscreen game or a recording. Installing by itself is a setting. It waits until the PC has not been used for 5 minutes, no window of Nitpick is open, no game has the focus, and Hindsight has nothing left to save.
+- **Restarting**: an update exits the app as its tray menu does, so a recording is finished and unsaved work is asked about. Starting Nitpick a second time never installs a waiting update, because that would close the first one.
+- **Helper**: replacing the elevated helper silently would let any program that can write to the app's folder become administrator. So the helper has a version of its own, and Nitpick asks before updating it. Windows then asks for permission.
+- **Signing**: releases are not signed yet, so Windows warns about the download. SignPath signs open source projects for free, and Microsoft's Artifact Signing costs about 10 dollars per month.
+
+`tools/Pack.ps1` builds the packages, on GitHub and locally. `tools/Install.ps1` installs such a build.

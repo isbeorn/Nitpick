@@ -183,6 +183,16 @@
             <app:SettingRow Title="Start with Windows">
               <CheckBox x:Name="AutostartBox" Style="{StaticResource Switch}" />
             </app:SettingRow>
+            <app:SettingRow x:Name="UpdateRow" Title="New versions">
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="UpdateButton" Content="Check now" Margin="0,0,6,0" />
+                <ComboBox x:Name="UpdateBox" Width="200">
+                  <ComboBoxItem Tag="Notify" Content="Show a notification" />
+                  <ComboBoxItem Tag="Automatic" Content="Install when I am away" />
+                  <ComboBoxItem Tag="Off" Content="Do not check" />
+                </ComboBox>
+              </StackPanel>
+            </app:SettingRow>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

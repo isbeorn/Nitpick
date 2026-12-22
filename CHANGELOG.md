@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.9.0
+
+The first release.
+
+- **Screenshots**: capture a region, a window, or a whole screen, in SDR and HDR. Edit them with drawings, text, and censoring.
+- **Clips**: record a region or a monitor with sound. Trim, crop, and export recordings in the clip editor, which has a tab for each one. Presets keep files below an upload limit.
+- **Hindsight**: keep the last moments of a game and save them with `Alt+F10`, for every game or a single one.
+- **Games**: capture games without interrupting them, with a folder for each game.
+- **Updates**: Nitpick tells you when there is a new version and installs it when you agree. It can also do that by itself while you are away.

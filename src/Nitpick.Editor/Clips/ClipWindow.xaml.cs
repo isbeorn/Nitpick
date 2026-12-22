@@ -67,6 +67,8 @@ internal sealed partial class ClipWindow : Window
     /// <summary>Whether the window is about to be gone for good and cannot take new tabs.</summary>
     internal bool IsFinished { get; private set; }
 
+    internal bool HasUnsavedEdits => _tabs.Any(tab => tab.View is { HasUnsavedEdits: true });
+
     private ClipTab? Selected
     {
         get => (ClipTab?)Tabs.SelectedItem;
@@ -279,7 +281,7 @@ internal sealed partial class ClipWindow : Window
     /// </summary>
     internal async Task<bool> TryFinishAsync()
     {
-        if (_tabs.Any(tab => tab.View is { HasUnsavedEdits: true }))
+        if (HasUnsavedEdits)
         {
             // The window may be hidden.
             Open([], null);

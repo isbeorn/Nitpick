@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
+using Nitpick.Capture;
 
 namespace Nitpick.App;
 
@@ -12,6 +13,12 @@ internal sealed partial class GameLibrary
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests");
 
     private readonly Dictionary<string, string> _names = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Returns the process of the fullscreen game that has the focus, or null.</summary>
+    internal int? FindFullscreenGame(IReadOnlyList<GameOverride> overrides) =>
+        ForegroundApp.Inspect(MonitorEnumerator.GetMonitors()) is { IsFullscreen: true } app && Identify(app, overrides) is not null
+            ? app.ProcessId
+            : null;
 
     /// <summary>Returns the game an app is, or null. A broken launcher file must not prevent a capture.</summary>
     internal GameIdentity? Identify(ForegroundApp? app, IReadOnlyList<GameOverride> overrides)

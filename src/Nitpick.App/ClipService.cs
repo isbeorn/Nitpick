@@ -1,4 +1,3 @@
-using Nitpick.Capture;
 using Nitpick.Editor;
 using Nitpick.Imaging;
 
@@ -47,7 +46,7 @@ internal sealed class ClipService : IDisposable
     /// </summary>
     internal void ShowNew(RecordedClip clip)
     {
-        if (FindFullscreenGame() is not { } game)
+        if (_games.FindFullscreenGame(_settings.Current.Games) is not { } game)
         {
             Open(clip);
             return;
@@ -110,7 +109,7 @@ internal sealed class ClipService : IDisposable
             return;
 
         // Another game must not lose the focus to the editor either.
-        if (FindFullscreenGame() is { } other)
+        if (_games.FindFullscreenGame(_settings.Current.Games) is { } other)
         {
             _game = other;
             return;
@@ -119,11 +118,6 @@ internal sealed class ClipService : IDisposable
         _timer.Stop();
         Open();
     }
-
-    private int? FindFullscreenGame() =>
-        ForegroundApp.Inspect(MonitorEnumerator.GetMonitors()) is { IsFullscreen: true } app && _games.Identify(app, _settings.Current.Games) is not null
-            ? app.ProcessId
-            : null;
 
     private EditableRecording GetHost(RecordedClip clip)
     {

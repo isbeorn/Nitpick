@@ -29,7 +29,7 @@ internal sealed partial class SettingsWindow : Window
     private readonly List<Action<AppSettings>> _refresh = [];
     private bool _refreshing;
 
-    private SettingsWindow(SettingsService service)
+    private SettingsWindow(SettingsService service, UpdateService updates)
     {
         _service = service;
         InitializeComponent();
@@ -85,7 +85,9 @@ internal sealed partial class SettingsWindow : Window
         ConnectClick(PrintScreenBox, value => _service.UsePrintScreenAsync(forNitpick: value));
         HelperRow.IsEnabled = HotkeyHelper.IsAvailable;
         HelperRow.Description = HotkeyHelper.IsAvailable
-            ? "Installs a small helper that starts with Windows. Asks for permission."
+            ? HotkeyHelper.IsOutdated
+                ? "The installed helper is outdated. Turn this off and on again to update it."
+                : "Installs a small helper that starts with Windows. Asks for permission."
             : "Only in an installed Nitpick";
         _refresh.Add(_ => HelperBox.IsChecked = HotkeyHelper.IsInstalled);
         ConnectClick(HelperBox, HotkeyHelper.InstallAsync);
@@ -95,6 +97,19 @@ internal sealed partial class SettingsWindow : Window
             Autostart.IsOn = value;
             return Task.FromResult<string?>(null);
         });
+
+        ConnectList(UpdateBox, s => s.Updates, (s, value) => s with { Updates = value }, Enum.Parse<UpdateMode>);
+        UpdateRow.IsEnabled = updates.IsAvailable;
+        UpdateRow.Description = updates.IsAvailable
+            ? $"You have Nitpick {UpdateService.Version}."
+            : $"You have Nitpick {UpdateService.Version}. Only an installed Nitpick can update itself.";
+        UpdateButton.Click += async (_, _) =>
+        {
+            UpdateButton.IsEnabled = false;
+            UpdateRow.Description = "Checking...";
+            UpdateRow.Description = await updates.CheckNowAsync();
+            UpdateButton.IsEnabled = true;
+        };
 
         ConnectText(SoundPathBox, s => s.SoundFile, SetSound);
         _refresh.Add(settings => SoundRow.IsEnabled = settings.PlaySound);
@@ -107,11 +122,11 @@ internal sealed partial class SettingsWindow : Window
     }
 
     /// <summary>Shows the window, or brings it to the front.</summary>
-    internal static void Open(SettingsService service)
+    internal static void Open(SettingsService service, UpdateService updates)
     {
         if (_open is null)
         {
-            _open = new SettingsWindow(service);
+            _open = new SettingsWindow(service, updates);
             _open.Closed += (_, _) => _open = null;
             _open.Show();
         }
