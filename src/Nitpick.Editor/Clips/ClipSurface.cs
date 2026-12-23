@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Microsoft.Win32.SafeHandles;
 using Nitpick.Editor.Rendering;
 using Nitpick.Editor.Ui;
 using Nitpick.Imaging;
@@ -23,8 +22,6 @@ internal sealed class ClipSurface : IDisposable
     /// <summary>Milliseconds to wait for the monitor, for example while it sleeps or the window is minimized.</summary>
     private const int FrameTimeout = 100;
 
-    private const SwapChainFlags ChainFlags = SwapChainFlags.FrameLatencyWaitableObject;
-
     private readonly EditorGraphics _graphics;
     private readonly ID3D11Multithread _lock;
     private readonly ClipInfo _info;
@@ -40,9 +37,7 @@ internal sealed class ClipSurface : IDisposable
     private ID3D11Texture2D? _mapped;
     private ID2D1Bitmap1? _mappedBitmap;
     private ToneMapSettings? _mappedTone;
-    private IDXGISwapChain3? _swapChain;
-    private EventWaitHandle? _frameReady;
-    private ID2D1Bitmap1? _backBuffer;
+    private CanvasSwapChain? _swapChain;
     private ID2D1Bitmap1? _scene;
     private int _width;
     private int _height;
@@ -80,26 +75,7 @@ internal sealed class ClipSurface : IDisposable
     internal void FrameChanged() => _mappedTone = null;
 
     /// <summary>Creates the swap chain for the canvas window.</summary>
-    internal void Attach(nint window)
-    {
-        using IDXGISwapChain1 swapChain = _graphics.Dxgi.CreateSwapChainForHwnd(_graphics.Device, window, new SwapChainDescription1(
-            1,
-            1,
-            EditorGraphics.PixelFormat,
-            stereo: false,
-            Usage.RenderTargetOutput,
-            bufferCount: 2,
-            Scaling.None,
-            SwapEffect.FlipDiscard,
-            Vortice.DXGI.AlphaMode.Ignore,
-            ChainFlags));
-        _swapChain = swapChain.QueryInterface<IDXGISwapChain3>();
-        _swapChain.SetColorSpace1(ColorSpaceType.RgbFullG10NoneP709);
-        _swapChain.MaximumFrameLatency = 1;
-        _frameReady = new AutoResetEvent(false);
-        _frameReady.SafeWaitHandle.Dispose();
-        _frameReady.SafeWaitHandle = new SafeWaitHandle(_swapChain.FrameLatencyWaitableObject, ownsHandle: true);
-    }
+    internal void Attach(nint window) => _swapChain = new CanvasSwapChain(_graphics, window);
 
     /// <summary>Draws and presents the canvas.</summary>
     /// <param name="hasFrame">Whether <see cref="Frame"/> holds a picture yet.</param>
@@ -108,14 +84,14 @@ internal sealed class ClipSurface : IDisposable
         if (_swapChain is null || scene.Width <= 0 || scene.Height <= 0)
             return;
 
-        _frameReady!.WaitOne(FrameTimeout);
+        _swapChain.FrameReady.WaitOne(FrameTimeout);
         _lock.Enter();
         try
         {
             if (scene.Width != _width || scene.Height != _height)
                 Resize(scene.Width, scene.Height);
             Render(scene, hasFrame);
-            _swapChain.Present(0, PresentFlags.None).CheckError();
+            _swapChain.Present();
         }
         finally
         {
@@ -150,9 +126,8 @@ internal sealed class ClipSurface : IDisposable
 
     public void Dispose()
     {
-        ReleaseBuffers();
         _swapChain?.Dispose();
-        _frameReady?.Dispose();
+        _scene?.Dispose();
         _brush.Dispose();
         _brightness.Dispose();
         _mapper?.Dispose();
@@ -191,24 +166,12 @@ internal sealed class ClipSurface : IDisposable
 
     private void Resize(int width, int height)
     {
-        ReleaseBuffers();
-        _swapChain!.ResizeBuffers(2, (uint)width, (uint)height, Format.Unknown, ChainFlags).CheckError();
-        using (ID3D11Texture2D buffer = _swapChain.GetBuffer<ID3D11Texture2D>(0))
-            _backBuffer = _graphics.Wrap(buffer, BitmapOptions.Target | BitmapOptions.CannotDraw);
+        _swapChain!.Resize(width, height);
+        _scene?.Dispose();
+        _scene = null;
         (ID3D11Texture2D texture, _scene) = _graphics.CreateTarget(width, height);
         texture.Dispose();
         (_width, _height) = (width, height);
-    }
-
-    private void ReleaseBuffers()
-    {
-        _graphics.Context.Target = null;
-        _backBuffer?.Dispose();
-        _scene?.Dispose();
-        _backBuffer = null;
-        _scene = null;
-        _width = 0;
-        _height = 0;
     }
 
     private void Render(ClipScene scene, bool hasFrame)
@@ -266,7 +229,7 @@ internal sealed class ClipSurface : IDisposable
 
         // On an HDR monitor SDR white is brighter than 1.0, so the finished scene is scaled as a whole.
         float white = scene.White;
-        context.Target = _backBuffer;
+        context.Target = _swapChain!.BackBuffer;
         context.BeginDraw();
         _brightness.Matrix = new Matrix5x4(white, 0, 0, 0, 0, white, 0, 0, 0, 0, white, 0, 0, 0, 0, 1, 0, 0, 0, 0);
         _brightness.SetInput(0, _scene, true);

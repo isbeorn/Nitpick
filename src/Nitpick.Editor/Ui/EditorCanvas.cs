@@ -27,9 +27,6 @@ internal sealed class EditorCanvas : HwndHost
     /// <summary>Milliseconds after which a frame is drawn even if the monitor does not ask for one, for example while asleep.</summary>
     private const int FrameTimeout = 100;
 
-    /// <summary>Lets the canvas wait until the last frame is on its way to the screen, so frames never queue up.</summary>
-    private const SwapChainFlags ChainFlags = SwapChainFlags.FrameLatencyWaitableObject;
-
     /// <summary>Space for the floating options bar. Reserved even without options, so the image does not jump.</summary>
     internal const float OptionsHeight = 52;
 
@@ -47,16 +44,15 @@ internal sealed class EditorCanvas : HwndHost
     private readonly float _scale;
 
     private nint _window;
-    private IDXGISwapChain3? _swapChain;
-    private EventWaitHandle? _frameReady;
+    private CanvasSwapChain? _swapChain;
     private RegisteredWaitHandle? _frameWait;
-    private ID2D1Bitmap1? _backBuffer;
     private ID2D1Bitmap1? _scene;
     private int _width;
     private int _height;
     private bool _drawPending;
     private bool _panning;
     private bool _mouseInside;
+    private bool _previewShown;
     private Vector2 _mouse;
     private float _white = 1;
 
@@ -144,7 +140,7 @@ internal sealed class EditorCanvas : HwndHost
         _drawPending = true;
         _frameWait?.Unregister(null);
         _frameWait = ThreadPool.RegisterWaitForSingleObject(
-            _frameReady!, (_, _) => Dispatcher.BeginInvoke(DrawPending), null, FrameTimeout, executeOnlyOnce: true);
+            _swapChain!.FrameReady, (_, _) => Dispatcher.BeginInvoke(DrawPending), null, FrameTimeout, executeOnlyOnce: true);
     }
 
     /// <summary>
@@ -197,23 +193,7 @@ internal sealed class EditorCanvas : HwndHost
         if (_window == 0)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
 
-        using IDXGISwapChain1 swapChain = _graphics.Dxgi.CreateSwapChainForHwnd(_graphics.Device, _window, new SwapChainDescription1(
-            1,
-            1,
-            EditorGraphics.PixelFormat,
-            stereo: false,
-            Usage.RenderTargetOutput,
-            bufferCount: 2,
-            Scaling.None,
-            SwapEffect.FlipDiscard,
-            Vortice.DXGI.AlphaMode.Ignore,
-            ChainFlags));
-        _swapChain = swapChain.QueryInterface<IDXGISwapChain3>();
-        _swapChain.SetColorSpace1(ColorSpaceType.RgbFullG10NoneP709);
-        _swapChain.MaximumFrameLatency = 1;
-        _frameReady = new AutoResetEvent(false);
-        _frameReady.SafeWaitHandle.Dispose();
-        _frameReady.SafeWaitHandle = new SafeWaitHandle(_swapChain.FrameLatencyWaitableObject, ownsHandle: true);
+        _swapChain = new CanvasSwapChain(_graphics, _window);
         return new HandleRef(this, _window);
     }
 
@@ -222,9 +202,9 @@ internal sealed class EditorCanvas : HwndHost
         _controller.Changed -= Invalidate;
         _window = 0;
         _frameWait?.Unregister(null);
-        _frameReady?.Dispose();
-        ReleaseBuffers();
         _swapChain?.Dispose();
+        _scene?.Dispose();
+        _scene = null;
         _brightness.Dispose();
         _brush.Dispose();
         DestroyWindow(hwnd.Handle);
@@ -252,7 +232,8 @@ internal sealed class EditorCanvas : HwndHost
                 return 0;
             case WmMouseLeave:
                 _mouseInside = false;
-                Invalidate();
+                if (_previewShown)
+                    Invalidate();
                 return 0;
             case WmLeftDown:
             case WmLeftDoubleClick:
@@ -305,10 +286,9 @@ internal sealed class EditorCanvas : HwndHost
             return;
 
         (_width, _height) = (width, height);
-        ReleaseBuffers();
-        _swapChain!.ResizeBuffers(2, (uint)width, (uint)height, Format.Unknown, ChainFlags).CheckError();
-        using (ID3D11Texture2D buffer = _swapChain.GetBuffer<ID3D11Texture2D>(0))
-            _backBuffer = _graphics.Wrap(buffer, BitmapOptions.Target | BitmapOptions.CannotDraw);
+        _swapChain!.Resize(width, height);
+        _scene?.Dispose();
+        _scene = null;
         (ID3D11Texture2D texture, _scene) = _graphics.CreateTarget(width, height);
         texture.Dispose();
 
@@ -317,15 +297,6 @@ internal sealed class EditorCanvas : HwndHost
 
         // Drawn at once, because a delayed frame would flicker while the window is resized.
         Draw();
-    }
-
-    private void ReleaseBuffers()
-    {
-        _graphics.Context.Target = null;
-        _backBuffer?.Dispose();
-        _scene?.Dispose();
-        _backBuffer = null;
-        _scene = null;
     }
 
     #endregion
@@ -368,7 +339,10 @@ internal sealed class EditorCanvas : HwndHost
             ChangeView(() => View.Pan(point - _mouse));
         _mouse = point;
         _controller.PointerMove(View.ToImage(point), IsDown(VkShift));
-        Invalidate();
+
+        // Dragging and panning redraw by themselves.
+        if (IsSampling || _previewShown || ShowsCursorPreview())
+            Invalidate();
     }
 
     private RgbColor? SampleAtMouse()
@@ -421,7 +395,7 @@ internal sealed class EditorCanvas : HwndHost
 
     private void Draw()
     {
-        if (_scene is null || _backBuffer is null || Image is not { } image)
+        if (_scene is null || _swapChain?.BackBuffer is not { } backBuffer || Image is not { } image)
             return;
 
         ID2D1DeviceContext context = _graphics.Context;
@@ -450,12 +424,13 @@ internal sealed class EditorCanvas : HwndHost
             DrawSelection();
         if (IsSampling)
             DrawMagnifier(image);
-        else
+        _previewShown = !IsSampling && ShowsCursorPreview();
+        if (_previewShown)
             DrawCursorPreview();
         context.EndDraw().CheckError();
 
         // On an HDR monitor SDR white is brighter than 1.0, so the finished scene is scaled as a whole.
-        context.Target = _backBuffer;
+        context.Target = backBuffer;
         context.BeginDraw();
         _brightness.Matrix = new Matrix5x4(_white, 0, 0, 0, 0, _white, 0, 0, 0, 0, _white, 0, 0, 0, 0, 1, 0, 0, 0, 0);
         _brightness.SetInput(0, _scene, true);
@@ -464,11 +439,11 @@ internal sealed class EditorCanvas : HwndHost
         context.Target = null;
 
         // Redraws while resizing do not wait for the monitor. Using up their signals here keeps the wait in step.
-        while (WaitForSingleObject(_frameReady!.SafeWaitHandle, 0) == 0)
+        while (WaitForSingleObject(_swapChain.FrameReady.SafeWaitHandle, 0) == 0)
         {
         }
 
-        _swapChain!.Present(0, PresentFlags.None).CheckError();
+        _swapChain.Present();
     }
 
     private void DrawSelection()
@@ -533,14 +508,14 @@ internal sealed class EditorCanvas : HwndHost
         Fill(bar, new Color4(1f, 1f, 1f, 1f));
     }
 
+    private bool ShowsCursorPreview() =>
+        _mouseInside && !_panning && !_controller.IsDragging && _controller.TextEntry is null
+        && _controller.Tool is not (EditorTool.Select or EditorTool.Crop or EditorTool.Censor or EditorTool.Text)
+        && !WouldGrab();
+
     /// <summary>Shows the color and real size of the next stroke at the cursor.</summary>
     private void DrawCursorPreview()
     {
-        if (!_mouseInside || _panning || _controller.IsDragging || _controller.TextEntry is not null)
-            return;
-        if (_controller.Tool is EditorTool.Select or EditorTool.Crop or EditorTool.Censor or EditorTool.Text || WouldGrab())
-            return;
-
         ToolStyle style = _controller.Preferences.Styles[_controller.Tool];
         float diameter = _controller.Tool == EditorTool.Number ? style.Size * 1.7f : style.Size;
         float radius = MathF.Max(diameter * View.Zoom / 2, 1);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3
+
+- Fixed: moving the mouse in the screenshot editor and playing a clip in the clip editor could turn on variable refresh rate, which made some monitors flicker.
+
 ## 0.12.2
 
 - The clip editor needs about half as much graphics memory. A list next to the zoom sets the preview to 100%, 50%, 33%, or 25% of the resolution, which saves more. Exports and **Edit this frame** always use the full resolution.
