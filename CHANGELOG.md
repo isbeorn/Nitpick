@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2
+
+- Fixed: Hindsight and recordings kept about 300 MB of graphics memory (in 4K HDR) each time they stopped, also when Hindsight paused because you left the game. It could add up to more than 1 GB and slow down games that need a lot of graphics memory.
+
 ## 0.12.1
 
 - The question before the editor deletes a screenshot has a **Don't ask again** checkbox. **Settings > Screenshots > Ask before deleting a screenshot** turns the question back on.

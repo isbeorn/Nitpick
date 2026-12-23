@@ -3,6 +3,7 @@ using Nitpick.Imaging;
 using Vortice.Direct3D11;
 using Windows.Graphics.Capture;
 using Windows.Graphics.DirectX;
+using Windows.Graphics.DirectX.Direct3D11;
 using WinRT;
 
 namespace Nitpick.Capture;
@@ -78,7 +79,9 @@ public sealed class GraphicsCaptureMonitorSession : IDisposable
 
     private static ID3D11Texture2D GetTexture(Direct3D11CaptureFrame frame)
     {
-        var access = frame.Surface.As<IDirect3DDxgiInterfaceAccess>();
+        // An open surface keeps the texture and its whole device in GPU memory until the next garbage collection.
+        using IDirect3DSurface surface = frame.Surface;
+        var access = surface.As<IDirect3DDxgiInterfaceAccess>();
         Guid iid = typeof(ID3D11Texture2D).GUID;
         return new ID3D11Texture2D(access.GetInterface(in iid));
     }
