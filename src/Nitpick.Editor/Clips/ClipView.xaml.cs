@@ -20,6 +20,7 @@ namespace Nitpick.Editor.Clips;
 internal sealed partial class ClipView : UserControl
 {
     private static readonly float[] ZoomPresets = [0.25f, 0.5f, 1, 2, 4, 8];
+    private static readonly PreviewSize[] PreviewSizes = Enum.GetValues<PreviewSize>();
 
     private readonly IClipHost _host;
     private readonly Action<Exception> _onError;
@@ -79,6 +80,7 @@ internal sealed partial class ClipView : UserControl
         ConnectControls();
         ConnectLayout();
         SetPresets(host.Presets, host.LastPreset);
+        ShowPreviewSize();
         UpdateControls();
     }
 
@@ -102,6 +104,8 @@ internal sealed partial class ClipView : UserControl
 
     /// <summary>Whether the edit can change now.</summary>
     private bool CanEdit => _history is not null && !IsExporting && !_released;
+
+    private PreviewSize SelectedPreviewSize => PreviewSizes[PreviewBox.SelectedIndex];
 
     private ExportPreset SelectedPreset => _presets[Math.Max(PresetBox.SelectedIndex, 0)];
 
@@ -178,6 +182,13 @@ internal sealed partial class ClipView : UserControl
             _curve = (ToneCurve)CurveBox.SelectedIndex;
             UpdateControls();
         });
+        PreviewBox.ItemsSource = PreviewSizes.Select(size => Strings.FormatPreviewSize($"{1.0 / (int)size:P0}")).ToList();
+        PreviewBox.SelectionChanged += (_, _) => OnUser(() =>
+        {
+            Pause();
+            _video?.Resize(SelectedPreviewSize);
+            _host.SavePreviewSize(SelectedPreviewSize);
+        });
         HdrPreview.Checked += (_, _) => OnUser(UpdateControls);
         HdrPreview.Unchecked += (_, _) => OnUser(UpdateControls);
     }
@@ -220,6 +231,8 @@ internal sealed partial class ClipView : UserControl
         _active = active;
         if (active)
         {
+            ShowPreviewSize();
+
             // Another tab may have changed the presets or used one.
             if (!IsExporting)
                 SetPresets(_host.Presets, _chosenPreset ?? _host.LastPreset);
@@ -254,7 +267,7 @@ internal sealed partial class ClipView : UserControl
 
     private async Task OpenAsync()
     {
-        _video = new ClipVideo(_host.File, _host.SdrWhiteNits, Dispatcher);
+        _video = new ClipVideo(_host.File, _host.SdrWhiteNits, SelectedPreviewSize, Dispatcher);
         _video.Shown += OnShown;
         _video.Ended += OnEnded;
         _video.Failed += OnBackgroundFailure;
@@ -677,6 +690,14 @@ internal sealed partial class ClipView : UserControl
     #endregion
 
     #region Previews
+
+    /// <summary>Selects the size used last, which another tab may have changed.</summary>
+    private void ShowPreviewSize()
+    {
+        _updating = true;
+        PreviewBox.SelectedIndex = Array.IndexOf(PreviewSizes, _host.PreviewSize);
+        _updating = false;
+    }
 
     private void FindPeak()
     {

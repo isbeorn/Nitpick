@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Nitpick.Imaging;
 using Nitpick.Recording;
 using Nitpick.Recording.Clips;
 using Vortice.Direct3D11;
@@ -43,7 +44,7 @@ internal sealed class ClipSession : IDisposable
 
     private int _skipped;
 
-    internal ClipSession(ClipVideo video, string file, float sdrWhiteNits)
+    internal ClipSession(ClipVideo video, string file, float sdrWhiteNits, PreviewSize size)
     {
         _video = video;
         ID3D11Device device = VideoDevice.Create();
@@ -52,7 +53,7 @@ internal sealed class ClipSession : IDisposable
             _reader = new ClipReader(device, file, sdrWhiteNits);
             Info = _reader.Info;
             _frames = new FrameGrid(Info.FramesPerSecond, Info.Duration);
-            _surface = new ClipSurface(device, Info, sdrWhiteNits);
+            _surface = new ClipSurface(device, Info, sdrWhiteNits, size);
             _sound = Info.HasSound ? new ClipSoundReader(file) : null;
         }
         catch
@@ -127,6 +128,13 @@ internal sealed class ClipSession : IDisposable
             _redraw = true;
         }
 
+        if (commands.Size is { } size && size != _surface.Size)
+        {
+            StopPlayback();
+            _surface.Size = size;
+            _textureFrame = -1;
+        }
+
         if (commands.Show is { } frame)
         {
             StopPlayback();
@@ -170,7 +178,7 @@ internal sealed class ClipSession : IDisposable
                 _readerNext = _frames.IndexOf(skipped) + 1;
         }
 
-        _readerNext = _reader.ReadFrame(_surface.Frame, out TimeSpan time) ? _frames.IndexOf(time) + 1 : -1;
+        _readerNext = _reader.ReadFrame(_surface.Frame, out TimeSpan time, (int)_surface.Size) ? _frames.IndexOf(time) + 1 : -1;
         _textureFrame = frame;
         _surface.FrameChanged();
         _redraw = true;
@@ -182,15 +190,27 @@ internal sealed class ClipSession : IDisposable
         {
             StopPlayback();
             _target = copy.Frame;
-            if (_textureFrame != copy.Frame)
-                Decode(copy.Frame);
-            copy.Result.TrySetResult(_surface.Read(copy.Region));
+            LinearImage image = ReadFull(copy);
+            _surface.FreeReleased();
+            copy.Result.TrySetResult(image);
         }
         catch (Exception exception)
         {
             // The caller shows it.
             copy.Result.TrySetException(exception);
         }
+    }
+
+    /// <summary>Reads a frame in the resolution of the recording, which the picture on screen may not have.</summary>
+    private LinearImage ReadFull(FrameCopy copy)
+    {
+        using ID3D11Texture2D picture = _surface.CreateTexture(PreviewSize.Full);
+        _reader.Seek(_frames.SeekTime(copy.Frame));
+        if (!_reader.ReadFrame(picture, out TimeSpan time))
+            throw new InvalidOperationException("The recording has no frames.");
+
+        _readerNext = _frames.IndexOf(time) + 1;
+        return _surface.Read(picture, copy.Region);
     }
 
     #region Playback
@@ -252,7 +272,7 @@ internal sealed class ClipSession : IDisposable
         switch (action)
         {
             case PlaybackAction.Decode:
-                if (_reader.ReadFrame(_surface.Frame, out TimeSpan time))
+                if (_reader.ReadFrame(_surface.Frame, out TimeSpan time, (int)_surface.Size))
                 {
                     _pending = _frames.IndexOf(time);
                     _readerNext = _pending.Value + 1;

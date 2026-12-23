@@ -11,6 +11,9 @@ internal record struct ClipCommands
 
     public ClipScene? Scene { get; set; }
 
+    /// <summary>A new resolution of the picture. Ends playback.</summary>
+    public PreviewSize? Size { get; set; }
+
     /// <summary>A frame to show while paused. Ends playback.</summary>
     public long? Show { get; set; }
 

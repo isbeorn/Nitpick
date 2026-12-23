@@ -603,6 +603,9 @@
   <data name="PressKeys" xml:space="preserve">
     <value>Tasten drücken...</value>
   </data>
+  <data name="PreviewSizeNotSaved" xml:space="preserve">
+    <value>Die Größe der Vorschau wurde nicht gespeichert</value>
+  </data>
   <data name="Programs" xml:space="preserve">
     <value>Programme</value>
   </data>

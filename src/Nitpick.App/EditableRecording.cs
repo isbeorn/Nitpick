@@ -26,6 +26,15 @@ internal sealed class EditableRecording(RecordedClip clip, ClipService clips, Se
 
     public bool IsExported => clip.IsExported;
 
+    public PreviewSize PreviewSize => settings.Current.Recording.PreviewSize;
+
+    public async void SavePreviewSize(PreviewSize size)
+    {
+        string? problem = await settings.ChangeAsync(s => s with { Recording = s.Recording with { PreviewSize = size } });
+        if (problem is not null)
+            ui.Post(_ => clips.ShowProblem(Strings.PreviewSizeNotSaved, problem), null);
+    }
+
     public async void SavePresets(IReadOnlyList<ExportPreset> presets, string? lastPreset)
     {
         string? problem = await settings.ChangeAsync(s => s with { Recording = s.Recording.WithPresets(presets, lastPreset) });

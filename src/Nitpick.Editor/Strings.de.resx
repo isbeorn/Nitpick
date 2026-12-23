@@ -301,6 +301,12 @@ Von hier auf das Bild ziehen, oder hier und dann auf die Farbe klicken</value>
   <data name="PresetsNotSaved" xml:space="preserve">
     <value>Die Vorlagen konnten nicht gespeichert werden. {reason}</value>
   </data>
+  <data name="PreviewSize" xml:space="preserve">
+    <value>Vorschau {percent}</value>
+  </data>
+  <data name="PreviewSizeHint" xml:space="preserve">
+    <value>Auflösung der Vorschau. Eine kleinere braucht weniger Grafikspeicher. Exporte ändern sich dadurch nicht.</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Qualität</value>
   </data>

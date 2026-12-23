@@ -29,6 +29,11 @@ public interface IClipHost
     /// <summary>Whether an earlier session already exported this recording.</summary>
     bool IsExported { get; }
 
+    /// <summary>The resolution of the picture in the editor.</summary>
+    PreviewSize PreviewSize { get; }
+
+    void SavePreviewSize(PreviewSize size);
+
     void SavePresets(IReadOnlyList<ExportPreset> presets, string? lastPreset);
 
     /// <summary>Returns a free path in the user's folder for the next export. Creates the folder.</summary>

@@ -20,10 +20,10 @@ internal sealed class ClipVideo
 
     /// <summary>Starts to open the clip.</summary>
     /// <param name="dispatcher">Where events are raised.</param>
-    internal ClipVideo(string file, float sdrWhiteNits, Dispatcher dispatcher)
+    internal ClipVideo(string file, float sdrWhiteNits, PreviewSize size, Dispatcher dispatcher)
     {
         _dispatcher = dispatcher;
-        var thread = new Thread(() => Run(file, sdrWhiteNits)) { Name = "Nitpick clip video", IsBackground = true };
+        var thread = new Thread(() => Run(file, sdrWhiteNits, size)) { Name = "Nitpick clip video", IsBackground = true };
         thread.Start();
     }
 
@@ -41,6 +41,9 @@ internal sealed class ClipVideo
     internal void Attach(nint window) => Post((ref ClipCommands c) => c.Window = window);
 
     internal void Draw(ClipScene scene) => Post((ref ClipCommands c) => c.Scene = scene);
+
+    /// <summary>Changes the resolution of the picture. The playback must be paused.</summary>
+    internal void Resize(PreviewSize size) => Post((ref ClipCommands c) => c.Size = size);
 
     /// <summary>Pauses at a frame.</summary>
     internal void Show(long frame) => Post((ref ClipCommands c) =>
@@ -102,11 +105,11 @@ internal sealed class ClipVideo
 
     internal void ReportFailure(Exception exception) => _dispatcher.BeginInvoke(() => Failed?.Invoke(exception));
 
-    private void Run(string file, float sdrWhiteNits)
+    private void Run(string file, float sdrWhiteNits, PreviewSize size)
     {
         try
         {
-            using var session = new ClipSession(this, file, sdrWhiteNits);
+            using var session = new ClipSession(this, file, sdrWhiteNits, size);
             _opened.SetResult(session.Info);
             session.Run();
         }

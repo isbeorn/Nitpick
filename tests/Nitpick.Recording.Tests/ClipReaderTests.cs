@@ -65,6 +65,46 @@ public sealed class ClipReaderTests
         }
     }
 
+    // 330 by 202 pixels do not divide evenly by 3 or 4, so the last pixels stand for incomplete blocks.
+    [TestCase(2, false)]
+    [TestCase(3, false)]
+    [TestCase(4, true)]
+    public void ReadFrame_Reduced_AveragesTheFullPicture(int reduction, bool hdr)
+    {
+        string file = _clips.Write($"reduced-{reduction}.mp4", 1, (_, image) =>
+        {
+            TestClip.Fill(image, new PixelRect(0, 0, image.Width, image.Height), 0.1f, 0.2f, 0.3f);
+            TestClip.Fill(image, new PixelRect(101, 51, 97, 73), 1, 0.5f, 0);
+            TestClip.Fill(image, new PixelRect(image.Width - 31, image.Height - 31, 31, 31), 1, 1, 1);
+        }, hdr, width: 330, height: 202);
+        using var reader = new ClipReader(Gpu.Device, file, TestClip.White);
+        using ID3D11Texture2D full = Gpu.CreatePicture(330, 202);
+        (int width, int height) = reader.Info.SizeAt(reduction);
+        using ID3D11Texture2D reduced = Gpu.CreatePicture(width, height);
+        Assert.That(reader.ReadFrame(full, out _), Is.True);
+        reader.Seek(default);
+        Assert.That(reader.ReadFrame(reduced, out _, reduction), Is.True);
+
+        Half[] expected = Gpu.Download(full);
+        Half[] actual = Gpu.Download(reduced);
+        float largestError = 0;
+        for (int i = 0; i < actual.Length; i++)
+        {
+            (int x, int y, int channel) = (i / 4 % width, i / 4 / width, i % 4);
+            float sum = 0;
+            for (int block = 0; block < reduction * reduction; block++)
+            {
+                int column = Math.Min(x * reduction + block % reduction, 329);
+                int row = Math.Min(y * reduction + block / reduction, 201);
+                sum += (float)expected[(row * 330 + column) * 4 + channel];
+            }
+
+            largestError = Math.Max(largestError, Math.Abs(sum / (reduction * reduction) - (float)actual[i]));
+        }
+
+        Assert.That(largestError, Is.LessThan(0.002f));
+    }
+
     [Test]
     public void ReadFrame_FromStart_ReturnsEveryFrameOnce()
     {

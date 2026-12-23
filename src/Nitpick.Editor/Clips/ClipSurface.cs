@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Microsoft.Win32.SafeHandles;
 using Nitpick.Editor.Rendering;
@@ -28,13 +29,16 @@ internal sealed class ClipSurface : IDisposable
     private readonly ID3D11Multithread _lock;
     private readonly ClipInfo _info;
     private readonly float _sdrWhiteNits;
-    private readonly ID2D1Bitmap1 _frameBitmap;
-    private readonly ID3D11Texture2D? _mapped;
-    private readonly ID2D1Bitmap1? _mappedBitmap;
     private readonly FrameToneMapper? _mapper;
     private readonly ColorMatrix _brightness;
     private readonly ID2D1SolidColorBrush _brush;
 
+    private PreviewSize _size;
+    private ID2D1Bitmap1 _frameBitmap;
+
+    /// <summary>The tone mapped frame, which only exists while it is shown.</summary>
+    private ID3D11Texture2D? _mapped;
+    private ID2D1Bitmap1? _mappedBitmap;
     private ToneMapSettings? _mappedTone;
     private IDXGISwapChain3? _swapChain;
     private EventWaitHandle? _frameReady;
@@ -44,25 +48,33 @@ internal sealed class ClipSurface : IDisposable
     private int _height;
 
     /// <param name="device">From <see cref="VideoDevice.Create"/>. Released with the surface.</param>
-    internal ClipSurface(ID3D11Device device, ClipInfo info, float sdrWhiteNits)
+    internal ClipSurface(ID3D11Device device, ClipInfo info, float sdrWhiteNits, PreviewSize size)
     {
         _graphics = new EditorGraphics(device);
         _info = info;
         _sdrWhiteNits = sdrWhiteNits;
         _lock = device.ImmediateContext.QueryInterface<ID3D11Multithread>();
-        (Frame, _frameBitmap) = CreateFrame();
+        CreateFrame(size);
         if (info.IsHdr)
-        {
-            (_mapped, _mappedBitmap) = CreateFrame();
             _mapper = new FrameToneMapper(device, sdrWhiteNits);
-        }
-
         _brightness = new ColorMatrix(_graphics.Context);
         _brush = _graphics.Context.CreateSolidColorBrush(new Color4(1f, 1f, 1f, 1f), null);
     }
 
-    /// <summary>Where the current frame is decoded to.</summary>
-    internal ID3D11Texture2D Frame { get; }
+    /// <summary>Where the current frame is decoded to, reduced to <see cref="Size"/>.</summary>
+    internal ID3D11Texture2D Frame { get; private set; }
+
+    /// <summary>The resolution of <see cref="Frame"/>. Changing it replaces the texture, so the frame has to be decoded again.</summary>
+    internal PreviewSize Size
+    {
+        get => _size;
+        set
+        {
+            ReleaseFrame();
+            CreateFrame(value);
+            FreeReleased();
+        }
+    }
 
     /// <summary>Must be called after <see cref="Frame"/> got new content.</summary>
     internal void FrameChanged() => _mappedTone = null;
@@ -111,13 +123,24 @@ internal sealed class ClipSurface : IDisposable
         }
     }
 
-    /// <summary>Copies a part of <see cref="Frame"/> to memory.</summary>
-    internal LinearImage Read(PixelRect region)
+    /// <summary>Creates a texture that can hold a frame.</summary>
+    internal ID3D11Texture2D CreateTexture(PreviewSize size)
+    {
+        (int width, int height) = _info.SizeAt((int)size);
+        return _graphics.Device.CreateTexture2D(new Texture2DDescription(
+            EditorGraphics.PixelFormat, (uint)width, (uint)height, 1, 1, BindFlags.ShaderResource | BindFlags.RenderTarget));
+    }
+
+    /// <summary>Frees the memory of released textures now. Direct3D would keep them until it has something else to draw.</summary>
+    internal void FreeReleased() => _graphics.Device.ImmediateContext.Flush();
+
+    /// <summary>Copies a part of a frame to memory.</summary>
+    internal LinearImage Read(ID3D11Texture2D frame, PixelRect region)
     {
         _lock.Enter();
         try
         {
-            return _graphics.ReadBack(Frame, _sdrWhiteNits, region);
+            return _graphics.ReadBack(frame, _sdrWhiteNits, region);
         }
         finally
         {
@@ -133,10 +156,7 @@ internal sealed class ClipSurface : IDisposable
         _brush.Dispose();
         _brightness.Dispose();
         _mapper?.Dispose();
-        _mappedBitmap?.Dispose();
-        _mapped?.Dispose();
-        _frameBitmap.Dispose();
-        Frame.Dispose();
+        ReleaseFrame();
 
         // Direct3D destroys objects late; without this the memory would stay in use after the window is gone.
         _graphics.Device.ImmediateContext.ClearState();
@@ -145,11 +165,28 @@ internal sealed class ClipSurface : IDisposable
         _graphics.Dispose();
     }
 
-    private (ID3D11Texture2D Texture, ID2D1Bitmap1 Bitmap) CreateFrame()
+    [MemberNotNull(nameof(Frame), nameof(_frameBitmap))]
+    private void CreateFrame(PreviewSize size)
     {
-        ID3D11Texture2D texture = _graphics.Device.CreateTexture2D(new Texture2DDescription(
-            EditorGraphics.PixelFormat, (uint)_info.Width, (uint)_info.Height, 1, 1, BindFlags.ShaderResource | BindFlags.RenderTarget));
-        return (texture, _graphics.Wrap(texture, BitmapOptions.None));
+        _size = size;
+        Frame = CreateTexture(size);
+        _frameBitmap = _graphics.Wrap(Frame, BitmapOptions.None);
+    }
+
+    private void ReleaseFrame()
+    {
+        ReleaseMapped();
+        _frameBitmap.Dispose();
+        Frame.Dispose();
+    }
+
+    private void ReleaseMapped()
+    {
+        _mappedBitmap?.Dispose();
+        _mapped?.Dispose();
+        _mappedBitmap = null;
+        _mapped = null;
+        _mappedTone = null;
     }
 
     private void Resize(int width, int height)
@@ -179,13 +216,23 @@ internal sealed class ClipSurface : IDisposable
         ID2D1Bitmap1 picture = _frameBitmap;
         if (scene.Tone is { } tone && _mapper is not null)
         {
+            if (_mapped is null)
+            {
+                _mapped = CreateTexture(_size);
+                _mappedBitmap = _graphics.Wrap(_mapped, BitmapOptions.None);
+            }
+
             if (hasFrame && tone != _mappedTone)
             {
-                _mapper.Apply(Frame, _mapped!, tone);
+                _mapper.Apply(Frame, _mapped, tone);
                 _mappedTone = tone;
             }
 
             picture = _mappedBitmap!;
+        }
+        else
+        {
+            ReleaseMapped();
         }
 
         ID2D1DeviceContext context = _graphics.Context;
@@ -198,10 +245,15 @@ internal sealed class ClipSurface : IDisposable
             Box area = scene.Area;
             context.Transform = scene.View;
             context.PushAxisAlignedClip(new Vortice.RawRectF(area.Left, area.Top, area.Right, area.Bottom), AntialiasMode.Aliased);
-            context.DrawBitmap(picture, 1f, scene.Zoom switch
+            var reduction = (int)_size;
+            context.Transform = Matrix3x2.CreateScale(reduction) * scene.View;
+            context.DrawBitmap(picture, 1f, (scene.Zoom * reduction) switch
             {
                 < 1 => InterpolationMode.HighQualityCubic,
-                1 or >= 2 => InterpolationMode.NearestNeighbor,
+                1 => InterpolationMode.NearestNeighbor,
+
+                // Only the pixels of the recording itself are worth seeing one by one.
+                >= 2 when _size == PreviewSize.Full => InterpolationMode.NearestNeighbor,
                 _ => InterpolationMode.Linear,
             });
             context.PopAxisAlignedClip();

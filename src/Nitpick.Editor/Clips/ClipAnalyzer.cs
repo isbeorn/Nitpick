@@ -8,10 +8,14 @@ namespace Nitpick.Editor.Clips;
 
 /// <summary>
 /// Looks through a clip in the background: the peak brightness of the trimmed range, and the preview pictures of the
-/// timeline. It has a GPU device and a reader of its own, so it never holds up playback.
+/// timeline. It has a GPU device and a reader of its own, so it never holds up playback, and only while there
+/// is work, because they need hundreds of megabytes of graphics memory.
 /// </summary>
 internal sealed class ClipAnalyzer
 {
+    /// <summary>How long the reader stays open for more work, for example while the user trims.</summary>
+    private static readonly TimeSpan IdleTime = TimeSpan.FromSeconds(2);
+
     private readonly Lock _gate = new();
     private readonly AutoResetEvent _wake = new(false);
     private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -81,19 +85,8 @@ internal sealed class ClipAnalyzer
     {
         try
         {
-            using var graphics = new EditorGraphics(VideoDevice.Create());
-            try
-            {
-                using var reader = new ClipReader(graphics.Device, file, sdrWhiteNits);
-                using var renderer = new ThumbnailRenderer(graphics, reader, sdrWhiteNits);
-                Work(reader, renderer);
-            }
-            finally
-            {
-                ID3D11DeviceContext context = graphics.Device.ImmediateContext;
-                context.ClearState();
-                context.Flush();
-            }
+            while (WaitForWork())
+                Open(file, sdrWhiteNits);
         }
         catch (Exception exception)
         {
@@ -106,6 +99,41 @@ internal sealed class ClipAnalyzer
         }
     }
 
+    /// <returns>False if the window closes.</returns>
+    private bool WaitForWork()
+    {
+        while (true)
+        {
+            lock (_gate)
+            {
+                if (_stop)
+                    return false;
+                if (_peakRange is not null || _thumbnails is not null)
+                    return true;
+            }
+
+            _wake.WaitOne();
+        }
+    }
+
+    private void Open(string file, float sdrWhiteNits)
+    {
+        using var graphics = new EditorGraphics(VideoDevice.Create());
+        try
+        {
+            using var reader = new ClipReader(graphics.Device, file, sdrWhiteNits);
+            using var renderer = new ThumbnailRenderer(graphics, reader, sdrWhiteNits);
+            Work(reader, renderer);
+        }
+        finally
+        {
+            ID3D11DeviceContext context = graphics.Device.ImmediateContext;
+            context.ClearState();
+            context.Flush();
+        }
+    }
+
+    /// <summary>Works until there was nothing to do for <see cref="IdleTime"/>, or until the window closes.</summary>
     private void Work(ClipReader reader, ThumbnailRenderer renderer)
     {
         (int Request, IReadOnlyList<TimeSpan> Times, int Height) job = (0, [], 0);
@@ -165,9 +193,9 @@ internal sealed class ClipAnalyzer
                     Report(exception);
                 }
             }
-            else
+            else if (!_wake.WaitOne(IdleTime))
             {
-                _wake.WaitOne();
+                return;
             }
         }
     }

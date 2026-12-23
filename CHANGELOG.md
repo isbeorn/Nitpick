@@ -2,6 +2,7 @@
 
 ## 0.12.2
 
+- The clip editor needs about half as much graphics memory. A list next to the zoom sets the preview to 100%, 50%, 33%, or 25% of the resolution, which saves more. Exports and **Edit this frame** always use the full resolution.
 - Fixed: Hindsight and recordings kept about 300 MB of graphics memory (in 4K HDR) each time they stopped, also when Hindsight paused because you left the game. It could add up to more than 1 GB and slow down games that need a lot of graphics memory.
 
 ## 0.12.1

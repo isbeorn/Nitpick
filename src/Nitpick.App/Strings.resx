@@ -627,6 +627,9 @@
   <data name="PressKeys" xml:space="preserve">
     <value>Press keys...</value>
   </data>
+  <data name="PreviewSizeNotSaved" xml:space="preserve">
+    <value>The size of the preview was not saved</value>
+  </data>
   <data name="Programs" xml:space="preserve">
     <value>Programs</value>
     <comment>Names a file type in the file dialog</comment>

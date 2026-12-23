@@ -1,3 +1,4 @@
+using Nitpick.Editor.Clips;
 using Nitpick.Recording;
 using Nitpick.Recording.Clips;
 
@@ -33,6 +34,9 @@ internal sealed record RecordingSettings
 
     /// <summary>Name of the preset used last.</summary>
     public string? LastPreset { get; init; }
+
+    /// <summary>The resolution of the picture in the clip editor.</summary>
+    public PreviewSize PreviewSize { get; init; } = PreviewSize.Full;
 
     /// <summary>What the clip window offers for exporting.</summary>
     internal IReadOnlyList<ExportPreset> OfferedPresets => Presets ?? ExportPreset.Defaults;

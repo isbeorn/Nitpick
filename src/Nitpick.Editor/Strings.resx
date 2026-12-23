@@ -301,6 +301,13 @@ Drag from here onto the image, or click here and then the color</value>
   <data name="PresetsNotSaved" xml:space="preserve">
     <value>The presets could not be saved. {reason}</value>
   </data>
+  <data name="PreviewSize" xml:space="preserve">
+    <value>Preview {percent}</value>
+    <comment>Resolution of the picture in the clip editor</comment>
+  </data>
+  <data name="PreviewSizeHint" xml:space="preserve">
+    <value>Resolution of the preview. A smaller one needs less graphics memory. Exports are not affected.</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Quality</value>
   </data>

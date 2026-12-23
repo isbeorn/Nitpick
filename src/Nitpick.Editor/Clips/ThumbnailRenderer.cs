@@ -13,6 +13,9 @@ namespace Nitpick.Editor.Clips;
 /// </summary>
 internal sealed class ThumbnailRenderer : IDisposable
 {
+    /// <summary>Largest reduction of the decoded frame. The rest is left to the mip levels.</summary>
+    private const int MaxReduction = 4;
+
     private readonly EditorGraphics _graphics;
     private readonly ClipReader _reader;
     private readonly float _sdrWhiteNits;
@@ -23,6 +26,7 @@ internal sealed class ThumbnailRenderer : IDisposable
     private ID3D11ShaderResourceView? _mipView;
     private ID3D11Texture2D? _small;
     private ID3D11Texture2D? _mapped;
+    private int _reduction;
     private int _level;
     private int _height;
 
@@ -43,7 +47,7 @@ internal sealed class ThumbnailRenderer : IDisposable
             CreateTextures(height);
 
         _reader.Seek(time);
-        if (!_reader.ReadFrame(_frame!, out _))
+        if (!_reader.ReadFrame(_frame!, out _, _reduction))
             return null;
 
         ID3D11DeviceContext context = _graphics.Device.ImmediateContext;
@@ -78,8 +82,8 @@ internal sealed class ThumbnailRenderer : IDisposable
     private void CreateTextures(int height)
     {
         ReleaseTextures();
-        int width = _reader.Info.Width;
-        int full = _reader.Info.Height;
+        _reduction = Math.Clamp(_reader.Info.Height / height, 1, MaxReduction);
+        (int width, int full) = _reader.Info.SizeAt(_reduction);
         _level = 0;
         while (full >> (_level + 1) >= height)
             _level++;

@@ -244,6 +244,7 @@ A recording is first written as a high-quality master and encoded for sharing on
 - One window has a tab for each recording that is waiting. It opens when a recording stops, or when the game closes if a fullscreen game had the focus. Until then, a notification opens it. The tray menu opens it at any time.
 - While it is open, new recordings become new tabs. During a game, this does not change the selected tab or take the focus.
 - Only the selected tab uses the GPU and has its file open. The others keep their edits and position. Exports continue in the background, and their tabs show the progress.
+- **Graphics memory**: games slow down when the graphics card runs out of it, and the editor can be open next to one. Timeline pictures and the search for the brightest spot use a decoder of their own, which closes two seconds after its work is done. The user can also reduce the resolution of the preview. The decoder itself always needs the full size, about 200 MB in 4K.
 - It has a timeline with trim handles, playback, single-frame steps, crop, and mute.
 - Export uses a preset: size limit or quality, codec, highest resolution, and frame rate. A few presets are included, and users can add their own. The window shows the resulting resolution and size before exporting.
 - Copying exports the clip and puts the file on the clipboard.

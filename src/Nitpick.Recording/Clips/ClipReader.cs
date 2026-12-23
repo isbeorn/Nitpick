@@ -44,7 +44,7 @@ public sealed class ClipReader : IDisposable
         _luma = CreatePlane(hdr ? Format.R16_UNorm : Format.R8_UNorm);
         _chroma = CreatePlane(hdr ? Format.R16G16_UNorm : Format.R8G8_UNorm);
         _convert = new FullScreenPass(device, "ClipReader.hlsl", Marshal.SizeOf<Constants>());
-        _constants = new Constants(Info.Width / 2, Info.Height / 2, hdr ? 1u : 0u, sdrWhiteNits);
+        _constants = new Constants(Info.Width / 2, Info.Height / 2, hdr ? 1u : 0u, sdrWhiteNits, Info.Width - 1, Info.Height - 1, Reduction: 1, Unused: 0);
 
         ID3D11ShaderResourceView CreatePlane(Format format) => device.CreateShaderResourceView(
             _yuv, new ShaderResourceViewDescription(_yuv, Vortice.Direct3D.ShaderResourceViewDimension.Texture2D, format));
@@ -59,14 +59,15 @@ public sealed class ClipReader : IDisposable
     /// Decodes the next frame into <paramref name="target"/> as linear BT.709 with SDR white at 1.0, like
     /// <see cref="LinearImage"/>.
     /// </summary>
-    /// <param name="target">R16G16B16A16_Float texture of the clip's size that can be a render target.</param>
+    /// <param name="target">R16G16B16A16_Float texture of the size <see cref="ClipInfo.SizeAt"/> gives that can be a render target.</param>
     /// <param name="time">When the frame is shown.</param>
+    /// <param name="reduction">How many pixels in each direction are averaged into one.</param>
     /// <returns>False at the end of the clip.</returns>
-    public bool ReadFrame(ID3D11Texture2D target, out TimeSpan time)
+    public bool ReadFrame(ID3D11Texture2D target, out TimeSpan time, int reduction = 1)
     {
         if (!_source.Advance(out time))
             return false;
-        DrawCurrent(target);
+        DrawCurrent(target, reduction);
         return true;
     }
 
@@ -131,14 +132,17 @@ public sealed class ClipReader : IDisposable
     internal bool PeekFrame(out TimeSpan time) => _source.Peek(out time);
 
     /// <summary>Draws the frame last returned by <see cref="ReadFrame"/> or <see cref="SkipFrame"/>.</summary>
-    internal void DrawCurrent(ID3D11Texture2D target)
+    internal void DrawCurrent(ID3D11Texture2D target, int reduction = 1)
     {
+        (int width, int height) = Info.SizeAt(reduction);
+        Constants constants = _constants with { Reduction = reduction };
         using ID3D11RenderTargetView view = _device.CreateRenderTargetView(target);
         using var held = new DeviceLock(_multithread);
         _source.CopyCurrent(_context, _yuv);
-        _convert.Draw(view, Info.Width, Info.Height, in _constants, _luma, _chroma);
+        _convert.Draw(view, width, height, in constants, _luma, _chroma);
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private readonly record struct Constants(float ChromaWidth, float ChromaHeight, uint IsHdr, float SdrWhiteNits);
+    private readonly record struct Constants(
+        float ChromaWidth, float ChromaHeight, uint IsHdr, float SdrWhiteNits, int LastColumn, int LastRow, int Reduction, int Unused);
 }

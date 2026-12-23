@@ -301,6 +301,12 @@
   <data name="PresetsNotSaved" xml:space="preserve">
     <value>프리셋을 저장하지 못했습니다. {reason}</value>
   </data>
+  <data name="PreviewSize" xml:space="preserve">
+    <value>미리 보기 {percent}</value>
+  </data>
+  <data name="PreviewSizeHint" xml:space="preserve">
+    <value>미리 보기 해상도입니다. 작을수록 그래픽 메모리를 적게 사용합니다. 내보내기에는 영향을 주지 않습니다.</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>품질</value>
   </data>

@@ -9,6 +9,8 @@ cbuffer Constants : register(b0)
     float2 ChromaSize;
     uint IsHdr;
     float SdrWhiteNits;
+    int2 LastPixel;
+    int Reduction;
 };
 
 static const float3x3 Bt2020ToBt709 =
@@ -30,9 +32,8 @@ float3 DecodeSrgb(float3 value)
     return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4);
 }
 
-float4 PixelMain(float4 position : SV_Position) : SV_Target
+float3 Decode(int2 pixel)
 {
-    int2 pixel = int2(position.xy);
     float luma = Luma.Load(int3(pixel, 0));
 
     // Chroma samples sit on the left column of each 2x2 block, halfway between its rows.
@@ -49,6 +50,19 @@ float4 PixelMain(float4 position : SV_Position) : SV_Target
     float g = (y - kr * r - kb * b) / (1.0 - kr - kb);
     float3 encoded = float3(r, g, b);
 
-    float3 color = IsHdr ? mul(Bt2020ToBt709, DecodePq(encoded)) / SdrWhiteNits : DecodeSrgb(encoded);
-    return float4(color, 1);
+    return IsHdr ? mul(Bt2020ToBt709, DecodePq(encoded)) / SdrWhiteNits : DecodeSrgb(encoded);
+}
+
+float4 PixelMain(float4 position : SV_Position) : SV_Target
+{
+    // Averaging linear light keeps the brightness of fine detail.
+    int2 first = int2(position.xy) * Reduction;
+    float3 sum = 0;
+    [loop] for (int y = 0; y < Reduction; y++)
+    {
+        [loop] for (int x = 0; x < Reduction; x++)
+            sum += Decode(min(first + int2(x, y), LastPixel));
+    }
+
+    return float4(sum / (Reduction * Reduction), 1);
 }
